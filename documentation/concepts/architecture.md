@@ -48,7 +48,7 @@ AvalonDock v5 is built on a modular, layered architecture that cleanly separates
 **[NTLDR2/AvalonDock](https://github.com/NTLDR2/AvalonDock) (`v5.1.0` fork)** ships as **8 focused libraries** with strict dependency boundaries:
 
 {: .note }
-**Fork vs. Upstream `v5.0.0` Scope:** Upstream [Dirkster99/AvalonDock](https://github.com/Dirkster99/AvalonDock) `v5.0.0` introduced this layered architecture across 14 packages. `NTLDR2 Fork v5.1.0` omits `Serializer.Json`, `Themes.Arc`, and `Mvvm.CommunityToolkit`, lowers `DependencyInjection` to `Abstractions` `2.1.1+` (zero transitive OOB dependencies), consolidates the remaining themes into 3 category packages (`Themes.{Type1Legacy,Type2Hybrid,Type3New}`) refactored to zero `System.Text.Json` dependencies, and maps XAML to `https://github.com/NTLDR2/AvalonDock` so all 8 libraries deploy cleanly on `.NET Framework 4.8` with zero binding-redirect conflicts.
+**Fork vs. Upstream `v5.0.0` Scope:** Upstream [Dirkster99/AvalonDock](https://github.com/Dirkster99/AvalonDock) `v5.0.0` introduced this layered architecture across 14 packages. `NTLDR2 Fork v5.1.0` omits `Serializer.Json`, `Themes.Arc`, and upstream's thin-library `Mvvm.CommunityToolkit` wrapper (standardizing instead on full-framework **Caliburn.Micro** + zero-dep `AvalonDock.Mvvm`), locks `DependencyInjection` to `Microsoft.Extensions.DependencyInjection*` `[2.1.1]` (zero transitive OOB dependencies), consolidates the remaining themes into 3 category packages (`Themes.{Type1Legacy,Type2Hybrid,Type3New}`) refactored to zero `System.Text.Json` dependencies, and maps XAML to `https://github.com/NTLDR2/AvalonDock` so all 8 libraries deploy cleanly on `.NET Framework 4.8` with zero binding-redirect conflicts.
 
 ### Core & WPF Host Packages
 

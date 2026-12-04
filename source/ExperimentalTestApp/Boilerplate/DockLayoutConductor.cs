@@ -1,5 +1,5 @@
-// BOILERPLATE - exists only because no Caliburn.Micro <-> AvalonDock base class library ships today.
-// Sample-internal; not a supported API. An optional future BCL (ROADMAP.md, Phase 3) may replace this folder.
+// BOILERPLATE - application-owned glue bridging Caliburn.Micro and AvalonDock.Core (no separate BCIL package ships; Phase 3 in ROADMAP.md is cancelled).
+// Sample-internal; not a supported NuGet API. Copy and adapt directly in your host application.
 using System;
 using System.Collections;
 using System.Collections.Generic;

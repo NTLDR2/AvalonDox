@@ -16,7 +16,10 @@ This guide shows how to combine:
 - the **classic `DockingManager`**, driven through the v5 MVVM surface (`DockLayout` ← `IDockLayoutService.Layout`, ViewModels implementing `IDockable` / `IToolbox`);
 - **Caliburn.Micro**: `BootstrapperBase` + `SimpleContainer`, `Conductor<T>.Collection.OneActive`, the async screen lifecycle, actions, and `IEventAggregator`.
 
-No Caliburn.Micro ↔ AvalonDock base class library ships today. The integration therefore needs a small amount of **boilerplate**: about four classes and four WPF behaviors/strategies. The sample keeps it in clearly labelled `Boilerplate/` and `Docking/` folders. A dedicated, optional library is future work (see `ROADMAP.md`, Phase 3).
+{: .important }
+**Full MVVM Framework vs. Thin Helper Libraries:** Unlike thin, unopinionated helper libraries that stop at `INotifyPropertyChanged` and `ICommand` wrappers, **Caliburn.Micro** is a full MVVM application framework owning screen lifecycles (`IActivate`, `IDeactivate`, `IGuardClose`), hierarchical composition (`Conductor<T>`), convention-based View/action binding (`ViewLocator`, `ViewModelBinder`, `ActionMessage`, `Can*` guards), `IViewAware` view caching, `IResult` coroutines, `IEventAggregator`, and `BootstrapperBase` / `IoC` startup. Integrating AvalonDock with Caliburn.Micro therefore coordinates lifecycles, conductors, async close guards, and view-locator host contexts—never model a Caliburn.Micro integration after a thin-library wrapper.
+
+No dedicated Caliburn.Micro ↔ AvalonDock base class or integration library (BCIL) ships in this fork—Phase 3 (`ROADMAP.md`) is officially **cancelled** for the upcoming release to avoid unnecessary abstraction complexity and implementation risk. Instead, applications integrate directly against `AvalonDock.Core` and `AvalonDock.Mvvm` using a small, self-contained set of **boilerplate** classes and WPF behaviors/strategies kept in clearly labelled `Boilerplate/` and `Docking/` folders inside `source/ExperimentalTestApp` (and mirrored in `source/ThemeSuperTestApp` and `source/AvalonDockCodeApp`).
 
 ---
 

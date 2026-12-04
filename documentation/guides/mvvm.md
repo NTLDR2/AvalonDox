@@ -34,7 +34,7 @@ dotnet add package Dirkster.AvalonDock.Mvvm
 dotnet add package Caliburn.Micro --version 6.0.15-beta
 ```
 
-If your application uses `Microsoft.Extensions.DependencyInjection`, also add `Dirkster.AvalonDock.DependencyInjection` (targets `Microsoft.Extensions.DependencyInjection.Abstractions` `2.1.1+`, adding zero OOB BCL dependencies on `net48`):
+If your application uses `Microsoft.Extensions.DependencyInjection`, also add `Dirkster.AvalonDock.DependencyInjection` (strictly locked at `Microsoft.Extensions.DependencyInjection` and `Abstractions` `[2.1.1]`, adding zero OOB BCL dependencies on `net48`):
 
 ```bash
 dotnet add package Dirkster.AvalonDock.DependencyInjection
@@ -43,7 +43,7 @@ dotnet add package Microsoft.Extensions.DependencyInjection --version 2.1.1
 
 ### Choosing Your MVVM Layer in This Fork
 
-All MVVM approaches implement the exact same `AvalonDock.Core` interfaces (`IDockable`, `IToolbox`, `IDock`) and work seamlessly with `IDockLayoutService`:
+This fork intentionally standardizes on two distinct MVVM tiers—**Caliburn.Micro (`6.0.15-beta`)** as a full, opinionated MVVM application framework (owning `Screen`/`Conductor<T>` lifecycles, async `CanCloseAsync` guards, conventions, coroutines, `IEventAggregator`, and `IoC` for medium-to-large enterprise/IDE applications) and **`AvalonDock.Mvvm`** as a zero-dependency UI-agnostic primitive layer (rejecting thin external helper-library wrappers). Both implement the exact same `AvalonDock.Core` interfaces (`IDockable`, `IToolbox`, `IDock`) and work seamlessly with `IDockLayoutService`:
 
 | Role | `Caliburn.Micro` *(First-Class Fork Citizen)* | `AvalonDock.Mvvm` *(Zero External Deps)* | Core Interface |
 |:-----|:----------------------------------------------|:-----------------------------------------|:---------------|

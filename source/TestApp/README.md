@@ -1,9 +1,9 @@
 # `TestApp` — Legacy FlaUI & `HwndHost` Airspace Regression Target
 
 > [!CAUTION]
-> **DO NOT USE AS AN ARCHITECTURAL REFERENCE OR INCLUDE IN CALIBURN.MICRO BCL / BRIDGE CONTEXT:**  
+> **DO NOT USE AS AN ARCHITECTURAL REFERENCE OR INCLUDE IN CALIBURN.MICRO / MVVM DESIGN CONTEXT:**  
 > 1. **Coupled to the `FlaUI` Test Suite:** `TestApp.exe` exists solely as the target executable for the classic `DockingManager` UIA3 automation suite (`FlaUITestBase` in `../AutomationTest/AvalonDockTest/FlaUI/FlaUITestBase.cs`). Deleting, renaming, or changing its window/tab/menu names will break `Category=FlaUI` tests.  
-> 2. **Exclude from `AvalonDock` ↔ `Caliburn.Micro` BCL / Bridge Design Context:** `TestApp` dates back to the AvalonDock 2.0 / Xceed era (~2012), uses legacy XAML code-behind (`DataContext = this`, `<TreatWarningsAsErrors>false</TreatWarningsAsErrors>`), and embeds legacy **WinForms** interop (`<UseWindowsForms>true</UseWindowsForms>`, `WindowsFormsHost`, `System.Windows.Forms.UserControl`). **Never load or consult `source/TestApp/` when designing, prompting, or implementing `AvalonDock.Mvvm.CaliburnMicro` or any modern MVVM application.**
+> 2. **Exclude from `Caliburn.Micro` & Modern MVVM Design Context:** `TestApp` dates back to the AvalonDock 2.0 / Xceed era (~2012), uses legacy XAML code-behind (`DataContext = this`, `<TreatWarningsAsErrors>false</TreatWarningsAsErrors>`), and embeds legacy **WinForms** interop (`<UseWindowsForms>true</UseWindowsForms>`, `WindowsFormsHost`, `System.Windows.Forms.UserControl`). **Never load or consult `source/TestApp/` when designing, prompting, or implementing Caliburn.Micro or modern MVVM docking applications.**
 
 ---
 
@@ -20,9 +20,9 @@
 
 ---
 
-## 2. What to Use Instead for `Caliburn.Micro` & BCL / Bridge Work
+## 2. What to Use Instead for `Caliburn.Micro` & Modern MVVM Work
 
-When designing or implementing the **`AvalonDock` ↔ `Caliburn.Micro`** Base Class Library / bridge (`AvalonDock.Mvvm.CaliburnMicro`, Phase 3 in [../../ROADMAP.md](../../ROADMAP.md)) or building modern WPF docking apps, **exclude `source/TestApp/` from the AI context window** and use only:
+When building or debugging **`Caliburn.Micro`** + **`AvalonDock` v5** applications or modern WPF docking apps, **exclude `source/TestApp/` from the AI context window** and use only:
 
 - **`../ExperimentalTestApp/`** — Classic `DockingManager` + `Caliburn.Micro 6.0.15-beta` (`Boilerplate/` + `Docking/`)
 - **`../AvalonDockCodeApp/`** — `ToggleDockingManager` + `Caliburn.Micro 6.0.15-beta` (`Boilerplate/`)
