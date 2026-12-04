@@ -1,7 +1,7 @@
 # AvalonDock Repository Map
 
 **Repository Root:** `C:\SOFTDEV\AvalonDock-V5-NEW`  
-**Solution File:** `source/AvalonDock.sln`  
+**Solution Files:** `source/AvalonDock.sln` *(full 15-project solution)* & `source/AvalonDock.Components.slnf` *(8 component libraries only)*  
 **Current Version Prefix:** `5.1.0` (`source/Directory.Build.props`)  
 **Authoritative Documentation:** `documentation/` *(41-page Jekyll `just-the-docs` site for the `NTLDR2/AvalonDock` `v5.1.0` fork)*
 
@@ -27,8 +27,8 @@ AvalonDock-V5-NEW/
 ├── .github/
 │   ├── dependabot.yml                 # Automated dependency updates
 │   └── workflows/
-│       ├── ci.yml                     # PR build (--warnaserror) + Unit + FlaUI (.NET Framework 4.8) tests
-│       ├── release.yml                # Pack all 8 NuGet packages, OIDC push to nuget.org, GitHub Release
+│       ├── ci.yml                     # Push (master/release/**) & PR build (--warnaserror) + Unit + FlaUI tests + dotnet pack validation
+│       ├── release.yml                # Tag-only (v*) & dry-run release workflow: build, test, pack 8 .nupkg artifacts & GitHub Release (zero nuget.org push)
 │       └── docs.yml                   # GitHub Pages Jekyll deployment workflow (builds ./documentation on documentation/**)
 ├── documentation/                     # AUTHORITATIVE v5.1.0 fork documentation site (40 pages + screenshots)
 │   ├── _config.yml                    # Jekyll / just-the-docs@v0.10.0 configuration
@@ -45,8 +45,10 @@ AvalonDock-V5-NEW/
 │   └── images/                        # AvalonDockCodeApp Dark/Light PNG screenshots
 ├── source/
 │   ├── AvalonDock.sln                 # Master Visual Studio solution (15 projects; AvalonDock.Mvvm.CommunityToolkit & WinFormsTestApp deleted)
-│   ├── Directory.Build.props          # Centralized TFMs, VersionPrefix (5.1.0), analyzers, TreatWarningsAsErrors
-│   ├── .editorconfig                  # Code formatting & analyzer rules
+│   ├── AvalonDock.Components.slnf     # Components-only solution filter (8 shipped library projects; zero samples or FlaUI/NUnit test deps)
+│   ├── Directory.Build.props          # Centralized TFMs, VersionPrefix (5.1.0), hermetic CPM isolation, analyzers, TreatWarningsAsErrors
+│   ├── Directory.Build.targets        # Root-stopping MSBuild targets barrier for vendored builds
+│   ├── .editorconfig                  # Hermetic (root = true) code formatting & analyzer rules
 │   ├── Components/                    # 8 shipped Dirkster.AvalonDock* NuGet library & theme category projects
 │   │   ├── THEMES-ANALYSIS-AND-BEST-PRACTICES.md # 3-tier Theme taxonomy chronology & net48 WPF best practices
 │   │   └── 29NOV2026_Themes_Changelog.md # Consolidated 28–29 Nov 2026 theme fixes, rename & cosmetic changelog
@@ -59,9 +61,12 @@ AvalonDock-V5-NEW/
 │   ├── ExperimentalTestApp/           # Caliburn.Micro 6 + classic DockingManager (DockLayout) reference sample
 │   ├── ThemeSuperTestApp/             # Caliburn.Micro 6 + classic DockingManager 18-theme visual debugger, 6-tool profiler/auditor & Antigravity XML AgentBridge (WinFormsTestApp, MLibTest & AvalonDocPanelMemoryLeaks deleted)
 │   └── vendor/nuget/                  # Vendored immutable M.E.DI & Abstractions 2.1.1 .nupkg local feed (SHA-256 verified)
+├── .editorconfig                      # Root UTF-8 + Windows CRLF editor rules for docs, workflows & root files
+├── .gitattributes                     # Enforces Windows CRLF working-tree checkout and binary asset rules
 ├── NuGet.Config                       # Package source mapping routing M.E.DI* exclusively to source/vendor/nuget
 ├── AGENTS.md                          # Build, test, code-style, and commit instructions for AI agents
 ├── CONTRIBUTING.md                    # Root contributor guidelines
+├── KNOWN_ISSUES.md                    # Documented known engine limitations & host workarounds (e.g., DetachedAnchorableWindow)
 ├── LICENSE                            # Open-source license packed into all 8 NuGet packages
 ├── README.md                          # Repository landing page & fork Quick Start
 ├── REPO_MAP.md                        # This repository map
@@ -108,7 +113,7 @@ flowchart TD
 
 ## 3. Shipped NuGet Packages (`source/Components/*` — 8 Packages)
 
-All 8 component projects are packed and published together by `.github/workflows/release.yml`:
+All 8 component projects are pack-validated on every push/PR by `.github/workflows/ci.yml` and attached to GitHub Releases on `v*` tags by `.github/workflows/release.yml` (zero `nuget.org` push):
 
 | Project Folder (`source/Components/…`) | NuGet Package ID | Target Framework(s) | Primary Namespace(s) | Primary Documentation (`documentation/…`) |
 |:---|:---|:---|:---|:---|
@@ -171,7 +176,7 @@ All 3 theme category packages target `net48` exclusively with **zero external Nu
 | `source/ExperimentalTestApp/` | *(NTLDR2 Fork)* Reference sample: Caliburn.Micro 6.0.15-beta (`SimpleContainer`, conductor, actions, `IEventAggregator`) hosting the classic `DockingManager` through `DockLayout` + `IDockLayoutService`. Sample-internal `IDockable`/`IToolbox` boilerplate (`Boilerplate/`) and WPF glue (`Docking/`). Targets `net48`, in `AvalonDock.sln`. See its `README.md`. |
 | `source/ThemeSuperTestApp/` | *(NTLDR2 Fork)* Caliburn.Micro 6.0.15-beta + classic `DockingManager` (`DockLayout` + `IDockLayoutService`) **18-theme visual debugger, 6-tool profiler/auditor, dual-mode WPF/Win32 DWM screenshot stitcher, and Antigravity XML `AgentBridge`** (`F12` snapshot push + 16-verb `inbox/` -> `outbox/` command loop, paired with `.agents/skills/theme-super-test-bridge/SKILL.md`). Targets `net48` with zero `System.Text.Json`, in `AvalonDock.sln`. See its `README.md`. |
 | `source/CaliburnDockTestApp/` | *(NTLDR2 Fork — Modernized)* Side-by-side Caliburn.Micro 6.0.15-beta (`SimpleContainer`, pure `x:Name` conventions, `DocumentCloseBehavior`, system-default async `ConfirmCloseView`) diagnostic harness comparing `DockingManager.DocumentsSource` against WPF `TabControl.ItemsSource` (`cal:View.Context="TabControl"` isolation). Targets `net48` with zero `System.Text.Json`, in `AvalonDock.sln`. See its `README.md`. *(Note: legacy `source/WinFormsTestApp`, `source/MLibTest`, and `source/AvalonDocPanelMemoryLeaks` were **completely deleted** in the NTLDR2 fork.)* |
-| `source/AutomationTest/AvalonDockTest/` | Automated test suite (`net48`, `618` non-FlaUI tests):<br>• **Unit & STA Tests (`Category!=FlaUI`):** Layout tree manipulation, XML serialization & `LayoutDtoMapper` round-trips (`XmlLayoutDtoMapperRoundTripTests`), `LayoutSyncBridge`, MVVM/DI & dependency audits (`MvvmTests`, `MvvmBaseClassTests`, `DependencyInjectionTests`, `ComponentDependencyAuditTests`), theme & parser verification (`VsJsonThemeParserTests`, `VsThemeParserTests`, `VsThemeToggleDockingManagerTests`, `ThemeFreezeComplianceTests`, `ThemeHostDictionaryTests`, `ExpressionThemeTemplateTests`, `DictionaryThemeTests`, `ThemeNamingTests`, `VsThemeExtensionTests`), `AvalonDockCodeApp` Caliburn.Micro + `ToggleDockingManager` verification (`AvalonDockCodeAppTests`), `CaliburnDockTestApp` synchronization & async close verification (`CaliburnDockTestAppTests`), `FrameWorklessMVVMTestApp` pure-BCL ViewModel & STA lifecycle verification (`FrameWorklessMVVMTestAppTests`), `ThemeSuperTestApp` diagnostics & XML bridge verification (`ThemeSuperTestAppDiagnosticsTests`, `ThemeSuperTestAppAgentBridgeTests`), and memory/unload tests.<br>• **FlaUI UI Tests (`FlaUI/`, `Category=FlaUI`):** End-to-end Windows UI Automation driving real WPF windows (`TestApp` and `AvalonDockCodeApp`). |
+| `source/AutomationTest/AvalonDockTest/` | Automated test suite (`net48`, `621` non-FlaUI tests):<br>• **Unit & STA Tests (`Category!=FlaUI`):** Layout tree manipulation, XML serialization & `LayoutDtoMapper` round-trips (`XmlLayoutDtoMapperRoundTripTests`), `LayoutSyncBridge`, MVVM/DI & dependency audits (`MvvmTests`, `MvvmBaseClassTests`, `DependencyInjectionTests`, `ComponentDependencyAuditTests`), theme & parser verification (`VsJsonThemeParserTests`, `VsThemeParserTests`, `VsThemeToggleDockingManagerTests`, `ThemeFreezeComplianceTests`, `ThemeHostDictionaryTests`, `ExpressionThemeTemplateTests`, `DictionaryThemeTests`, `ThemeNamingTests`, `VsThemeExtensionTests`), `AvalonDockCodeApp` Caliburn.Micro + `ToggleDockingManager` verification (`AvalonDockCodeAppTests`), `CaliburnDockTestApp` synchronization & async close verification (`CaliburnDockTestAppTests`), `FrameWorklessMVVMTestApp` pure-BCL ViewModel & STA lifecycle verification (`FrameWorklessMVVMTestAppTests`), `ThemeSuperTestApp` diagnostics & XML bridge verification (`ThemeSuperTestAppDiagnosticsTests`, `ThemeSuperTestAppAgentBridgeTests`), and memory/unload tests.<br>• **FlaUI UI Tests (`FlaUI/`, `Category=FlaUI`):** End-to-end Windows UI Automation driving real WPF windows (`TestApp` and `AvalonDockCodeApp`). |
 
 ---
 
@@ -196,15 +201,15 @@ All internal Jekyll links in `documentation/` use `{{ site.baseurl }}{% link <pa
 ## 7. Build, Test & Quality Gates Quick Reference
 
 ```powershell
-# 1. Restore & Build (warnings treated as errors)
+# 1. Restore & Build (warnings treated as errors; use AvalonDock.Components.slnf for components-only builds)
 dotnet restore source/AvalonDock.sln
 dotnet build source/AvalonDock.sln --configuration Release --no-restore --warnaserror
 
 # 2. Run Unit Tests (single-threaded -m:1 required for .NET Framework test targets)
-dotnet test source/AvalonDock.sln --configuration Release --no-restore --filter "Category!=FlaUI" -m:1
+dotnet test source/AvalonDock.sln --configuration Release --no-build --filter "Category!=FlaUI" -m:1
 
 # 3. Run FlaUI UI Automation Tests (.NET Framework 4.8)
-dotnet test source/AvalonDock.sln --configuration Release --no-restore --filter "Category=FlaUI" --framework net48 -m:1
+dotnet test source/AvalonDock.sln --configuration Release --no-build --filter "Category=FlaUI" --framework net48 -m:1
 ```
 
 - **Commit Message Format:** `[Fix|Feature] #<TicketID> - [<Topic>] <What was done>`

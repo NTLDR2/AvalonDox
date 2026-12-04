@@ -10,6 +10,18 @@
 		<!-- C# 12: the compiler of the .NET 8 SDK, the only SDK this repo needs. -->
 		<LangVersion>12</LangVersion>
 
+		<!--
+			Hermetic parent-directory isolation when vendored inside a host repository:
+			1. Do NOT import any parent Directory.Build.props via GetPathOfFileAbove.
+			2. Block NuGet.props (evaluated after Directory.Build.props) from walking upward
+			   and importing a parent host's Directory.Packages.props (Central Package Management).
+		-->
+		<ImportDirectoryPackagesProps>false</ImportDirectoryPackagesProps>
+		<ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+
+		<!-- Optional escape hatch allowing host or air-gapped builds to skip analyzer PackageReferences -->
+		<EnableAvalonDockAnalyzers Condition="'$(EnableAvalonDockAnalyzers)' == ''">true</EnableAvalonDockAnalyzers>
+
 		<!-- Version Information -->
 		<VersionPrefix>5.1.0</VersionPrefix>
 		<AssemblyVersion>$(VersionPrefix).0</AssemblyVersion>
@@ -18,23 +30,32 @@
 		<Product>Dirkster.AvalonDock</Product>
 		<Copyright>2017-2026</Copyright>
 		<Description>This assembly implements a docking layout system for WPF.</Description>
-		<PackageProjectUrl>https://github.com/Dirkster99/AvalonDock</PackageProjectUrl>
-		<RepositoryUrl>https://github.com/Dirkster99/AvalonDock</RepositoryUrl>
-		<Authors>https://github.com/Dirkster99/AvalonDock</Authors>
-		<PackageLicenseFile>LICENSE</PackageLicenseFile>
+		<PackageProjectUrl>https://github.com/NTLDR2/AvalonDock</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/NTLDR2/AvalonDock</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
+		<Authors>NTLDR2;Dirkster99;Xceed</Authors>
 		<PackageTags>WPF avalondock docking layout MVVM</PackageTags>
 
-		<!-- Single source of truth for the license shipped in every NuGet package -->
-		<PackageLicenseSourceFile>$(MSBuildThisFileDirectory)..\LICENSE</PackageLicenseSourceFile>
+		<!--
+			Single source of truth for the license shipped in every NuGet package:
+			checks source/LICENSE first (standalone source/ vendoring), then root ../LICENSE.
+		-->
+		<PackageLicenseSourceFile Condition="'$(PackageLicenseSourceFile)' == '' and Exists('$(MSBuildThisFileDirectory)LICENSE')">$(MSBuildThisFileDirectory)LICENSE</PackageLicenseSourceFile>
+		<PackageLicenseSourceFile Condition="'$(PackageLicenseSourceFile)' == '' and Exists('$(MSBuildThisFileDirectory)..\LICENSE')">$(MSBuildThisFileDirectory)..\LICENSE</PackageLicenseSourceFile>
+		<PackageLicenseFile Condition="'$(PackageLicenseSourceFile)' != '' and Exists('$(PackageLicenseSourceFile)')">LICENSE</PackageLicenseFile>
 
 		<!-- Enforce zero warnings policy -->
 		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 	</PropertyGroup>
-	<ItemGroup>
+	<ItemGroup Condition="'$(PackageLicenseSourceFile)' != '' and Exists('$(PackageLicenseSourceFile)')">
 		<!-- Pack the shared root LICENSE into every package without copying it per project -->
 		<None Include="$(PackageLicenseSourceFile)" Pack="true" PackagePath="" Visible="false" />
 	</ItemGroup>
 	<ItemGroup>
+		<AdditionalFiles Include="$(MSBuildThisFileDirectory)CodeMetricsConfig.txt"
+			Condition="Exists('$(MSBuildThisFileDirectory)CodeMetricsConfig.txt')" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(EnableAvalonDockAnalyzers)' == 'true'">
 		<PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers"
 			Version="10.0.404">
 			<PrivateAssets>all</PrivateAssets>
@@ -46,15 +67,13 @@
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
 		</PackageReference>
-		<AdditionalFiles Include="$(MSBuildThisFileDirectory)CodeMetricsConfig.txt"
-			Condition="Exists('$(MSBuildThisFileDirectory)CodeMetricsConfig.txt')" />
 		<PackageReference Include="Microsoft.CodeAnalysis.Metrics" Version="5.6.0">
 			<PrivateAssets>all</PrivateAssets>
 		</PackageReference>
 	</ItemGroup>
 	<Choose>
 		<When
-			Condition="'$(MSBuildProjectName.Contains(`Test`))' == 'false'">
+			Condition="'$(EnableAvalonDockAnalyzers)' == 'true' and '$(MSBuildProjectName.Contains(`Test`))' == 'false'">
 			<ItemGroup>
 				<!--        Enable to active stylecop for the whole solution-->
 				<PackageReference Include="StyleCop.Analyzers" Version="1.2.0-beta.556">

@@ -7,7 +7,7 @@ Authoritative technical orientation for **AvalonDock v5** (`v5.1.0` on `master`,
 > - **v5.1.0 Fork User & API Docs (`documentation/`):** Authoritative 41-page documentation site deployed by `.github/workflows/docs.yml`. Explicitly distinguishes `Upstream v5.0.0`–`v5.1.0` changes from `NTLDR2 Fork v5.1.0` changes.
 > - **Engine Internals Skill (`.agents/skills/avalondock-internals/SKILL.md`):** Complete 9-part deep dive into AvalonDock's internal architecture and invariants—always read before editing `source/Components/*`.
 > - **Caliburn.Micro Internals Skill (`.agents/skills/caliburn-micro-internals/SKILL.md`):** Local-first (`C:\SOFTDEV\Caliburn.Micro`, fallback [NTLDR2/Caliburn.Micro](https://github.com/NTLDR2/Caliburn.Micro)) guide to `Caliburn.Micro 6.0-beta` (`6.0.15-beta`) internals on `net48` WPF—always read before designing or editing Caliburn.Micro integration code.
-> - **SOMAFRAME Workbench Reference Skill (`.agents/skills/somaframe-reference/SKILL.md`):** Read-only enterprise IDE/workbench reference for `C:\SOFTDEV\SOMAFRAME` (*Gemini* fork) with a mandatory translation firewall against legacy Caliburn 3.x/4.x `.Wait()` hazards and abandoned thin-library notes.
+> - **SOMAFRAME Workbench Reference Skill (`.agents/skills/somaframe-reference/SKILL.md`):** Read-only enterprise IDE/workbench reference for `C:\SOFTDEV\SomaFrameQD-research` (*Gemini* fork) with a mandatory translation firewall against legacy Caliburn 3.x/4.x `.Wait()` hazards and abandoned thin-library notes.
 > - **Fork Roadmap (`ROADMAP.md`):** High-level roadmap covering completed `net48` hardening, sample modernization, the officially **cancelled** Phase 3 **Caliburn.Micro** BCIL suite (no BCIL in the upcoming release), **`AvalonDox`** rebranding, and release-time vendoring.
 
 ---
@@ -112,7 +112,7 @@ Key invariants covered in full in `.agents/skills/avalondock-internals/SKILL.md`
 
 ### Prerequisites
 - **OS & SDKs:** Windows (`UseWPF=true`), `.NET 8.0` SDK (`LangVersion` 12; NUnit pinned to 4.3.x so `Assert.Multiple`/`Throws` lambdas stay unambiguous without C# 13 overload priority) + `.NET Framework 4.8` targeting pack.
-- **Solution:** `source/AvalonDock.sln` (`TreatWarningsAsErrors=true` in `source/Directory.Build.props`).
+- **Solution:** `source/AvalonDock.sln` (full 15-project solution) and `source/AvalonDock.Components.slnf` (8 shipped component libraries only; `TreatWarningsAsErrors=true` in `source/Directory.Build.props`, hermetically isolated via `ImportDirectoryPackagesProps=false`, `ManagePackageVersionsCentrally=false`, `source/Directory.Build.targets`, and `root = true` in `source/.editorconfig`).
 
 ### Build & Test Commands
 Always pass **`-m:1`** to `dotnet test` (WPF STA dispatchers cannot run in parallel):
@@ -120,6 +120,9 @@ Always pass **`-m:1`** to `dotnet test` (WPF STA dispatchers cannot run in paral
 ```powershell
 dotnet restore source/AvalonDock.sln
 dotnet build source/AvalonDock.sln --configuration Release --no-restore --warnaserror
+
+# Components-only fast build / pack (skips all sample .exes, WinForms TestApp, and test harnesses):
+dotnet build source/AvalonDock.Components.slnf --configuration Release --warnaserror
 
 # Unit & STA layout regression tests (run first):
 dotnet test source/AvalonDock.sln --configuration Release --no-build --filter "Category!=FlaUI" -m:1
@@ -148,7 +151,7 @@ All automated tests live in `source/AutomationTest/AvalonDockTest/` (**NUnit 4**
 
 Configured via `source/Directory.Build.props` and `source/.editorconfig`:
 
-- **Formatting:** **Tabs** (`indent_style = tab`), UTF-8, LF line endings, no final newline (`SA1518`), Allman braces, `using` directives outside `namespace`.
+- **Formatting:** **Tabs** (`indent_style = tab`), UTF-8, CRLF line endings (Windows native, enforced via `.gitattributes` and `.editorconfig`), no final newline (`SA1518`), Allman braces, `using` directives outside `namespace`.
 - **Language & Nullability:** `<LangVersion>12</LangVersion>` (or `latest` in `netstandard2.0` packages). `AvalonDock.Core`, `AvalonDock.Mvvm`, and `AvalonDock.DependencyInjection` use `<Nullable>enable</Nullable>` (with `#nullable disable` in legacy-compatible files); classic `AvalonDock` files omit nullable annotations or use `#nullable disable`—match the surrounding file.
 - **XML Documentation Required (`CS1591` / `SA1600`):** `<GenerateDocumentationFile>true</GenerateDocumentationFile>` is enabled on component packages; every `public`/`protected` member in non-test projects requires valid XML docs under `--warnaserror`.
 - **Active Analyzers:** `StyleCop.Analyzers` (non-`Test` projects), `Microsoft.CodeAnalysis.NetAnalyzers`, `SonarAnalyzer.CSharp`, and `Microsoft.CodeAnalysis.Metrics` (`source/CodeMetricsConfig.txt`).
@@ -174,7 +177,7 @@ Configured via `source/Directory.Build.props` and `source/.editorconfig`:
 | **XML Serialization & DTO mapping** | `Components/AvalonDock.Core/Serialization/*.cs`, `Dto/*.cs`, `Components/AvalonDock/Serialization/LayoutDtoMapper.cs`, `Components/AvalonDock.Serializer.Xml/XmlLayoutSerializer.cs` | `guides/serialization.md`, `tutorials/layout-persistence.md` |
 | **Themes (`Type1Legacy`, `Type2Hybrid`, `Type3New`, custom themes)** | `Components/AvalonDock/Themes/*.cs`, `Components/AvalonDock.Themes.*`, `Components/THEMES-ANALYSIS-AND-BEST-PRACTICES.md`, `Components/29NOV2026_Themes_Changelog.md`, `ThemeSuperTestApp/` (`README.md`) | `guides/theming.md`, `guides/custom-themes.md`, `themes/index.md`, `themes/vs.md`, `themes/vs2013.md`, `.agents/skills/theme-super-test-bridge/SKILL.md` |
 | **Migrating v4 apps & breaking changes** | — | `migration/index.md`, `migration/breaking-changes.md` |
-| **Caliburn.Micro hosting (`AvalonDockCodeApp`, `ExperimentalTestApp`, `ThemeSuperTestApp`, `CaliburnDockTestApp` — direct app-level integration; Phase 3 BCIL cancelled)** | `AvalonDockCodeApp/` (`Boilerplate/`), `ExperimentalTestApp/` (`Boilerplate/`, `Docking/`, `README.md`), `ThemeSuperTestApp/`, `CaliburnDockTestApp/` (`README.md`, `99_CaliburnDockTestApp-Updated-Technicals-and-Applied-Fixes.md`), `Components/AvalonDock/LayoutSyncBridge.cs`, `Components/AvalonDock.Mvvm/DockLayoutService.cs` | `.agents/skills/caliburn-micro-internals/SKILL.md` (`C:\SOFTDEV\Caliburn.Micro` / `https://github.com/NTLDR2/Caliburn.Micro`), `.agents/skills/somaframe-reference/SKILL.md` (`C:\SOFTDEV\SOMAFRAME`), `guides/caliburn-micro.md`, `tutorials/mvvm-ide.md`, root `ROADMAP.md` |
+| **Caliburn.Micro hosting (`AvalonDockCodeApp`, `ExperimentalTestApp`, `ThemeSuperTestApp`, `CaliburnDockTestApp` — direct app-level integration; Phase 3 BCIL cancelled)** | `AvalonDockCodeApp/` (`Boilerplate/`), `ExperimentalTestApp/` (`Boilerplate/`, `Docking/`, `README.md`), `ThemeSuperTestApp/`, `CaliburnDockTestApp/` (`README.md`, `99_CaliburnDockTestApp-Updated-Technicals-and-Applied-Fixes.md`), `Components/AvalonDock/LayoutSyncBridge.cs`, `Components/AvalonDock.Mvvm/DockLayoutService.cs` | `.agents/skills/caliburn-micro-internals/SKILL.md` (`C:\SOFTDEV\Caliburn.Micro` / `https://github.com/NTLDR2/Caliburn.Micro`), `.agents/skills/somaframe-reference/SKILL.md` (`C:\SOFTDEV\SomaFrameQD-research`), `guides/caliburn-micro.md`, `tutorials/mvvm-ide.md`, root `ROADMAP.md` |
 | **FrameWorkless pure-BCL Mode B hosting & Caliburn.Micro edge-case circumvention (`FrameWorklessMVVMTestApp` — explicit user instruction ONLY)** | `FrameWorklessMVVMTestApp/` (`README.md`, `AGENTS.md`, `99_FrameWorklessMVVMTestApp-Updated-Technicals-and-Applied-Fixes.md`), `AutomationTest/AvalonDockTest/FrameWorklessMVVMTestAppTests.cs` | `guides/mvvm.md`, `tutorials/layout-persistence.md` |
 | **Unit tests & FlaUI UI automation tests** | `AutomationTest/AvalonDockTest/*.cs` (`CaliburnDockTestAppTests.cs`, `FrameWorklessMVVMTestAppTests.cs`, `ThemeSuperTestApp*Tests.cs`), `TestHelpers/*.cs`, `FlaUI/*.cs` | `getting-started/building-from-source.md`, `contributing.md` |
 

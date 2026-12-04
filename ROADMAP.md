@@ -22,7 +22,7 @@ flowchart LR
 | **Phase 3** | Design & implementation of the **Caliburn.Micro** Base Class & Integration Library (BCIL) suite (`AvalonDock.Mvvm.CaliburnMicro*`) | **CANCELLED** (Too complex at this time and therefore too risky to implement — **no BCIL in upcoming release**) |
 | **Phase 4** | Modernize dated sample applications—starting with `source/ExperimentalTestApp`, `source/ThemeSuperTestApp`, and extending across `source/*Test*` / `AvalonDockCodeApp` | **Completed** (`ExperimentalTestApp`, `ThemeSuperTestApp`, `CaliburnDockTestApp`, `FrameWorklessMVVMTestApp`, & `AvalonDockCodeApp` — done; legacy samples pruned) |
 | **Phase 5** | Full fork rebranding (**`AvalonDock` → `AvalonDox`**) across NuGet `<PackageId>`s, assembly names, WPF `pack://` URIs, namespaces, and CI release workflows | **Planned** |
-| **Phase 6** | Post-rebrand MSBuild / `Directory.Build.props` isolation, components-only solution filter, and vendored integration into [NTLDR2/SomaFrameQD](https://github.com/NTLDR2/SomaFrameQD) *(circa release time)* | **Planned (Release Time)** |
+| **Phase 6** | Post-rebrand vendored integration into [NTLDR2/SomaFrameQD](https://github.com/NTLDR2/SomaFrameQD) *(hermetic MSBuild/CPM/EditorConfig isolation & `AvalonDock.Components.slnf` pre-staged; host cutover circa release time)* | **Prep Done / Release Time** |
 
 ---
 
@@ -64,7 +64,7 @@ This fork continues to treat **[Caliburn.Micro](https://github.com/NTLDR2/Calibu
 
 - **[Caliburn.Micro Integration Guide](documentation/guides/caliburn-micro.md)** — Step-by-step guide covering `BootstrapperBase` + `SimpleContainer`, `IDockable.Title` ↔ `Screen.DisplayName`, explicit `bool IDockable.IsActive`, tool-filtered `Conductor<T>.Collection.OneActive` focus, FIFO async `DocumentClosing` → `IConductor.CloseItemAsync` (`CanCloseAsync`), implicit `<DataTemplate>` view resolution across `DetachedAnchorableWindow`, and `XmlLayoutSerializer` persistence.
 - **Reference Sample Applications:** `source/ExperimentalTestApp` (`Boilerplate/` + `Docking/`), `source/ThemeSuperTestApp`, `source/CaliburnDockTestApp`, and `source/AvalonDockCodeApp`.
-- **Workspace AI Skills:** [caliburn-micro-internals](.agents/skills/caliburn-micro-internals/SKILL.md) (`C:\SOFTDEV\Caliburn.Micro`) and [somaframe-reference](.agents/skills/somaframe-reference/SKILL.md) (`C:\SOFTDEV\SOMAFRAME` read-only workbench patterns).
+- **Workspace AI Skills:** [caliburn-micro-internals](.agents/skills/caliburn-micro-internals/SKILL.md) (`C:\SOFTDEV\Caliburn.Micro`) and [somaframe-reference](.agents/skills/somaframe-reference/SKILL.md) (`C:\SOFTDEV\SomaFrameQD-research` read-only workbench patterns).
 
 ---
 
@@ -111,7 +111,7 @@ Modernized across Iterations `1`–`11.2` and renamed from `source/MVVMTestApp` 
 
 As this repository diverges architecturally from upstream [Dirkster99/AvalonDock](https://github.com/Dirkster99/AvalonDock) (permanent `System.Text.Json` and `CommunityToolkit.Mvvm` elimination, 8-package component topology with 3-tier theme categories, `https://github.com/NTLDR2/AvalonDock` XAML namespace URI, and strict `.NET Framework 4.8` prioritization), continuing to use the `AvalonDock` / `Dirkster.AvalonDock*` identity creates two concrete technical conflicts:
 
-1. **NuGet Package ID Ownership Collision:** Every `.csproj` under `source/Components/*` currently retains `<PackageId>Dirkster.AvalonDock*</PackageId>` (and `.github/workflows/release.yml` still points to those upstream IDs). Publishing standalone packages from this fork to `nuget.org` requires a distinct, non-colliding package namespace.
+1. **NuGet Package ID Ownership Collision:** Every `.csproj` under `source/Components/*` currently retains `<PackageId>Dirkster.AvalonDock*</PackageId>` *(note: `nuget.org` publishing has already been stripped from `.github/workflows/release.yml` to prevent upstream collisions)*. Publishing standalone packages from this fork to `nuget.org` requires a distinct, non-colliding package namespace.
 2. **`.NET Framework 4.8` CLR Assembly Fusion Collision:** On `net48`, if a host application or third-party plugin loads upstream `AvalonDock.dll` in the same `AppDomain` as a diverged fork also compiled as `AvalonDock.dll`, the CLR assembly loader will collide on assembly short name / strong-name identity.
 
 ### Proposed Brand & Package Naming: `AvalonDox`
@@ -134,7 +134,7 @@ Rebrand the diverged project to **`AvalonDox`** (preserving full open-source `Ms
 Executing a WPF control-library rename cleanly requires updating seven coupled surfaces in a single coordinated change:
 
 1. **Solution, Project Directories & MSBuild Metadata (`source/Directory.Build.props`):**
-   - Rename `source/AvalonDock.sln` → `source/AvalonDox.sln` and `source/Components/AvalonDock*` → `source/Components/AvalonDox*`.
+   - Rename `source/AvalonDock.sln` → `source/AvalonDox.sln`, `source/AvalonDock.Components.slnf` → `source/AvalonDox.Components.slnf`, and `source/Components/AvalonDock*` → `source/Components/AvalonDox*`.
    - Update `<AssemblyName>`, `<PackageId>`, `<Product>`, `<PackageProjectUrl>`, `<RepositoryUrl>`, and `<Authors>` while preserving historical copyright notices and `LICENSE` (`Ms-PL`) attribution.
 2. **WPF `pack://application:,,,` Resource URIs & Embedded Manifest Prefixes *(Critical Runtime Invariant)*:**
    - Every `Theme.GetResourceUri()` implementation (`GenericTheme`, `VisualStudio2010BlueTheme`, `Expression*Theme`, `MetroTheme`, `AeroTheme`), runtime `DictionaryTheme` builder (`VsThemeResourceBuilder`, `VsThemePaletteFactory`, `VS2022*Theme`, `VS2026*Theme`), and XAML `<ResourceDictionary Source="/AvalonDock...;component/...">` merge embeds the exact `<AssemblyName>`, while `AvalonDock.Themes.Type3New` and `AvalonDock.Themes.Type2Hybrid` load embedded `.vstheme` / `.vstheme.gz` / `.json` streams using their `<RootNamespace>.Resources.*` manifest prefix.
@@ -146,8 +146,8 @@ Executing a WPF control-library rename cleanly requires updating seven coupled s
    - Audit `sn.snk` strong-name signing policy and update any `[assembly: InternalsVisibleTo(...)]` declarations referenced by `AvalonDoxTest`.
 5. **Zero-Breakage XML Layout Compatibility (`XmlLayoutSerializer`):**
    - Keep `[XmlRoot("LayoutRoot")]` and existing DTO XML element/attribute names in `AvalonDox.Core.Serialization.Dto` unchanged so saved `.xml` user layouts from `AvalonDock` v4.x and v5.x deserialize seamlessly in `AvalonDox`.
-6. **CI/CD & NuGet Release Workflow (`.github/workflows/release.yml` & `docs.yml`):**
-   - Update `release.yml` project/package arrays from `Dirkster.AvalonDock*` to `AvalonDox*` (or gate `nuget.org` publishing behind the completed `AvalonDox` cutover) and update GitHub Pages site metadata in `documentation/_config.yml`.
+6. **CI/CD & GitHub Release Workflows (`.github/workflows/ci.yml`, `release.yml` & `docs.yml`):**
+   - Update `ci.yml` and `release.yml` solution/filter paths (`AvalonDock.sln` / `AvalonDock.Components.slnf` → `AvalonDox.sln` / `AvalonDox.Components.slnf`, keeping `nuget.org` publishing disabled unless explicitly opted into post-cutover) and update GitHub Pages site metadata in `documentation/_config.yml`.
 7. **Documentation & AI Agent Skills:**
    - Update all 41 pages in `documentation/`, `README.md`, `AGENTS.md`, `REPO_MAP.md`, and `.agents/skills/avalondock-internals/SKILL.md` in lockstep so AI coding agents emit `AvalonDox` namespaces and package names accurately.
 
@@ -158,9 +158,9 @@ Executing a WPF control-library rename cleanly requires updating seven coupled s
 Once sample modernization (Phase 4) and the full **`AvalonDock` → `AvalonDox`** identity cutover (Phase 5) are complete, the finalized 8-package library suite will be vendored into **[NTLDR2/SomaFrameQD](https://github.com/NTLDR2/SomaFrameQD)** right around release time—avoiding double-migration of project paths, namespaces, assembly identities, and WPF `pack://` URIs in the host application.
 
 ### Planned Tasks
-- **Vendoring Topology & Parent-Directory MSBuild Isolation:**
-  - Ensure `source/Directory.Build.props` does not collide with parent-directory `Directory.Build.props`, `Directory.Build.targets`, or `Directory.Packages.props` (Central Package Management) when mounted as a submodule, Git subtree, or `vendor/` source tree inside `SomaFrameQD`.
-- **Components-Only Build Surface:**
-  - Provide a lightweight MSBuild import or solution filter (`.slnf`) containing only the shipped `source/Components/*` projects required by `SomaFrameQD` (excluding sample applications and `FlaUI` UI automation harnesses from host builds).
-- **Host Integration & Release Verification:**
+- **Vendoring Topology & Parent-Directory MSBuild Isolation *(Completed Ahead of Release)*:**
+  - `source/Directory.Build.props` sets `<ImportDirectoryPackagesProps>false</ImportDirectoryPackagesProps>` and `<ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>` (plus optional `<EnableAvalonDockAnalyzers>` host opt-out and standalone-safe `LICENSE` fallback), paired with root-stopping `source/Directory.Build.targets`, `root = true` in `source/.editorconfig`, and project-scoped `<RestoreAdditionalProjectSources>` in `AvalonDock.DependencyInjection.csproj`, guarded by `ComponentDependencyAuditTests`.
+- **Components-Only Build Surface *(Completed Ahead of Release)*:**
+  - `source/AvalonDock.Components.slnf` filters `source/AvalonDock.sln` down to the 8 shipped `source/Components/*` projects (excluding sample applications and `FlaUI`/NUnit test harnesses) and is continuously exercised by `.github/workflows/ci.yml` and `.github/workflows/release.yml` *(will rename to `AvalonDox.Components.slnf` in Phase 5)*.
+- **Host Integration & Release Verification *(Release Time)*:**
   - Verify `AvalonDox` + all 18 themes, both multi-window modes (`LayoutFloatingWindowControl` and `DetachedAnchorableWindow`), XML layout persistence, and zero-`<bindingRedirect>` startup end-to-end inside `SomaFrameQD` on `.NET Framework 4.8`.

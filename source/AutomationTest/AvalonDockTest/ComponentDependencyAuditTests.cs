@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using AvalonDock;
 using AvalonDock.Core;
@@ -337,6 +338,307 @@ namespace AvalonDockTest
 					var expRedirects = expDoc.Descendants().Where(e => e.Name.LocalName == "bindingRedirect").ToArray();
 					Assert.That(expRedirects, Is.Empty, "Sample 'ExperimentalTestApp.exe.config' must require zero <bindingRedirect> entries on net48.");
 				}
+			});
+		}
+
+		[Test]
+		public void GitHubWorkflowsAndProps_EnforceForkUrls_AndNeverPushToNuGetOrg()
+		{
+			string repoRoot = FindRepositoryRoot();
+			string ciYaml = File.ReadAllText(Path.Combine(repoRoot, ".github", "workflows", "ci.yml"));
+			string releaseYaml = File.ReadAllText(Path.Combine(repoRoot, ".github", "workflows", "release.yml"));
+			var propsDoc = XDocument.Load(Path.Combine(repoRoot, "source", "Directory.Build.props"));
+
+			string projectUrl = propsDoc.Descendants().FirstOrDefault(e => e.Name.LocalName == "PackageProjectUrl")?.Value ?? string.Empty;
+			string repoUrl = propsDoc.Descendants().FirstOrDefault(e => e.Name.LocalName == "RepositoryUrl")?.Value ?? string.Empty;
+			string authors = propsDoc.Descendants().FirstOrDefault(e => e.Name.LocalName == "Authors")?.Value ?? string.Empty;
+
+			string[] forbiddenNuGetTokens =
+			{
+				"NuGet/login",
+				"dotnet nuget push",
+				"dotnet nuget delete",
+				"api.nuget.org",
+				"NUGET_USER",
+				"id-token:",
+				"packages: write",
+			};
+
+			Assert.Multiple(() =>
+			{
+				foreach (string token in forbiddenNuGetTokens)
+				{
+					Assert.That(ciYaml, Does.Not.Contain(token), $"ci.yml must never contain '{token}'.");
+					Assert.That(releaseYaml, Does.Not.Contain(token), $"release.yml must never contain '{token}'.");
+				}
+
+				Assert.That(ciYaml, Does.Contain("contents: read"), "ci.yml must enforce read-only contents permission.");
+				Assert.That(ciYaml, Does.Contain("push:"), "ci.yml must run on branch pushes.");
+				Assert.That(ciYaml, Does.Contain("pull_request:"), "ci.yml must run on pull requests.");
+				Assert.That(ciYaml, Does.Contain("--no-build"), "ci.yml test/pack steps must pass --no-build.");
+				Assert.That(ciYaml, Does.Contain("dotnet pack source/AvalonDock.Components.slnf"), "ci.yml must validate dotnet pack via AvalonDock.Components.slnf.");
+
+				Assert.That(releaseYaml, Does.Contain("tags: ['v*']"), "release.yml must trigger on v* release tags.");
+				Assert.That(releaseYaml, Does.Not.Contain("branches:"), "release.yml must never trigger on ordinary branch pushes.");
+				Assert.That(releaseYaml, Does.Contain("--no-build"), "release.yml test/pack steps must pass --no-build.");
+				Assert.That(releaseYaml, Does.Contain("dotnet pack source/AvalonDock.Components.slnf"), "release.yml must pack via AvalonDock.Components.slnf.");
+
+				Assert.That(projectUrl, Is.EqualTo("https://github.com/NTLDR2/AvalonDock"));
+				Assert.That(repoUrl, Is.EqualTo("https://github.com/NTLDR2/AvalonDock"));
+				Assert.That(authors, Does.Contain("NTLDR2").And.Contain("Dirkster99"));
+			});
+		}
+
+		[Test]
+		public void SourceTreeAndComponentsSlnf_AreHermeticallyIsolatedForVendoring()
+		{
+			string repoRoot = FindRepositoryRoot();
+			string sourceDir = Path.Combine(repoRoot, "source");
+
+			string propsPath = Path.Combine(sourceDir, "Directory.Build.props");
+			string targetsPath = Path.Combine(sourceDir, "Directory.Build.targets");
+			string editorConfigPath = Path.Combine(sourceDir, ".editorconfig");
+			string slnPath = Path.Combine(sourceDir, "AvalonDock.sln");
+			string slnfPath = Path.Combine(sourceDir, "AvalonDock.Components.slnf");
+
+			Assert.That(File.Exists(targetsPath), Is.True, "Expected root-stopping source/Directory.Build.targets.");
+			Assert.That(File.Exists(slnfPath), Is.True, "Expected components-only filter source/AvalonDock.Components.slnf.");
+
+			var propsDoc = XDocument.Load(propsPath);
+			var targetsDoc = XDocument.Load(targetsPath);
+
+			string propsActiveExpressions = string.Join(
+				"\n",
+				propsDoc.Descendants().SelectMany(e => e.Attributes().Select(a => a.Value).Concat(new[] { e.HasElements ? string.Empty : e.Value })));
+			string targetsActiveExpressions = string.Join(
+				"\n",
+				targetsDoc.Descendants().SelectMany(e => e.Attributes().Select(a => a.Value).Concat(new[] { e.HasElements ? string.Empty : e.Value })));
+
+			string importDirPackages = propsDoc.Descendants()
+				.FirstOrDefault(e => e.Name.LocalName == "ImportDirectoryPackagesProps")?.Value ?? string.Empty;
+			string manageCentrally = propsDoc.Descendants()
+				.FirstOrDefault(e => e.Name.LocalName == "ManagePackageVersionsCentrally")?.Value ?? string.Empty;
+			string enableAnalyzers = propsDoc.Descendants()
+				.FirstOrDefault(e => e.Name.LocalName == "EnableAvalonDockAnalyzers")?.Value ?? string.Empty;
+
+			// Verify root = true appears in the preamble before the first [section] in source/.editorconfig
+			string[] editorConfigLines = File.ReadAllLines(editorConfigPath);
+			int firstSectionIdx = Array.FindIndex(
+				editorConfigLines,
+				line => line.TrimStart().StartsWith("[", StringComparison.Ordinal));
+			var preambleLines = (firstSectionIdx >= 0 ? editorConfigLines.Take(firstSectionIdx) : editorConfigLines)
+				.Select(line => line.Trim())
+				.Where(line => line.Length > 0 && !line.StartsWith("#", StringComparison.Ordinal) && !line.StartsWith(";", StringComparison.Ordinal))
+				.ToArray();
+			bool hasEditorConfigRootTrue = preambleLines.Any(line =>
+				Regex.IsMatch(line, @"^root\s*=\s*true$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2)));
+
+			// Verify component .csproj isolation and self-discovering local DI feed
+			string componentsDir = Path.Combine(sourceDir, "Components");
+			var componentCsprojs = Directory.GetFiles(componentsDir, "*.csproj", SearchOption.AllDirectories)
+				.OrderBy(Path.GetFileNameWithoutExtension, StringComparer.OrdinalIgnoreCase)
+				.ToArray();
+
+			string diCsprojRaw = File.ReadAllText(
+				Path.Combine(componentsDir, "AvalonDock.DependencyInjection", "AvalonDock.DependencyInjection.csproj"));
+
+			// Parse AvalonDock.Components.slnf using pure BCL regex (zero System.Text.Json)
+			string slnfRaw = File.ReadAllText(slnfPath);
+			var slnfSolutionMatch = Regex.Match(
+				slnfRaw,
+				"\"path\"\\s*:\\s*\"([^\"]+)\"",
+				RegexOptions.CultureInvariant,
+				TimeSpan.FromSeconds(2));
+			var projectsArrayMatch = Regex.Match(
+				slnfRaw,
+				"\"projects\"\\s*:\\s*\\[(.*?)\\]",
+				RegexOptions.Singleline | RegexOptions.CultureInvariant,
+				TimeSpan.FromSeconds(2));
+			var slnfProjects = projectsArrayMatch.Success
+				? Regex.Matches(projectsArrayMatch.Groups[1].Value, "\"([^\"]+)\"", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2))
+					.Cast<Match>()
+					.Select(m => m.Groups[1].Value.Replace(@"\\", @"\"))
+					.ToArray()
+				: Array.Empty<string>();
+
+			var expectedComponentRelativePaths = componentCsprojs
+				.Select(fullPath => fullPath.Substring(sourceDir.Length + 1).Replace('/', '\\'))
+				.ToArray();
+
+			string slnRaw = File.ReadAllText(slnPath);
+			var slnComponentPaths = Regex.Matches(
+					slnRaw,
+					"\"(Components\\\\[^\"]+\\.csproj)\"",
+					RegexOptions.CultureInvariant,
+					TimeSpan.FromSeconds(2))
+				.Cast<Match>()
+				.Select(m => m.Groups[1].Value)
+				.ToArray();
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(importDirPackages, Is.EqualTo("false"),
+					"source/Directory.Build.props must set <ImportDirectoryPackagesProps>false</ImportDirectoryPackagesProps>.");
+				Assert.That(manageCentrally, Is.EqualTo("false"),
+					"source/Directory.Build.props must set <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>.");
+				Assert.That(enableAnalyzers, Is.EqualTo("true"),
+					"source/Directory.Build.props must default <EnableAvalonDockAnalyzers> to true.");
+
+				Assert.That(propsDoc.Descendants().Where(e => e.Name.LocalName == "Import"), Is.Empty,
+					"source/Directory.Build.props must not import parent props files.");
+				Assert.That(propsActiveExpressions, Does.Not.Contain("GetPathOfFileAbove").And.Not.Contain("GetDirectoryNameOfFileAbove"),
+					"source/Directory.Build.props must not walk upward into parent directories.");
+
+				Assert.That(targetsDoc.Root?.Name.LocalName, Is.EqualTo("Project"));
+				Assert.That(targetsDoc.Descendants().Where(e => e.Name.LocalName == "Import"), Is.Empty,
+					"source/Directory.Build.targets must not import parent targets files.");
+				Assert.That(targetsActiveExpressions, Does.Not.Contain("GetPathOfFileAbove").And.Not.Contain("GetDirectoryNameOfFileAbove"),
+					"source/Directory.Build.targets must act as an unconditional upward-walk stop.");
+
+				Assert.That(hasEditorConfigRootTrue, Is.True,
+					"source/.editorconfig must declare 'root = true' before the first section header.");
+
+				foreach (string csprojPath in componentCsprojs)
+				{
+					string csprojText = File.ReadAllText(csprojPath);
+					Assert.That(csprojText, Does.Not.Contain("$(SolutionDir)"),
+						$"Component '{Path.GetFileName(csprojPath)}' must never depend on $(SolutionDir).");
+				}
+
+				Assert.That(diCsprojRaw, Does.Contain("RestoreAdditionalProjectSources"),
+					"AvalonDock.DependencyInjection.csproj must self-register source/vendor/nuget via RestoreAdditionalProjectSources.");
+				Assert.That(diCsprojRaw, Does.Contain(@"..\..\vendor\nuget"),
+					"AvalonDock.DependencyInjection.csproj must point to ..\\..\\vendor\\nuget.");
+
+				Assert.That(slnfSolutionMatch.Success, Is.True, "AvalonDock.Components.slnf must specify solution.path.");
+				Assert.That(slnfSolutionMatch.Groups[1].Value, Is.EqualTo("AvalonDock.sln"));
+				Assert.That(slnfProjects, Is.EqualTo(expectedComponentRelativePaths),
+					"AvalonDock.Components.slnf must list all 8 shipped component projects in deterministic order and zero sample/test projects.");
+				Assert.That(slnfProjects, Is.EquivalentTo(slnComponentPaths),
+					"AvalonDock.Components.slnf component paths must match AvalonDock.sln exactly.");
+			});
+		}
+
+		[Test]
+		public void RepositoryLineEndings_EnforceWindowsCrLf_WithZeroBareLfOrBareCr()
+		{
+			string repoRoot = FindRepositoryRoot();
+			string gitAttributesPath = Path.Combine(repoRoot, ".gitattributes");
+			string rootEditorConfigPath = Path.Combine(repoRoot, ".editorconfig");
+			string sourceEditorConfigPath = Path.Combine(repoRoot, "source", ".editorconfig");
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(File.Exists(gitAttributesPath), Is.True, "Root .gitattributes must exist.");
+				Assert.That(File.Exists(rootEditorConfigPath), Is.True, "Root .editorconfig must exist.");
+				Assert.That(File.Exists(sourceEditorConfigPath), Is.True, "source/.editorconfig must exist.");
+			});
+
+			string gitAttributes = File.ReadAllText(gitAttributesPath);
+			string rootEditorConfig = File.ReadAllText(rootEditorConfigPath);
+			string sourceEditorConfig = File.ReadAllText(sourceEditorConfigPath);
+
+			var ignoredDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+			{
+				".git", ".vs", "bin", "obj", "TestResults", "nupkg", "_site", "packages", "AgentBridge",
+			};
+
+			var binaryExts = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+			{
+				".png", ".jpg", ".jpeg", ".gif", ".ico", ".bmp", ".cur", ".design",
+				".snk", ".pfx", ".nupkg", ".snupkg", ".gz", ".zip", ".dll", ".exe", ".pdb",
+			};
+
+			var bareLfFiles = new List<string>();
+			var bareCrFiles = new List<string>();
+			int scannedCount = 0;
+
+			var pendingDirs = new Stack<string>();
+			pendingDirs.Push(repoRoot);
+
+			while (pendingDirs.Count > 0)
+			{
+				string currentDir = pendingDirs.Pop();
+
+				foreach (string subDir in Directory.EnumerateDirectories(currentDir))
+				{
+					string dirName = Path.GetFileName(subDir);
+					if (!ignoredDirs.Contains(dirName))
+					{
+						pendingDirs.Push(subDir);
+					}
+				}
+
+				foreach (string filePath in Directory.EnumerateFiles(currentDir))
+				{
+					string ext = Path.GetExtension(filePath);
+					if (binaryExts.Contains(ext))
+					{
+						continue;
+					}
+
+					scannedCount++;
+					byte[] bytes = File.ReadAllBytes(filePath);
+					bool hasBareLf = false;
+					bool hasBareCr = false;
+
+					for (int i = 0; i < bytes.Length; i++)
+					{
+						if (bytes[i] == 0x0A)
+						{
+							if (i == 0 || bytes[i - 1] != 0x0D)
+							{
+								hasBareLf = true;
+							}
+						}
+						else if (bytes[i] == 0x0D)
+						{
+							if (i + 1 >= bytes.Length || bytes[i + 1] != 0x0A)
+							{
+								hasBareCr = true;
+							}
+						}
+
+						if (hasBareLf && hasBareCr)
+						{
+							break;
+						}
+					}
+
+					string relPath = filePath.Substring(repoRoot.Length + 1).Replace('\\', '/');
+					if (hasBareLf)
+					{
+						bareLfFiles.Add(relPath);
+					}
+
+					if (hasBareCr)
+					{
+						bareCrFiles.Add(relPath);
+					}
+				}
+			}
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(gitAttributes, Does.Contain("* text=auto eol=crlf"));
+				Assert.That(gitAttributes, Does.Not.Contain("eol=lf"));
+				Assert.That(gitAttributes, Does.Contain("*.png binary"));
+				Assert.That(gitAttributes, Does.Contain("*.snk binary"));
+				Assert.That(gitAttributes, Does.Contain("*.nupkg binary"));
+				Assert.That(gitAttributes, Does.Contain("*.gz binary"));
+				Assert.That(gitAttributes, Does.Contain("*.design binary"));
+
+				Assert.That(rootEditorConfig, Does.Contain("end_of_line = crlf"));
+				Assert.That(rootEditorConfig, Does.Not.Contain("end_of_line = lf"));
+				Assert.That(sourceEditorConfig, Does.Contain("end_of_line = crlf"));
+				Assert.That(sourceEditorConfig, Does.Not.Contain("end_of_line = lf"));
+
+				Assert.That(scannedCount, Is.GreaterThanOrEqualTo(740),
+					"Expected at least 740 non-binary repository files to be audited.");
+				Assert.That(bareLfFiles, Is.Empty,
+					() => $"Found files containing bare LF (\\n): {string.Join(", ", bareLfFiles.Take(20))}");
+				Assert.That(bareCrFiles, Is.Empty,
+					() => $"Found files containing bare CR (\\r): {string.Join(", ", bareCrFiles.Take(20))}");
 			});
 		}
 

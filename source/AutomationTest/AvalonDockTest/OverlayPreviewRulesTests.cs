@@ -244,4 +244,4 @@ namespace AvalonDockTest
 			Assert.That(ok, Is.False);
 		}
 	}
-}
+}

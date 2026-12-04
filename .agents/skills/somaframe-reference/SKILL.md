@@ -2,7 +2,7 @@
 name: somaframe-reference
 description: >-
   Read-only architectural reference and legacy-API translation guide for SOMAFRAME
-  (C:\SOFTDEV\SOMAFRAME, the net48 WPF Gemini IDE/workbench fork built on
+  (C:\SOFTDEV\SomaFrameQD-research, the net48 WPF Gemini IDE/workbench fork built on
   Caliburn.Micro and AvalonDock v5). Activate this skill whenever researching or
   designing enterprise IDE, workbench, shell, document/tool lifecycle, dirty-tab
   save/close, contextual command/menu/toolbar routing, Undo/Redo, or workspace
@@ -14,27 +14,27 @@ description: >-
 
 # SOMAFRAME / Gemini Workbench Reference Skill (`somaframe-reference`)
 
-Use this skill to mine real-world enterprise IDE and productivity-workbench patterns from **`C:\SOFTDEV\SOMAFRAME`** (the `.NET Framework 4.8` fork of Tim Jones's *Gemini* WPF IDE framework) while enforcing a strict **Legacy-Gemini Translation & Anti-Pollution Firewall** for **Caliburn.Micro `6.0.15-beta`** + **`NTLDR2/AvalonDock` `v5.1.0`**.
+Use this skill to mine real-world enterprise IDE and productivity-workbench patterns from **`C:\SOFTDEV\SomaFrameQD-research`** (the `.NET Framework 4.8` fork of Tim Jones's *Gemini* WPF IDE framework) while enforcing a strict **Legacy-Gemini Translation & Anti-Pollution Firewall** for **Caliburn.Micro `6.0.15-beta`** + **`NTLDR2/AvalonDock` `v5.1.0`**.
 
 ---
 
-## 1. Read-Only & Token-Saving Navigation Rules (`C:\SOFTDEV\SOMAFRAME`)
+## 1. Read-Only & Token-Saving Navigation Rules (`C:\SOFTDEV\SomaFrameQD-research`)
 
 1. **Strictly Read-Only External Reference:**
-   - **NEVER** modify, create, or delete files inside `C:\SOFTDEV\SOMAFRAME\`.
+   - **NEVER** modify, create, or delete files inside `C:\SOFTDEV\SomaFrameQD-research\`.
 2. **Targeted Reading Only (Skip High-Token Noise):**
    - **Skip** `.resx` and `.Designer.cs` localization files under `Properties\` (`de`, `ko`, `ru`, `zh-Hans`).
-   - **Skip** bulk control styles in `C:\SOFTDEV\SOMAFRAME\src\Gemini\Themes\VS2013\Controls\*.xaml` unless inspecting a specific control template.
-   - **Skip** `C:\SOFTDEV\SOMAFRAME\src\scratch_folder_from_prior\`, `Dependences\Caliburn.Micro\` (empty unused submodule), and `src\VendoredPackage\AvalonDockV5\` (older vendored `5.0.2` snapshot—always use the active `c:\SOFTDEV\AvalonDock-V5-NEW` workspace for AvalonDock v5 engine truths).
-   - For original *Gemini* conceptual overview (menus, toolbars, commands, modules), read targeted sections of `C:\SOFTDEV\SOMAFRAME\OLD_README.md`.
+   - **Skip** bulk control styles in `C:\SOFTDEV\SomaFrameQD-research\src\Gemini\Themes\VS2013\Controls\*.xaml` unless inspecting a specific control template.
+   - **Skip** `C:\SOFTDEV\SomaFrameQD-research\src\scratch_folder_from_prior\`, `Dependences\Caliburn.Micro\` (empty unused submodule), and `src\VendoredPackage\AvalonDockV5\` (older vendored `5.0.2` snapshot—always use the active `c:\SOFTDEV\AvalonDock-V5-NEW` workspace for AvalonDock v5 engine truths).
+   - For original *Gemini* conceptual overview (menus, toolbars, commands, modules), read targeted sections of `C:\SOFTDEV\SomaFrameQD-research\OLD_README.md`.
 
 ---
 
-## 2. `C:\SOFTDEV\SOMAFRAME` Architecture & File Lookup Map
+## 2. `C:\SOFTDEV\SomaFrameQD-research` Architecture & File Lookup Map
 
-All core IDE workbench abstractions live under `C:\SOFTDEV\SOMAFRAME\src\` (`Gemini.*` namespaces):
+All core IDE workbench abstractions live under `C:\SOFTDEV\SomaFrameQD-research\src\` (`Gemini.*` namespaces):
 
-| Subsystem | Key Files (`C:\SOFTDEV\SOMAFRAME\src\...`) | Architectural Clue / Pattern Worth Studying |
+| Subsystem | Key Files (`C:\SOFTDEV\SomaFrameQD-research\src\...`) | Architectural Clue / Pattern Worth Studying |
 | :--- | :--- | :--- |
 | **Core Layout Item, Document & Tool Contracts** | `Gemini\Framework\ILayoutItem.cs`, `LayoutItemBase.cs`, `IDocument.cs`, `Document.cs`, `IPersistedDocument.cs`, `PersistedDocument.cs`, `ITool.cs`, `Tool.cs` | Separation between `IDocument` (conducted tabs with `UndoRedoManager`, `IsDirty`, `IsNew`, `FileName`/`FilePath`, `Save`/`DoLoad`/`DoNew`) and `ITool` (`PreferredLocation`, `PreferredWidth`/`PreferredHeight`, `IsVisible`, `ShouldReopenOnStart = true`). |
 | **Shell Conductor & Shutdown Edge Cases** | `Gemini\Modules\Shell\ViewModels\ShellViewModel.cs`, `Views\ShellView.xaml`, `Views\ShellView.xaml.cs`, `Controls\LayoutInitializer.cs`, `Controls\PanesStyleSelector.cs` | `Conductor<IDocument>.Collection.OneActive` paired with separate `BindableCollection<ITool> Tools`, `ActiveDocumentChanging`/`ActiveDocumentChanged` events, `_closing` shutdown bounce-back explanation (`#L241-L270`), and real-world AvalonDock v5 `DetachedAnchorableWindow` notes (`ShellView.xaml.cs#L67-L102`). |
@@ -67,9 +67,9 @@ All core IDE workbench abstractions live under `C:\SOFTDEV\SOMAFRAME\src\` (`Gem
 
 `SOMAFRAME` runs on **`Caliburn.Micro 4.0.212`** and carries technical debt from 2013–2021 *Gemini*. **NEVER** copy the following patterns into `AvalonDock-V5-NEW`:
 
-| # | Hazard Found in `C:\SOFTDEV\SOMAFRAME` | Mandatory Rule for `AvalonDock-V5-NEW` |
+| # | Hazard Found in `C:\SOFTDEV\SomaFrameQD-research` | Mandatory Rule for `AvalonDock-V5-NEW` |
 | :--- | :--- | :--- |
-| **1** | **Abandoned `CommunityToolkit.Mvvm` notes** in `SOMAFRAME\README.md#L25-L26` and `TODO.md#L24-L28` claiming Caliburn.Micro would be replaced | **IGNORE COMPLETELY.** Those notes are obsolete. `CommunityToolkit.Mvvm` is a thin helper library and is permanently banned; we are 100% **Caliburn.Micro (`6.0.15-beta`)** all the way *(note: Phase 3 BCIL in `ROADMAP.md` is officially cancelled—host apps integrate directly without a separate BCIL package)*. |
+| **1** | **Abandoned `CommunityToolkit.Mvvm` notes** in `SomaFrameQD-research\README.md#L25-L26` and `TODO.md#L24-L28` claiming Caliburn.Micro would be replaced | **IGNORE COMPLETELY.** Those notes are obsolete. `CommunityToolkit.Mvvm` is a thin helper library and is permanently banned; we are 100% **Caliburn.Micro (`6.0.15-beta`)** all the way *(note: Phase 3 BCIL in `ROADMAP.md` is officially cancelled—host apps integrate directly without a separate BCIL package)*. |
 | **2** | **Sync-over-async `.Wait()` UI-thread deadlocks** in `ShellViewModel.cs` (`ActivateItemAsync(...).Wait()` at `#L68`, `ActivateAsync(...).Wait()` in ctor `#L98`, `model.ActivateAsync(...).Wait()` in `ShowTool` `#L171`) | **NEVER call `.Wait()`, `.Result`, or `.GetAwaiter().GetResult()`** on Caliburn `Task` methods—`6.0.15-beta` awaits capture `DispatcherSynchronizationContext` and will deadlock WPF. Use `async Task` APIs and a serialized FIFO async transition queue. |
 | **3** | **Legacy Caliburn 3.x / 4.x hooks & expression lambdas:** `OnInitializeAsync` / `OnActivateAsync` (`[Obsolete]`), `EventHandler<ActivationEventArgs>`, `NotifyOfPropertyChange(() => Prop)`, and synchronous `IShell.ShowTool` | Translate to **`Caliburn.Micro 6.0.15-beta`**: `OnInitializedAsync`, `OnActivatedAsync`, `OnDeactivateAsync(bool close, CancellationToken)`, `CanCloseAsync(CancellationToken)`, `AsyncEventHandler<T>`, and `[CallerMemberName]` `Set(ref _field, value)` / `NotifyOfPropertyChange(nameof(Prop))`. |
 | **4** | **Hardcoded UI dialogs inside ViewModels:** `MessageBox.Show(...)` inside `PersistedDocument.CanCloseAsync` (`PersistedDocument.cs#L71`) and `new SaveFileDialog()` inside `Document.DoSaveAs` (`Document.cs#L137`) | **Avoid `MessageBox.Show` inside ViewModels.** Route save/dirty-close prompts through `IWindowManager.ShowDialogAsync` or a UI-agnostic dialog service. |

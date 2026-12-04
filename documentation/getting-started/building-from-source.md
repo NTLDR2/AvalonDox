@@ -28,6 +28,9 @@ cd AvalonDock
 
 dotnet restore source/AvalonDock.sln
 dotnet build source/AvalonDock.sln --configuration Release --no-restore --warnaserror
+
+# Optional: build only the 8 shipped component libraries (no samples or test harnesses)
+dotnet build source/AvalonDock.Components.slnf --configuration Release --warnaserror
 ```
 
 {: .note }
@@ -44,8 +47,8 @@ Tests **must** run single-threaded (`-m:1`) because WPF requires STA threads on 
 
 | Suite | Command | Description |
 |:------|:--------|:------------|
-| **Unit Tests** | `dotnet test source/AvalonDock.sln --configuration Release --no-restore --filter "Category!=FlaUI" -m:1` | Fast unit, XML serialization, DI, MVVM, and STA layout regression tests on `net48` |
-| **FlaUI UI Tests (.NET Framework 4.8)** | `dotnet test source/AvalonDock.sln --configuration Release --no-restore --filter "Category=FlaUI" --framework net48 -m:1` | Launches live WPF windows (`TestApp.exe` & `AvalonDockCodeApp.exe`) to automate drag-and-drop, floating, and toggle-dock gestures on `net48` |
+| **Unit Tests** | `dotnet test source/AvalonDock.sln --configuration Release --no-build --filter "Category!=FlaUI" -m:1` | Fast unit, XML serialization, DI, MVVM, and STA layout regression tests on `net48` |
+| **FlaUI UI Tests (.NET Framework 4.8)** | `dotnet test source/AvalonDock.sln --configuration Release --no-build --filter "Category=FlaUI" --framework net48 -m:1` | Launches live WPF windows (`TestApp.exe` & `AvalonDockCodeApp.exe`) to automate drag-and-drop, floating, and toggle-dock gestures on `net48` |
 
 ---
 
@@ -53,8 +56,10 @@ Tests **must** run single-threaded (`-m:1`) because WPF requires STA threads on 
 
 ```text
 source/
-├── AvalonDock.sln                          # Main Visual Studio / dotnet CLI solution
-├── Directory.Build.props                   # Shared TFMs, version, license, and analyzer settings
+├── AvalonDock.sln                          # Main Visual Studio / dotnet CLI solution (15 projects)
+├── AvalonDock.Components.slnf              # Components-only solution filter (8 library projects)
+├── Directory.Build.props                   # Shared TFMs, version, hermetic CPM isolation, license, and analyzers
+├── Directory.Build.targets                 # Root-stopping MSBuild targets barrier for vendored builds
 ├── Components/                             # 8 NuGet package projects
 │   ├── AvalonDock/                         # Main WPF docking library (DockingManager, ToggleDockingManager)
 │   ├── AvalonDock.Core/                    # UI-agnostic interfaces, enums, and serialization DTOs (netstandard2.0)

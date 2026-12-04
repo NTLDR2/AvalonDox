@@ -12,6 +12,9 @@
 		<SignAssembly>true</SignAssembly>
 		<AssemblyOriginatorKeyFile>..\AvalonDock\sn.snk</AssemblyOriginatorKeyFile>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<_AvalonDockVendoredNuGetDir>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\vendor\nuget'))</_AvalonDockVendoredNuGetDir>
+		<RestoreAdditionalProjectSources Condition="Exists('$(_AvalonDockVendoredNuGetDir)') and '$(RestoreAdditionalProjectSources)' == ''">$(_AvalonDockVendoredNuGetDir)</RestoreAdditionalProjectSources>
+		<RestoreAdditionalProjectSources Condition="Exists('$(_AvalonDockVendoredNuGetDir)') and '$(RestoreAdditionalProjectSources)' != '' and !$(RestoreAdditionalProjectSources.Contains('$(_AvalonDockVendoredNuGetDir)'))">$(RestoreAdditionalProjectSources);$(_AvalonDockVendoredNuGetDir)</RestoreAdditionalProjectSources>
 	</PropertyGroup>
 
 	<ItemGroup>

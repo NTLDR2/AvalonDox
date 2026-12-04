@@ -1,15 +1,22 @@
 name: CI
 
 on:
+  push:
+    branches: [master, 'release/**']
   pull_request:
     branches: [master, 'release/**']
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
-    name: Build & Test
+    name: Build, Test & Pack Validation
     runs-on: windows-latest
 
     steps:
@@ -32,7 +39,7 @@ jobs:
         run: >
           dotnet test source/AvalonDock.sln
           --configuration Release
-          --no-restore
+          --no-build
           --filter "Category!=FlaUI"
           --logger "trx;LogFilePrefix=unit-test-results"
           --results-directory TestResults
@@ -42,7 +49,7 @@ jobs:
         run: >
           dotnet test source/AvalonDock.sln
           --configuration Release
-          --no-restore
+          --no-build
           --filter "Category=FlaUI"
           --framework net48
           --logger "trx;LogFilePrefix=flaui-net48-test-results"
@@ -55,4 +62,21 @@ jobs:
         with:
           name: test-results
           path: TestResults/*.trx
+          retention-days: 14
+
+      - name: Pack NuGet packages (validation)
+        shell: bash
+        run: |
+          mkdir -p nupkg
+          dotnet pack source/AvalonDock.Components.slnf --configuration Release --no-build -o nupkg/
+
+          echo -e "\nCreated packages:"
+          ls -1 nupkg/*.nupkg
+          test "$(ls -1 nupkg/*.nupkg | wc -l)" -eq 8
+
+      - name: Upload NuGet packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: nuget-packages
+          path: nupkg/*.nupkg
           retention-days: 14

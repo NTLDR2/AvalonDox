@@ -1,0 +1,7 @@
+<Project>
+	<!--
+		Intentional root-stopping barrier: prevents MSBuild (Microsoft.Common.targets and
+		Microsoft.Common.CrossTargeting.targets) from walking upward out of source/ and
+		importing a parent host repository's Directory.Build.targets when vendored.
+	-->
+</Project>
