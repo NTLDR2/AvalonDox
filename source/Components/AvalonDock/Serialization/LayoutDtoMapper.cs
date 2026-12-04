@@ -277,6 +277,8 @@ namespace AvalonDock.Serialization
 
 			if (((ILayoutPreviousContainer)group).PreviousContainer is ILayoutPaneSerializable pane)
 				dto.PreviousContainerId = pane.Id;
+			else if (((ILayoutPreviousContainer)group).PreviousContainerId != null)
+				dto.PreviousContainerId = ((ILayoutPreviousContainer)group).PreviousContainerId;
 
 			foreach (var child in group.Children)
 				dto.Children.Add(MapAnchorableToDto(child));
@@ -333,6 +335,7 @@ namespace AvalonDock.Serialization
 					root.Hidden.Add(MapDtoToAnchorable(hiddenDto));
 			}
 
+			root.RestoreLastFocusedDocument();
 			return root;
 		}
 
@@ -423,6 +426,8 @@ namespace AvalonDock.Serialization
 							break;
 					}
 				}
+
+				ReconcileSelectedContent(pane, pane.Children, dto.Children);
 			}
 
 			return pane;
@@ -468,9 +473,47 @@ namespace AvalonDock.Serialization
 			{
 				foreach (var child in dto.Children)
 					pane.Children.Add(MapDtoToAnchorable(child));
+
+				ReconcileSelectedContent(pane, pane.Children, dto.Children);
 			}
 
 			return pane;
+		}
+
+		/// <summary>
+		/// Restores the exact <see cref="ILayoutContentSelector.SelectedContentIndex"/> and per-child
+		/// <see cref="LayoutContent.IsSelected"/> flags after batch child insertion, clearing any
+		/// transient auto-selection placed on child <c>0</c> while the pane was being populated.
+		/// </summary>
+		/// <typeparam name="TChild">The layout content type hosted by the pane.</typeparam>
+		/// <typeparam name="TDto">The DTO type describing the stored children.</typeparam>
+		/// <param name="selector">The target pane selector.</param>
+		/// <param name="children">The populated pane children.</param>
+		/// <param name="childDtos">The stored child DTOs.</param>
+		private static void ReconcileSelectedContent<TChild, TDto>(
+			ILayoutContentSelector selector,
+			System.Collections.Generic.IList<TChild> children,
+			System.Collections.Generic.IList<TDto> childDtos)
+			where TChild : LayoutContent
+			where TDto : LayoutContentDto
+		{
+			if (childDtos == null || children.Count == 0)
+				return;
+
+			var selectedIndex = -1;
+			for (var i = 0; i < childDtos.Count && i < children.Count; i++)
+			{
+				if (childDtos[i].IsSelected)
+					selectedIndex = i;
+			}
+
+			if (selectedIndex < 0)
+				selectedIndex = selector.SelectedContentIndex;
+
+			for (var i = 0; i < children.Count; i++)
+				children[i].IsSelected = i == selectedIndex;
+
+			selector.SelectedContentIndex = selectedIndex;
 		}
 
 		private LayoutDocument MapDtoToDocument(LayoutDocumentDto dto)

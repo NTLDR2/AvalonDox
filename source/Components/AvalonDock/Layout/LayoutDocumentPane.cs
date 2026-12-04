@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Markup;
@@ -189,7 +189,7 @@ namespace AvalonDock.Layout
 		/// <returns>The resulting value.</returns>
 		public int IndexOf(LayoutContent content)
 		{
-			return !(content is LayoutDocument documentChild) ? -1 : Children.IndexOf(documentChild);
+			return content == null ? -1 : Children.IndexOf(content);
 		}
 
 		/// <summary>

@@ -308,7 +308,7 @@ namespace AvalonDock.Core
 			UnresolvedContentHandling handling)
 		{
 			if (handling == UnresolvedContentHandling.Hide)
-				anchorable.HideAnchorable(false);
+				anchorable.ParkInHidden();
 			else
 				anchorable.RemoveFromLayout();
 		}

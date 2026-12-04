@@ -136,7 +136,7 @@ When an application update removes a tool window or a plugin has not loaded yet,
 | Mode | Behavior for Anchorables | Behavior for Documents |
 |:-----|:-------------------------|:-----------------------|
 | `UnresolvedContentHandling.Remove` *(default)* | Calls `RemoveFromLayout()`, cleanly detaching the item with no empty pane, no ghost entry in `LayoutRoot.Hidden`, and without disturbing sibling auto-hidden panels. | Calls `Close()`, removing the document tab. |
-| `UnresolvedContentHandling.Hide` | Calls `HideAnchorable(false)`, parking the item in `LayoutRoot.Hidden` alongside its `PreviousContainerId` and `PreviousContainerIndex` (v4-compatible behavior). | Always removed (`Close()`); documents have no hidden state. |
+| `UnresolvedContentHandling.Hide` | Calls `ParkInHidden()`, clearing any stored `IsDetached` flag and parking the item in `LayoutRoot.Hidden` alongside its `PreviousContainerId` and `PreviousContainerIndex` without altering `IsSelected` or `IsActive` (v4-compatible behavior). | Always removed (`Close()`); documents have no hidden state, and empty `LayoutDocumentFloatingWindow` containers are pruned automatically. |
 
 You can keep `Remove` as the serializer-wide default and opt into `Hide` selectively for deferred plugin panels:
 

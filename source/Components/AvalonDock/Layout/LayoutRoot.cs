@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
@@ -412,22 +412,21 @@ namespace AvalonDock.Layout
 					if (!this.Descendents().OfType<ILayoutPreviousContainer>().Any(c => c.PreviousContainer == emptyPane))
 					{
 						var parentGroup = emptyPane.Parent;
+						var wasInDocumentFloatingWindow = emptyPane is LayoutDocumentPane && emptyPane.FindParent<LayoutDocumentFloatingWindow>() != null;
 						parentGroup.RemoveChild(emptyPane);
+						if (wasInDocumentFloatingWindow && !HasMainWindowDocumentPane())
+						{
+							RootPanel.Children.Insert(0, (LayoutDocumentPane)emptyPane);
+						}
+
 						exitFlag = false;
 						break;
 					}
 				}
 
-				if (!exitFlag)
+				if (TryPruneEmptyPaneGroups())
 				{
-					// removes any empty anchorable pane group
-					foreach (var emptyLayoutAnchorablePaneGroup in this.Descendents().OfType<LayoutAnchorablePaneGroup>().Where(p => p.ChildrenCount == 0))
-					{
-						var parentGroup = emptyLayoutAnchorablePaneGroup.Parent;
-						parentGroup.RemoveChild(emptyLayoutAnchorablePaneGroup);
-						exitFlag = false;
-						break;
-					}
+					exitFlag = false;
 				}
 
 				if (!exitFlag)
@@ -440,50 +439,11 @@ namespace AvalonDock.Layout
 						exitFlag = false;
 						break;
 					}
-
-					foreach (var emptyLayoutDocumentPane in this.Descendents().OfType<LayoutDocumentPane>().Where(p => p.ChildrenCount == 0))
-					{
-						var parentGroup = emptyLayoutDocumentPane.Parent;
-						if (!(parentGroup.Parent is LayoutDocumentFloatingWindow)) continue;
-						var index = RootPanel.IndexOfChild(this.Descendents().OfType<LayoutDocumentPaneGroup>().First());
-						parentGroup.RemoveChild(emptyLayoutDocumentPane);
-						if (!this.Descendents().OfType<LayoutDocumentPane>().Any())
-						{
-							// Now the last Pane container is deleted, at least one is required for documents to be added.
-							// We did not want to keep an empty window floating, but add a new one to the main window
-							RootPanel.Children.Insert(index < 0 ? 0 : index, emptyLayoutDocumentPane);
-						}
-
-						exitFlag = false;
-						break;
-					}
 				}
 
-				if (!exitFlag)
+				if (TryPruneEmptyFloatingWindowsAndAnchorGroups())
 				{
-					// removes any empty floating window
-					foreach (var emptyLayoutFloatingWindow in this.Descendents().OfType<LayoutFloatingWindow>().Where(p => p.ChildrenCount == 0))
-					{
-						var parentGroup = emptyLayoutFloatingWindow.Parent;
-						parentGroup.RemoveChild(emptyLayoutFloatingWindow);
-						exitFlag = false;
-						break;
-					}
-				}
-
-				if (!exitFlag)
-				{
-					// removes any empty anchor group
-					foreach (var emptyLayoutAnchorGroup in this.Descendents().OfType<LayoutAnchorGroup>().Where(p => p.ChildrenCount == 0))
-					{
-						if (!this.Descendents().OfType<ILayoutPreviousContainer>().Any(c => c.PreviousContainer == emptyLayoutAnchorGroup))
-						{
-							var parentGroup = emptyLayoutAnchorGroup.Parent;
-							parentGroup.RemoveChild(emptyLayoutAnchorGroup);
-							exitFlag = false;
-							break;
-						}
-					}
+					exitFlag = false;
 				}
 			}
 			while (!exitFlag);
@@ -705,6 +665,73 @@ namespace AvalonDock.Layout
 		}
 
 		/// <summary>
+		/// Reconnects the <see cref="LastFocusedDocument"/> weak reference from the
+		/// <see cref="LayoutContent.IsLastFocusedDocument"/> flags restored during DTO mapping.
+		/// </summary>
+		internal void RestoreLastFocusedDocument()
+		{
+			LayoutContent restored = null;
+			foreach (var content in this.Descendents().OfType<LayoutContent>())
+			{
+				if (!content.IsLastFocusedDocument)
+					continue;
+
+				if (restored != null)
+					restored.IsLastFocusedDocument = false;
+
+				restored = content;
+			}
+
+			_lastFocusedDocument = restored != null ? new WeakReference(restored) : null;
+		}
+
+		private bool HasMainWindowDocumentPane() =>
+			this.Descendents().OfType<LayoutDocumentPane>().Any(c => c.FindParent<LayoutDocumentFloatingWindow>() == null);
+
+		private bool TryPruneEmptyPaneGroups()
+		{
+			foreach (var emptyAnchorableGroup in this.Descendents().OfType<LayoutAnchorablePaneGroup>().Where(p => p.ChildrenCount == 0))
+			{
+				if (!this.Descendents().OfType<ILayoutPreviousContainer>().Any(c => c.PreviousContainer == emptyAnchorableGroup))
+				{
+					emptyAnchorableGroup.Parent.RemoveChild(emptyAnchorableGroup);
+					return true;
+				}
+			}
+
+			foreach (var emptyDocumentGroup in this.Descendents().OfType<LayoutDocumentPaneGroup>().Where(p => p.ChildrenCount == 0))
+			{
+				if (!this.Descendents().OfType<ILayoutPreviousContainer>().Any(c => c.PreviousContainer == emptyDocumentGroup))
+				{
+					emptyDocumentGroup.Parent.RemoveChild(emptyDocumentGroup);
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		private bool TryPruneEmptyFloatingWindowsAndAnchorGroups()
+		{
+			foreach (var emptyFloatingWindow in this.Descendents().OfType<LayoutFloatingWindow>().Where(p => p.ChildrenCount == 0))
+			{
+				emptyFloatingWindow.Parent.RemoveChild(emptyFloatingWindow);
+				return true;
+			}
+
+			foreach (var emptyAnchorGroup in this.Descendents().OfType<LayoutAnchorGroup>().Where(p => p.ChildrenCount == 0))
+			{
+				if (!this.Descendents().OfType<ILayoutPreviousContainer>().Any(c => c.PreviousContainer == emptyAnchorGroup))
+				{
+					emptyAnchorGroup.Parent.RemoveChild(emptyAnchorGroup);
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		/// <summary>
 		/// Updates the active content property.
 		/// </summary>
 		private void UpdateActiveContentProperty()
@@ -714,6 +741,12 @@ namespace AvalonDock.Layout
 			{
 				_activeContentSet = false;
 				InternalSetActiveContent(activeContent, null);
+			}
+
+			var lastFocused = LastFocusedDocument;
+			if (lastFocused != null && lastFocused.Root != this)
+			{
+				LastFocusedDocument = null;
 			}
 		}
 

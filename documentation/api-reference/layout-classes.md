@@ -196,6 +196,7 @@ Primary structural split container (`[ContentProperty(nameof(Children))]`).
 | `Hide()` | `void` | — | Hides via `DockingManager` (`AnchorableHiding` / `AnchorableHidden`) or `HideAnchorable(true)`. |
 | `HideAnchorable(bool cancelable)` | `bool` | — | Moves into `LayoutRoot.Hidden`, optionally raising `LayoutAnchorable.Hiding`. |
 | `RemoveFromLayout()` | `void` | — | Detaches from both visible containers and `LayoutRoot.Hidden` without raising close events or disturbing auto-hidden siblings. |
+| `ParkInHidden()` | `void` | — | Parks an unresolved anchorable in `LayoutRoot.Hidden` during deserialization (`UnresolvedContentHandling.Hide`): clears `IsDetached` and calls `HideAnchorable(false)` only when `!IsHidden`, leaving selection/activation untouched. |
 | `ToggleAutoHide()` | `void` | — | Toggles auto-hide for **all tabs** in the parent `LayoutAnchorablePane` or `LayoutAnchorGroup`. |
 | `ToggleSingleAutoHide()` | `void` | — | Toggles auto-hide for **only this anchorable**, leaving sibling tabs in place. |
 

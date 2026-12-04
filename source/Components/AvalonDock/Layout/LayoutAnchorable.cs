@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows;
@@ -350,6 +350,16 @@ namespace AvalonDock.Layout
 			}
 
 			Root?.Hidden?.Remove(this);
+		}
+
+		/// <inheritdoc/>
+		public void ParkInHidden()
+		{
+			IsDetached = false;
+			if (!IsHidden)
+			{
+				HideAnchorable(false);
+			}
 		}
 
 		/// <summary>

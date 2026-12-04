@@ -768,5 +768,6 @@ namespace AvalonDockTest
 		public void FixCachedRootOnDeserialize() { }
 		public bool HideAnchorable(bool cancelable) => false;
 		public void RemoveFromLayout() { }
+		public void ParkInHidden() { }
 	}
 }

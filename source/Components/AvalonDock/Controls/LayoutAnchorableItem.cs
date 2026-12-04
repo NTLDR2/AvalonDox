@@ -322,7 +322,11 @@ namespace AvalonDock.Controls
 			if (AutoHideCommand == null) AutoHideCommand = _defaultAutoHideCommand;
 			if (DockCommand == null) DockCommand = _defaultDockCommand;
 			if (DetachToWindowCommand == null) DetachToWindowCommand = _defaultDetachToWindowCommand;
-			Visibility = _anchorable.IsVisible ? Visibility.Visible : Visibility.Hidden;
+			using (_visibilityReentrantFlag.Enter())
+			{
+				Visibility = _anchorable.IsVisible ? Visibility.Visible : Visibility.Hidden;
+			}
+
 			base.SetDefaultBindings();
 		}
 
@@ -335,8 +339,13 @@ namespace AvalonDock.Controls
 				{
 					switch (Visibility)
 					{
-						case Visibility.Hidden: case Visibility.Collapsed: _anchorable.HideAnchorable(false); break;
-						case Visibility.Visible: _anchorable.Show(); break;
+						case Visibility.Hidden:
+						case Visibility.Collapsed:
+							if (_anchorable.IsVisible) _anchorable.HideAnchorable(false);
+							break;
+						case Visibility.Visible:
+							_anchorable.Show();
+							break;
 					}
 				}
 			}

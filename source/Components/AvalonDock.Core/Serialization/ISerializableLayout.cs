@@ -86,6 +86,17 @@ namespace AvalonDock.Core.Serialization
 		/// discarded, which was never shown to the user in the first place.
 		/// </remarks>
 		void RemoveFromLayout();
+
+		/// <summary>
+		/// Parks an unresolved anchorable in the layout's hidden collection without side effects on
+		/// selection, activation, or standalone window restoration.
+		/// </summary>
+		/// <remarks>
+		/// Used when <see cref="UnresolvedContentHandling.Hide"/> is active during deserialization:
+		/// clears any stored standalone-window flag so an unloaded plugin cannot spawn a blank OS window,
+		/// and hides the anchorable only when it is not already in <c>LayoutRoot.Hidden</c>.
+		/// </remarks>
+		void ParkInHidden();
 	}
 
 	/// <summary>
