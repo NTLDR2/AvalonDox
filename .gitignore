@@ -39,3 +39,8 @@ nupkg/
 # Always track shared AI agent skills and customizations
 !/.agents/
 !/.agents/**
+
+# Always track vendored immutable NuGet packages (M.E.DI 2.1.1)
+!/source/vendor/
+!/source/vendor/nuget/
+!/source/vendor/nuget/**

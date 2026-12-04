@@ -20,7 +20,14 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="2.1.1" />
+		<!--
+			Mandatory exact [2.1.1] lock on both DependencyInjection and Abstractions:
+			2.1.1 is the highest non-deprecated release with zero Microsoft OOB BCL packages and zero binding
+			redirects on netstandard2.0/net48 (Windows 7 SP1 64-bit through Windows 11). Guarded by
+			ComponentDependencyAuditTests and .github/dependabot.yml.
+		-->
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="[2.1.1]" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="[2.1.1]" />
 	</ItemGroup>
 
 </Project>

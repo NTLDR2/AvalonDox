@@ -11,6 +11,10 @@ updates:
       # NUnit 4.4+ needs a newer C# compiler than the .NET 8 SDK provides (see AvalonDockTest.csproj).
       - dependency-name: "NUnit"
         versions: [">=4.4.0"]
+      # Locked at 2.1.1: highest non-deprecated release with zero Microsoft OOB BCL dependencies on netstandard2.0/net48
+      # (2.2.0/3.0.x/5.0.x are deprecated; 3.1.0+ and 6.0.0+ pull Microsoft.Bcl.AsyncInterfaces -> Tasks.Extensions -> Unsafe).
+      - dependency-name: "Microsoft.Extensions.DependencyInjection*"
+        versions: [">=2.1.2"]
 
   - package-ecosystem: github-actions
     directory: /

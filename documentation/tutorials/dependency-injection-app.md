@@ -32,7 +32,6 @@ dotnet add package Dirkster.AvalonDock
 dotnet add package Dirkster.AvalonDock.Mvvm
 dotnet add package Dirkster.AvalonDock.DependencyInjection
 dotnet add package Dirkster.AvalonDock.Themes.Type3New
-dotnet add package Microsoft.Extensions.DependencyInjection --version 2.1.1
 ```
 
 ---
