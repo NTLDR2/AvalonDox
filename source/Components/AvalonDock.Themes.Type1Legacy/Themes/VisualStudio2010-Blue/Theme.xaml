@@ -73,8 +73,11 @@
 
 	<!--  DocumentPaneControlStyle  -->
 	<Style x:Key="AvalonDock_ThemeVisualStudio2010Blue_DocumentPaneControlStyle" TargetType="{x:Type avalonDockControls:LayoutDocumentPaneControl}">
-		<Setter Property="Background" Value="{DynamicResource AvalonDock_ThemeVisualStudio2010Blue_BaseColor33}" />
-		<Setter Property="BorderBrush" Value="{x:Null}" />
+		<Setter Property="Background" Value="{DynamicResource AvalonDock_ThemeVisualStudio2010Blue_BaseColor28}" />
+		<Setter Property="Foreground" Value="{DynamicResource AvalonDock_ThemeVisualStudio2010Blue_BaseColor3}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource AvalonDock_ThemeVisualStudio2010Blue_BaseColor33}" />
+		<Setter Property="BorderThickness" Value="1,0,1,1" />
+		<Setter Property="Padding" Value="0" />
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type avalonDockControls:LayoutDocumentPaneControl}">
@@ -88,21 +91,32 @@
 						</Grid.RowDefinitions>
 						<!--  Following border is required to catch mouse events  -->
 						<Border Grid.RowSpan="2" Background="Transparent" />
-						<Grid Panel.ZIndex="1" Visibility="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type avalonDockControls:LayoutDocumentPaneControl}}, Path=Model.ShowHeader, Converter={avalonDockConverters:BoolToVisibilityConverter}}">
+						<Grid
+							Grid.Row="0"
+							Panel.ZIndex="1"
+							Visibility="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type avalonDockControls:LayoutDocumentPaneControl}}, Path=Model.ShowHeader, Converter={avalonDockConverters:BoolToVisibilityConverter}}">
 							<Grid.ColumnDefinitions>
 								<ColumnDefinition />
 								<ColumnDefinition Width="Auto" />
 							</Grid.ColumnDefinitions>
+							<Border
+								x:Name="HeaderAccentBorder"
+								Grid.ColumnSpan="2"
+								Height="3"
+								Margin="1,0,1,0"
+								VerticalAlignment="Bottom"
+								Background="{DynamicResource AvalonDock_ThemeVisualStudio2010Blue_BaseColor33}" />
 							<avalonDockControls:DocumentPaneTabPanel
 								x:Name="HeaderPanel"
 								Grid.Row="0"
 								Grid.Column="0"
-								Margin="2,0,2,0"
+								Margin="2,0,2,3"
 								IsItemsHost="true"
 								KeyboardNavigation.TabIndex="1" />
 							<avalonDockControls:DropDownButton
 								x:Name="MenuDropDownButton"
 								Grid.Column="1"
+								Margin="0,0,0,3"
 								VerticalAlignment="Center"
 								Focusable="False"
 								Style="{StaticResource AvalonDock_ThemeVisualStudio2010Blue_ToolButtonStyle}">
@@ -128,7 +142,7 @@
 							x:Name="ContentPanel"
 							Grid.Row="1"
 							Grid.Column="0"
-							Padding="0,1,0,2"
+							Padding="0"
 							HorizontalAlignment="Stretch"
 							VerticalAlignment="Stretch"
 							Background="{TemplateBinding Background}"
@@ -140,7 +154,7 @@
 							KeyboardNavigation.TabNavigation="Cycle">
 							<ContentPresenter
 								x:Name="PART_SelectedContentHost"
-								Margin="0,2,0,2"
+								Margin="{TemplateBinding Padding}"
 								ContentSource="SelectedContent"
 								SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
 						</Border>
@@ -160,25 +174,26 @@
 								</Setter.Value>
 							</Setter>
 						</Trigger>
+						<DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Model.SelectedContent.IsActive, FallbackValue=False}" Value="True">
+							<Setter TargetName="HeaderAccentBorder" Property="Background" Value="{DynamicResource AvalonDock_ThemeVisualStudio2010Blue_BaseColor31}" />
+						</DataTrigger>
 						<MultiDataTrigger>
 							<MultiDataTrigger.Conditions>
-								<Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=Model.SelectedContent.IsActive}" Value="True" />
-								<Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=Model.SelectedContent.IsLastFocusedDocument}" Value="True" />
+								<Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=Model.SelectedContent.IsActive, FallbackValue=False}" Value="False" />
+								<Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=Model.SelectedContent.IsLastFocusedDocument, FallbackValue=False}" Value="True" />
 							</MultiDataTrigger.Conditions>
-							<Setter Property="Background" Value="{DynamicResource AvalonDock_ThemeVisualStudio2010Blue_BaseColor31}" />
-						</MultiDataTrigger>
-						<MultiDataTrigger>
-							<MultiDataTrigger.Conditions>
-								<Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=Model.SelectedContent.IsActive}" Value="False" />
-								<Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=Model.SelectedContent.IsLastFocusedDocument}" Value="True" />
-							</MultiDataTrigger.Conditions>
-							<Setter Property="Background" Value="{DynamicResource AvalonDock_ThemeVisualStudio2010Blue_BaseColor30}" />
+							<Setter TargetName="HeaderAccentBorder" Property="Background" Value="{DynamicResource AvalonDock_ThemeVisualStudio2010Blue_BaseColor30}" />
 						</MultiDataTrigger>
 						<Trigger Property="IsEnabled" Value="false">
 							<Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
 						</Trigger>
 						<DataTrigger Binding="{Binding RelativeSource={RelativeSource Mode=Self}, Path=Model.ChildrenCount}" Value="0">
+							<Setter TargetName="HeaderAccentBorder" Property="Visibility" Value="Collapsed" />
+							<Setter TargetName="ContentPanel" Property="Visibility" Value="Collapsed" />
 							<Setter TargetName="MenuDropDownButton" Property="Visibility" Value="Collapsed" />
+						</DataTrigger>
+						<DataTrigger Binding="{Binding RelativeSource={RelativeSource Mode=Self}, Path=Model.ShowHeader}" Value="False">
+							<Setter TargetName="ContentPanel" Property="BorderThickness" Value="1" />
 						</DataTrigger>
 					</ControlTemplate.Triggers>
 				</ControlTemplate>
@@ -220,7 +235,7 @@
 										<Setter Property="Background" Value="{DynamicResource AvalonDock_ThemeVisualStudio2010Blue_BaseColor16}" />
 										<Setter Property="Foreground" Value="{DynamicResource AvalonDock_ThemeVisualStudio2010Blue_BaseColor2}" />
 										<Setter Property="Panel.ZIndex" Value="1" />
-										<Setter Property="Margin" Value="-1,0,-1,-4" />
+										<Setter Property="Margin" Value="-1,0,-1,-3" />
 										<Setter TargetName="Content" Property="Margin" Value="0,0,0,3" />
 									</Trigger>
 									<DataTrigger Binding="{Binding IsActive}" Value="True">
@@ -284,8 +299,8 @@
 		<Setter Property="TabStripPlacement" Value="Bottom" />
 		<Setter Property="Padding" Value="0" />
 		<Setter Property="BorderThickness" Value="0" />
-		<Setter Property="Foreground" Value="{Binding Model.Root.Manager.Foreground, RelativeSource={RelativeSource Self}}" />
-		<Setter Property="Background" Value="{Binding Model.Root.Manager.Background, RelativeSource={RelativeSource Self}}" />
+		<Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
+		<Setter Property="Background" Value="{DynamicResource {x:Static SystemColors.ControlBrushKey}}" />
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type avalonDockControls:LayoutAnchorablePaneControl}">
@@ -366,9 +381,9 @@
 								</Grid>
 								<ControlTemplate.Triggers>
 									<Trigger Property="Selector.IsSelected" Value="true">
-										<Setter Property="BorderBrush" Value="{DynamicResource AvalonDock_ThemeVisualStudio2010Blue_BaseColor8}" />
-										<Setter Property="Background" Value="{DynamicResource AvalonDock_ThemeVisualStudio2010Blue_BaseColor10}" />
-										<Setter Property="Foreground" Value="{DynamicResource AvalonDock_ThemeVisualStudio2010Blue_BaseColor3}" />
+										<Setter Property="BorderBrush" Value="{DynamicResource AvalonDock_ThemeVisualStudio2010Blue_BaseColor33}" />
+										<Setter Property="Background" Value="{DynamicResource {x:Static SystemColors.ControlBrushKey}}" />
+										<Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
 										<Setter Property="Panel.ZIndex" Value="1" />
 										<Setter Property="Margin" Value="0,-2,-1,0" />
 										<Setter TargetName="Content" Property="Margin" Value="0,1,0,0" />
@@ -1004,6 +1019,7 @@
 	<!--  DockingManager  -->
 	<Style x:Key="{x:Type avalonDock:DockingManager}" TargetType="{x:Type avalonDock:DockingManager}">
 		<Setter Property="Background" Value="{DynamicResource AvalonDock_ThemeVisualStudio2010Blue_BaseColor1}" />
+		<Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
 		<Setter Property="DocumentPaneControlStyle" Value="{StaticResource AvalonDock_ThemeVisualStudio2010Blue_DocumentPaneControlStyle}" />
 		<Setter Property="AnchorablePaneControlStyle" Value="{StaticResource AvalonDock_ThemeVisualStudio2010Blue_AnchorablePaneControlStyle}" />
 		<Setter Property="AnchorSideTemplate" Value="{StaticResource AvalonDock_ThemeVisualStudio2010Blue_AnchorSideTemplate}" />
@@ -1215,6 +1231,8 @@
 	</Style>
 
 	<Style TargetType="{x:Type avalonDockControls:LayoutAnchorableControl}">
+		<Setter Property="BorderBrush" Value="{DynamicResource AvalonDock_ThemeVisualStudio2010Blue_BaseColor33}" />
+		<Setter Property="BorderThickness" Value="1,0,1,1" />
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type avalonDockControls:LayoutAnchorableControl}">
@@ -1264,6 +1282,7 @@
 								<Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=Model.Parent.IsDirectlyHostedInFloatingWindow}" Value="True" />
 							</MultiDataTrigger.Conditions>
 							<Setter TargetName="Header" Property="Visibility" Value="Collapsed" />
+							<Setter TargetName="Bd" Property="BorderThickness" Value="0" />
 						</MultiDataTrigger>
 						<MultiDataTrigger>
 							<!--
@@ -1567,7 +1586,18 @@
 	</Style>
 
 	<Style x:Key="{x:Type avalonDockControls:LayoutAutoHideWindowControl}" TargetType="{x:Type avalonDockControls:LayoutAutoHideWindowControl}">
-		<Setter Property="Background" Value="{DynamicResource AvalonDock_ThemeVisualStudio2010Blue_BaseColor5}" />
+		<Setter Property="Background" Value="{DynamicResource {x:Static SystemColors.ControlBrushKey}}" />
+		<Setter Property="AnchorableStyle">
+			<Setter.Value>
+				<Style
+					BasedOn="{StaticResource {x:Type avalonDockControls:LayoutAnchorableControl}}"
+					TargetType="{x:Type avalonDockControls:LayoutAnchorableControl}">
+					<Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
+					<Setter Property="BorderBrush" Value="{DynamicResource AvalonDock_ThemeVisualStudio2010Blue_BaseColor33}" />
+					<Setter Property="BorderThickness" Value="1" />
+				</Style>
+			</Setter.Value>
+		</Setter>
 	</Style>
 
 
@@ -1849,8 +1879,12 @@
 		<Setter Property="ContentTemplate">
 			<Setter.Value>
 				<DataTemplate>
-					<avalonDockControls:LayoutAnchorableControl Model="{Binding}"
-																Background="{Binding Model.Root.Manager.Background, RelativeSource={RelativeSource Self}}">
+					<avalonDockControls:LayoutAnchorableControl
+						Model="{Binding}"
+						Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+						Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}"
+						BorderBrush="{DynamicResource AvalonDock_ThemeVisualStudio2010Blue_BaseColor33}"
+						BorderThickness="1">
 						<avalonDockControls:LayoutAnchorableControl.Template>
 							<ControlTemplate TargetType="{x:Type avalonDockControls:LayoutAnchorableControl}">
 								<Border

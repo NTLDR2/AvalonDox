@@ -26,6 +26,6 @@ When building or debugging **`Caliburn.Micro`** + **`AvalonDock` v5** applicatio
 
 - **`../ExperimentalTestApp/`** — Classic `DockingManager` + `Caliburn.Micro 6.0.15-beta` (`Boilerplate/` + `Docking/`)
 - **`../AvalonDockCodeApp/`** — `ToggleDockingManager` + `Caliburn.Micro 6.0.15-beta` (`Boilerplate/`)
-- **`../ThemeSuperTestApp/`** — 18-theme diagnostic suite on `Caliburn.Micro 6.0.15-beta` (`Boilerplate/` + `Docking/`)
+- **[`AvalonDox.Diagnostics` (`ThemeSuperTestApp`)](https://github.com/NTLDR2/AvalonDox.Diagnostics)** — 18-theme diagnostic suite on `Caliburn.Micro 6.0.15-beta` (`Boilerplate/` + `Docking/`)
 - **`../Components/AvalonDock.Core/`** & **`../Components/AvalonDock.Mvvm/`** — Pure `netstandard2.0` UI-agnostic contracts and zero-dependency MVVM base classes
 - **[../../documentation/guides/caliburn-micro.md](../../documentation/guides/caliburn-micro.md)** & **[../../ROADMAP.md](../../ROADMAP.md)**

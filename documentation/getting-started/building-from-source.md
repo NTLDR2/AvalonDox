@@ -56,7 +56,7 @@ Tests **must** run single-threaded (`-m:1`) because WPF requires STA threads on 
 
 ```text
 source/
-├── AvalonDock.sln                          # Main Visual Studio / dotnet CLI solution (15 projects)
+├── AvalonDock.sln                          # Main Visual Studio / dotnet CLI solution (14 projects)
 ├── AvalonDock.Components.slnf              # Components-only solution filter (8 library projects)
 ├── Directory.Build.props                   # Shared TFMs, version, hermetic CPM isolation, license, and analyzers
 ├── Directory.Build.targets                 # Root-stopping MSBuild targets barrier for vendored builds
@@ -74,9 +74,9 @@ source/
 ├── FrameWorklessMVVMTestApp/               # Pure-BCL frameworkless MVVM sample (DocumentsSource / AnchorablesSource + 18 themes + XML)
 ├── TestApp/                                # Legacy code-behind & HwndHost target coupled to FlaUI UIA3 tests
 ├── CaliburnDockTestApp/                    # Caliburn.Micro 6 side-by-side DockingManager vs TabControl sync harness
-├── ExperimentalTestApp/                    # Caliburn.Micro 6 + classic DockingManager (DockLayout) reference sample
-└── ThemeSuperTestApp/                      # 18-theme visual debugger, 6-tool profiler/auditor & Antigravity XML AgentBridge
+└── ExperimentalTestApp/                    # Caliburn.Micro 6 + classic DockingManager (DockLayout) reference sample
 ```
+*(Note: The `ThemeSuperTestApp` 18-theme visual debugger and Antigravity `AgentBridge` live in the standalone companion repository [NTLDR2/AvalonDox.Diagnostics](https://github.com/NTLDR2/AvalonDox.Diagnostics).)*
 
 ---
 

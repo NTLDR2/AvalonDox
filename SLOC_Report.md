@@ -48,6 +48,5 @@ These 8 projects produce the published `Dirkster.AvalonDock*` NuGet packages:
 | `FrameWorklessMVVMTestApp/` | 100% frameworkless pure-BCL Mode-B (`DocumentsSource` / `AnchorablesSource`) + 18-theme (`VisualStudio2010-Blue` default) + `XmlLayoutSerializer` sample |
 | `TestApp/` | Legacy XAML code-behind & `WindowsFormsHost` airspace harness coupled to `FlaUITestBase` |
 | `CaliburnDockTestApp/` | Modernized Caliburn.Micro 6.0.15-beta (`SimpleContainer`) Mode-B vs. `TabControl` synchronization harness |
-| `ExperimentalTestApp/` | Caliburn.Micro 6.0.15-beta + `DockLayout` + `IDockLayoutService` Mode-A reference sample (`VisualStudio2010-Blue` default) |
-| `ThemeSuperTestApp/` | Caliburn.Micro 6.0.15-beta + classic `DockingManager` **18-theme** visual debugger, 6-tool profiler/auditor & Antigravity XML `AgentBridge` |
-| `AutomationTest/AvalonDockTest/` | NUnit 4 unit & STA test suite (`600` non-FlaUI tests) + FlaUI desktop UIA3 automation suite |
+| `ExperimentalTestApp/` | Caliburn.Micro 6.0.15-beta + `DockLayout` + `IDockLayoutService` Mode-A reference sample (`VisualStudio2010-Blue` default) *(note: `ThemeSuperTestApp/` was extracted to `NTLDR2/AvalonDox.Diagnostics`)* |
+| `AutomationTest/AvalonDockTest/` | NUnit 4 unit & STA test suite + FlaUI desktop UIA3 automation suite |

@@ -11,7 +11,6 @@ ECHO FrameWorklessMVVMTestApp
 ECHO TestApp
 ECHO CaliburnDockTestApp
 ECHO ExperimentalTestApp
-ECHO ThemeSuperTestApp
 ECHO.
 ECHO Components\AvalonDock
 ECHO Components\AvalonDock.Core
@@ -106,11 +105,6 @@ ECHO Deleting BIN and OBJ Folders in ExperimentalTestApp
 ECHO.
 RMDIR /S /Q ExperimentalTestApp\bin
 RMDIR /S /Q ExperimentalTestApp\obj
-
-ECHO Deleting BIN and OBJ Folders in ThemeSuperTestApp
-ECHO.
-RMDIR /S /Q ThemeSuperTestApp\bin
-RMDIR /S /Q ThemeSuperTestApp\obj
 
 PAUSE
 

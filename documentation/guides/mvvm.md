@@ -15,7 +15,7 @@ This guide covers:
 2. **Classic v4/v5 Architecture:** `DocumentsSource` + `AnchorablesSource` collection bindings.
 
 {: .tip }
-For a complete step-by-step IDE walkthrough using `Caliburn.Micro 6.0.15-beta` + `ToggleDockingManager`, follow [Tutorial: Build an MVVM IDE Application]({{ site.baseurl }}{% link tutorials/mvvm-ide.md %}) (`source/AvalonDockCodeApp`), or inspect `source/ExperimentalTestApp` and `source/ThemeSuperTestApp` for classic `DockingManager` hosting.
+For a complete step-by-step IDE walkthrough using `Caliburn.Micro 6.0.15-beta` + `ToggleDockingManager`, follow [Tutorial: Build an MVVM IDE Application]({{ site.baseurl }}{% link tutorials/mvvm-ide.md %}) (`source/AvalonDockCodeApp`), or inspect `source/ExperimentalTestApp` (and `ThemeSuperTestApp` in [NTLDR2/AvalonDox.Diagnostics](https://github.com/NTLDR2/AvalonDox.Diagnostics)) for classic `DockingManager` hosting.
 
 ---
 

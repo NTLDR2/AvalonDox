@@ -8,7 +8,7 @@ It binds an AvalonDock **`DockingManager`** (left pane) and a standard WPF **`Ta
 > **How this sample differs from its siblings:**
 > - **`CaliburnDockTestApp` (this project):** Minimal document-only **Mode-B (`DocumentsSource`)** side-by-side harness comparing `DockingManager` directly against inbox `TabControl` with zero extra theme/MVVM/serializer packages.
 > - **[ExperimentalTestApp](../ExperimentalTestApp/README.md):** Full IDE-style **Mode-A (`DockLayout` + `IDockLayoutService`)** reference with 6-zone `IToolbox` panes, `IEventAggregator`, 18-theme switching, and `XmlLayoutSerializer` persistence.
-> - **[ThemeSuperTestApp](../ThemeSuperTestApp/README.md):** 18-theme visual debugger, 6-tool profiler/auditor, dual-mode WPF/DWM screenshot stitcher, and Antigravity XML `AgentBridge`.
+> - **[ThemeSuperTestApp (`AvalonDox.Diagnostics`)](https://github.com/NTLDR2/AvalonDox.Diagnostics):** 18-theme visual debugger, 6-tool profiler/auditor, dual-mode WPF/DWM screenshot stitcher, and Antigravity XML `AgentBridge`.
 
 | | |
 |:--|:---|
@@ -28,7 +28,7 @@ AvalonDock v5 supports two first-class MVVM binding architectures on `DockingMan
 | **Packages Required** | `AvalonDock` + `AvalonDock.Core` + `AvalonDock.Mvvm` | `AvalonDock` (+ transitive `AvalonDock.Core` only) |
 | **ViewModel Contracts** | ViewModels implement `IDockable` / `IToolbox` (bridged onto `Caliburn.Micro.Screen`) | Plain `Caliburn.Micro.Screen` ViewModels (`zero` AvalonDock interfaces in ViewModels) |
 | **Tool Windows (`Anchorables`)** | First-class (`IToolDock` sides, `IToolbox` 6-zone placement, `AllowDetachedWindows` policy sync) | Not needed for document-only shells (requires manual `ActiveContent` type filtering if `AnchorablesSource` is added) |
-| **Reference Sample** | [ExperimentalTestApp](../ExperimentalTestApp/README.md) & [ThemeSuperTestApp](../ThemeSuperTestApp/README.md) | **`CaliburnDockTestApp`** *(this project)* |
+| **Reference Sample** | [ExperimentalTestApp](../ExperimentalTestApp/README.md) & [ThemeSuperTestApp (`AvalonDox.Diagnostics`)](https://github.com/NTLDR2/AvalonDox.Diagnostics) | **`CaliburnDockTestApp`** *(this project)* |
 
 ### Why Mode B (`DocumentsSource`) Is the Right Engineering Choice Here
 

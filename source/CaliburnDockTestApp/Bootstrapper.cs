@@ -43,7 +43,7 @@ namespace CaliburnDockTestApp
 			// DockManager resolves TestView on the default (null) context while TabManager specifies
 			// cal:View.Context="TabControl"; falling back to context == null here lets both controls materialize
 			// independent TestView instances simultaneously without stealing visuals from one another.
-			// (For Mode-A DockLayout, 18-theme switching, and DetachedAnchorableWindow tool panes, see ExperimentalTestApp and ThemeSuperTestApp.)
+			// (For Mode-A DockLayout, 18-theme switching, and DetachedAnchorableWindow tool panes, see ExperimentalTestApp and AvalonDox.Diagnostics ThemeSuperTestApp.)
 			var defaultLocateTypeForModelType = ViewLocator.LocateTypeForModelType;
 			ViewLocator.LocateTypeForModelType = (modelType, displayLocation, context) =>
 				defaultLocateTypeForModelType(modelType, displayLocation, context)

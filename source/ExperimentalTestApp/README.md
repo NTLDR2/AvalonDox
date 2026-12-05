@@ -81,7 +81,7 @@ The layout is saved to `%LOCALAPPDATA%\ExperimentalTestApp\layout.xml` when the 
 
 ## Why is there a `Boilerplate` folder?
 
-No Caliburn.Micro ↔ AvalonDock base class or integration library (BCIL) ships in this fork—Phase 3 in [ROADMAP.md](../../ROADMAP.md) is officially **cancelled** for the upcoming release because a general-purpose BCIL suite proved too complex and therefore too risky to implement. Instead, applications write and own this small, transparent glue layer themselves; this folder (and its siblings in `AvalonDockCodeApp` and `ThemeSuperTestApp`) is that reference glue. It is **sample-internal and not a supported NuGet API**.
+No Caliburn.Micro ↔ AvalonDock base class or integration library (BCIL) ships in this fork—Phase 3 in [ROADMAP.md](../../ROADMAP.md) is officially **cancelled** for the upcoming release because a general-purpose BCIL suite proved too complex and therefore too risky to implement. Instead, applications write and own this small, transparent glue layer themselves; this folder (and its siblings in `AvalonDockCodeApp` and [NTLDR2/AvalonDox.Diagnostics](https://github.com/NTLDR2/AvalonDox.Diagnostics) `ThemeSuperTestApp`) is that reference glue. It is **sample-internal and not a supported NuGet API**.
 
 ## Caliburn.Micro notes that matter inside a docking manager
 

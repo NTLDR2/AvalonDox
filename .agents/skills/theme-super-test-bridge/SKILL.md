@@ -2,21 +2,22 @@
 name: theme-super-test-bridge
 description: >-
   Multimodal inspection and live XML remote-control guide for ThemeSuperTestApp
-  (source/ThemeSuperTestApp/) on .NET Framework 4.8 (net48). Activate this skill
-  whenever visually inspecting, debugging, profiling, auditing, or comparing
+  in the sibling repository C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\
+  (fallback https://github.com/NTLDR2/AvalonDox.Diagnostics) on .NET Framework 4.8 (net48).
+  Activate this skill whenever visually inspecting, debugging, profiling, auditing, or comparing
   AvalonDock v5 themes, reading user-pushed F12 screenshot + diagnostic bundles
-  in source/ThemeSuperTestApp/AgentBridge/latest/, or driving a live
-  ThemeSuperTestApp.exe session via the AgentBridge XML inbox/outbox mailbox.
+  in C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\AgentBridge\latest\, or driving
+  a live ThemeSuperTestApp.exe session via the AgentBridge XML inbox/outbox mailbox.
 ---
 
 # ThemeSuperTestApp Multimodal Bridge (`theme-super-test-bridge`)
 
-`ThemeSuperTestApp` (`source/ThemeSuperTestApp/`) is AvalonDock v5's dedicated `net48` + `Caliburn.Micro 6.0.15-beta` visual debugger, performance profiler, and best-practices auditor for all **18 built-in themes** (plus runtime `.vstheme` / `.vstheme.gz` / VS2026 `.json` themes).
+`ThemeSuperTestApp` lives in the standalone companion repository `C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\` ([NTLDR2/AvalonDox.Diagnostics](https://github.com/NTLDR2/AvalonDox.Diagnostics)) and is AvalonDock v5's dedicated `net48` + `Caliburn.Micro 6.0.15-beta` visual debugger, performance profiler, and best-practices auditor for all **18 built-in themes** (plus runtime `.vstheme` / `.vstheme.gz` / VS2026 `.json` themes).
 
 It exposes a workspace-local, zero-`System.Text.Json`, pure-XML (`System.Xml.Linq.XDocument`) file mailbox and dual-mode screenshot engine rooted at:
 
 ```text
-source/ThemeSuperTestApp/AgentBridge/
+C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\AgentBridge\
 ├── heartbeat.xml                 # Live process presence, listener state & active theme
 ├── latest/                       # Predictable fixed paths updated on F12 or capture commands
 │   ├── latest-context.md         # Operator note + image paths + full 6-section diagnostic report
@@ -45,7 +46,7 @@ Use this skill in either of two workflows:
 
 ## 2. Step 1 — Presence & Liveness Check (`heartbeat.xml`)
 
-Before dropping commands into `inbox/`, read `source/ThemeSuperTestApp/AgentBridge/heartbeat.xml`:
+Before dropping commands into `inbox/`, read `C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\AgentBridge\heartbeat.xml`:
 
 ```xml
 <AgentBridgeHeartbeat
@@ -58,9 +59,9 @@ Before dropping commands into `inbox/`, read `source/ThemeSuperTestApp/AgentBrid
   ActiveThemeName="Expression Dark"
   ActiveBaseClass="Theme (URI)"
   WpfTraceErrorCount="0"
-  InboxDirectory="c:\SOFTDEV\AvalonDock-V5-NEW\source\ThemeSuperTestApp\AgentBridge\inbox"
-  OutboxDirectory="c:\SOFTDEV\AvalonDock-V5-NEW\source\ThemeSuperTestApp\AgentBridge\outbox"
-  LatestDirectory="c:\SOFTDEV\AvalonDock-V5-NEW\source\ThemeSuperTestApp\AgentBridge\latest" />
+  InboxDirectory="C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\AgentBridge\inbox"
+  OutboxDirectory="C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\AgentBridge\outbox"
+  LatestDirectory="C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\AgentBridge\latest" />
 ```
 
 ### Presence Decision Rules
@@ -68,8 +69,8 @@ Before dropping commands into `inbox/`, read `source/ThemeSuperTestApp/AgentBrid
 - **`State == "Listening"` and `UpdatedAtUtc` is recent:** `AgentBridgeService` refreshes `heartbeat.xml` every **`2.5 s`** (and on every command, theme switch, or OS mode change). If `UpdatedAtUtc` is within ~10–15 seconds of current UTC time (or `Get-Process -Id <ProcessId> -ErrorAction SilentlyContinue` confirms `ThemeSuperTestApp` is running), the bridge is live and ready to execute `inbox/*.xml` commands immediately.
 - **`State == "Paused"`:** The app is running, but the user unchecked **Auto-Listen on `AgentBridge/inbox/`** in **Tool 6 (`6. Antigravity Live Bridge`, `Ctrl+Alt+A`)**. You can still read `latest/*` snapshots, or ask the user to re-enable the listener checkbox in Tool 6.
 - **`heartbeat.xml` missing, `State == "Stopped"`, or `UpdatedAtUtc` is stale:** `AgentBridgeService.Dispose()` writes `State="Stopped"` on clean exit (a crashed/killed process leaves a stale `UpdatedAtUtc`).
-  - If you only need to inspect the user's last `F12` push, read the existing files in `source/ThemeSuperTestApp/AgentBridge/latest/` directly.
-  - If you need live command execution, ask the user to launch `.\source\ThemeSuperTestApp\bin\Debug\net48\ThemeSuperTestApp.exe` (or `Release\net48\ThemeSuperTestApp.exe`).
+  - If you only need to inspect the user's last `F12` push, read the existing files in `C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\AgentBridge\latest\` directly.
+  - If you need live command execution, ask the user to launch `C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\bin\Debug\net48\ThemeSuperTestApp.exe` (or `Release\net48\ThemeSuperTestApp.exe`).
 
 ---
 
@@ -78,15 +79,15 @@ Before dropping commands into `inbox/`, read `source/ThemeSuperTestApp/AgentBrid
 Antigravity's `read_file` tool supports multimodal `.png` inspection alongside `.md` text. Always batch your reads in a single turn:
 
 1. **Primary Read Pair (call `read_file` on both in parallel):**
-   - `source/ThemeSuperTestApp/AgentBridge/latest/latest-context.md` — Contains:
+   - `C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\AgentBridge\latest\latest-context.md` — Contains:
      - `Capture ID` & `Captured At` timestamp
      - Optional **`## User / Operator Note for Antigravity`** typed in Tool 6 (`UserSnapshotNote`)
      - Exact file paths to all captured primary and secondary window PNGs
      - Full 6-section diagnostic report: Windows OS build / `AppsUseLightTheme` / `SystemUsesLightTheme` / `HighContrast` / DWM `AccentColor`, active theme CLR inheritance & `[XmlnsDefinition]` status, unfrozen `Freezable` count (`!IsFrozen`), multi-window `ResourceDictionary` object-identity sharing (`RuntimeHelpers.GetHashCode`), cold `.ctor` / `Apply` timings, and in-process `PresentationTraceSources` binding/resource errors.
-   - `source/ThemeSuperTestApp/AgentBridge/latest/latest-composite.png` — A single dark-slate vertically stitched overview image containing labeled header bars (`[1] Main ShellView — WPF Visual ...`, `[2] Main ShellView — Win32 DWM Title Bar & Chrome ...`, plus any open `LayoutFloatingWindowControl`, `DetachedAnchorableWindow`, or `NavigatorWindow` windows).
+   - `C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\AgentBridge\latest\latest-composite.png` — A single dark-slate vertically stitched overview image containing labeled header bars (`[1] Main ShellView — WPF Visual ...`, `[2] Main ShellView — Win32 DWM Title Bar & Chrome ...`, plus any open `LayoutFloatingWindowControl`, `DetachedAnchorableWindow`, or `NavigatorWindow` windows).
 2. **Optional High-Resolution Zoom Reads (call `read_file` when pixel-level detail is needed):**
-   - `source/ThemeSuperTestApp/AgentBridge/latest/latest-main-wpf.png` — Unscaled DPI-aware WPF `RenderTargetBitmap` (`VisualBrush` at `(0,0)`). Works reliably even when `ThemeSuperTestApp` is behind another window.
-   - `source/ThemeSuperTestApp/AgentBridge/latest/latest-main-dwm.png` — Unscaled Win32 `PrintWindow` (`PW_RENDERFULLCONTENT`) capture showing the real Windows 10/11 DWM title bar, caption buttons, and window border. (Omitted/deleted only when the window is minimized or off-screen without an HWND.)
+   - `C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\AgentBridge\latest\latest-main-wpf.png` — Unscaled DPI-aware WPF `RenderTargetBitmap` (`VisualBrush` at `(0,0)`). Works reliably even when `ThemeSuperTestApp` is behind another window.
+   - `C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\AgentBridge\latest\latest-main-dwm.png` — Unscaled Win32 `PrintWindow` (`PW_RENDERFULLCONTENT`) capture showing the real Windows 10/11 DWM title bar, caption buttons, and window border. (Omitted/deleted only when the window is minimized or off-screen without an HWND.)
    - Secondary floating/detached window PNGs listed under `## Captured Image Files` in `latest-context.md` (stored in `AgentBridge/captures/<captureId>-win01-wpf.png` / `-win01-dwm.png`).
 
 ---
@@ -111,9 +112,9 @@ Antigravity's `read_file` tool supports multimodal `.png` inspection alongside `
 
 ### Execution Pattern for Antigravity
 
-1. Write `source/ThemeSuperTestApp/AgentBridge/inbox/<requestId>.xml` using `write_file` (`Overwrite: true`).
+1. Write `C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\AgentBridge\inbox\<requestId>.xml` using `write_file` (`Overwrite: true`).
 2. Wait cleanly without shell-sleep polling: schedule a short one-shot wakeup via `schedule` (`DurationSeconds: 2` for single commands; `DurationSeconds: 8` for `sweep-all-18-screenshots`) and end your turn so `ThemeSuperTestApp` renders and flushes PNGs/XML on the STA thread.
-3. On wakeup, call `read_file` on `source/ThemeSuperTestApp/AgentBridge/outbox/<requestId>-response.xml` (and in parallel on `latest/latest-composite.png` when `Capture="true"`).
+3. On wakeup, call `read_file` on `C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\AgentBridge\outbox\<requestId>-response.xml` (and in parallel on `latest/latest-composite.png` when `Capture="true"`).
 
 ### Response Schema (`AgentBridge/outbox/<requestId>-response.xml`)
 
@@ -126,12 +127,12 @@ Antigravity's `read_file` tool supports multimodal `.png` inspection alongside `
   <OsState Version="Windows 11 (Build 26100)" AppsMode="Explicit Dark" SystemMode="Explicit Dark" HighContrast="Off" AccentHex="#FF0078D4" />
   <Diagnostics UnfrozenFreezables="0" ThemedWindowHosts="1" DistinctDictionaries="1" WpfTraceErrors="0" />
   <Artifacts
-    LatestCompositePng="c:\SOFTDEV\AvalonDock-V5-NEW\source\ThemeSuperTestApp\AgentBridge\latest\latest-composite.png"
-    LatestMainWpfPng="c:\SOFTDEV\AvalonDock-V5-NEW\source\ThemeSuperTestApp\AgentBridge\latest\latest-main-wpf.png"
-    LatestMainDwmPng="c:\SOFTDEV\AvalonDock-V5-NEW\source\ThemeSuperTestApp\AgentBridge\latest\latest-main-dwm.png"
-    LatestContextMd="c:\SOFTDEV\AvalonDock-V5-NEW\source\ThemeSuperTestApp\AgentBridge\latest\latest-context.md"
-    ArchivedCompositePng="c:\SOFTDEV\AvalonDock-V5-NEW\source\ThemeSuperTestApp\AgentBridge\captures\20261127-125502090-req-01-vs2022dark-VS2022Dark-composite.png"
-    ReportPath="c:\SOFTDEV\AvalonDock-V5-NEW\source\ThemeSuperTestApp\AgentBridge\latest\latest-context.md" />
+    LatestCompositePng="C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\AgentBridge\latest\latest-composite.png"
+    LatestMainWpfPng="C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\AgentBridge\latest\latest-main-wpf.png"
+    LatestMainDwmPng="C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\AgentBridge\latest\latest-main-dwm.png"
+    LatestContextMd="C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\AgentBridge\latest\latest-context.md"
+    ArchivedCompositePng="C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\AgentBridge\captures\20261127-125502090-req-01-vs2022dark-VS2022Dark-composite.png"
+    ReportPath="C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\AgentBridge\latest\latest-context.md" />
 </AgentResponse>
 ```
 
@@ -288,6 +289,6 @@ Antigravity's `read_file` tool supports multimodal `.png` inspection alongside `
 
 ## 7. Guardrails & Hygiene
 
-- **Git Hygiene:** `source/ThemeSuperTestApp/AgentBridge/` is ignored by `.gitignore` (`!/.agents/**` tracks this skill). Never force-add (`git add -f`) files inside `AgentBridge/`.
+- **Git Hygiene:** `C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\AgentBridge\` is ignored by `AvalonDox.Diagnostics`'s `.gitignore` (`!/.agents/**` tracks this skill). Never force-add (`git add -f`) files inside `AgentBridge/`.
 - **Rolling Retention:** `WindowScreenshotService` automatically prunes `AgentBridge/captures/` to the **40** newest capture prefixes, and `AgentBridgeService` prunes `AgentBridge/outbox/` to the **60** newest files while keeping `AgentBridge/latest/*` intact.
 - **Zero `System.Text.Json`:** All `AgentBridge` messages are strictly XML (`XDocument`) to preserve `net48` assembly cleanliness.

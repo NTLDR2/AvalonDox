@@ -3,9 +3,9 @@
     Admin-only test runner for AvalonDock v5 (Unit/STA + Interactive FlaUI UIA3 Desktop Suites).
 
 .DESCRIPTION
-    Executes the full AvalonDock v5 automated test suite (713 tests total across 3 phases) in an
+    Executes the full AvalonDock v5 automated test suite in an
     elevated Administrator Windows PowerShell session:
-      1. Unit, Serializer, MVVM, DI & Hosted STA Suite (Category!=FlaUI, 621 tests)
+      1. Unit, Serializer, MVVM, DI & Hosted STA Suite (Category!=FlaUI)
       2. Interactive FlaUI Desktop Suite - ToggleDock / AvalonDockCodeApp.exe (24 tests)
       3. Interactive FlaUI Desktop Suite - Classic DockingManager / TestApp.exe (68 tests)
 
@@ -511,12 +511,6 @@ try {
     Write-Host "  Integrity Level : Administrator (High Integrity)" -ForegroundColor Green
 
     Stop-OrphanTargetProcesses
-    $superApp = @(Get-Process -Name 'ThemeSuperTestApp' -ErrorAction SilentlyContinue)
-    if (-not $NoBuild -and $superApp.Count -gt 0) {
-        Write-Host '[ERROR] ThemeSuperTestApp.exe is currently running and locks AvalonDock DLLs.' -ForegroundColor Red
-        Write-Host '        Close ThemeSuperTestApp before building, or re-run with -NoBuild.' -ForegroundColor Yellow
-        exit 1
-    }
 
     if (-not (Test-Path -LiteralPath $ResultsDir)) {
         New-Item -ItemType Directory -Path $ResultsDir -Force | Out-Null
@@ -568,7 +562,7 @@ try {
     }
 
     # -----------------------------------------------------------------------
-    # 3. Phase 1: Unit, Serializer, MVVM, DI & Hosted STA Tests (621 tests)
+    # 3. Phase 1: Unit, Serializer, MVVM, DI & Hosted STA Tests
     # -----------------------------------------------------------------------
     if ($runUnit) {
         $res = Invoke-TestPhase `

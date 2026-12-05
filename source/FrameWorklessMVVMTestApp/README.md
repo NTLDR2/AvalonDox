@@ -4,7 +4,7 @@
 > **DISCLAIMER — ONLY FOR THOSE BOLD SOFTWARE ENGINEER HUMAN SOULS WHO DARE TO GO FRAMEWORKLESS:**  
 > **`FrameWorklessMVVMTestApp`** intentionally builds a multi-document + multi-tool WPF docking application using **100% raw `.NET Framework 4.8` BCL types (`INotifyPropertyChanged`, `ICommand`, `ObservableCollection<T>`)**—**without `Caliburn.Micro`, without `CommunityToolkit.Mvvm`, without `AvalonDock.Mvvm` (`IDockLayoutService`), and without any third-party MVVM framework or XAML behavior library**.  
 > Going **FrameWorkless** is **ONLY for those bold software engineer human souls who dare to go frameworkless** and knowingly choose to own every piece of low-level docking plumbing themselves: filtering `ActiveContent` so clicking tool panes never clears `ActiveDocument`, intercepting `DocumentClosing` and `Window.Closing` without shadowing `LayoutItem.CloseCommand`, synchronizing `ToolViewModel.IsVisible` around `LayoutAnchorableItem.SetDefaultBindings()` local-value precedence and `DetachedAnchorableWindow`, abstracting Win32 modal dialogs, and reattaching unsaved in-memory buffers after `XmlLayoutSerializer` loads.  
-> **For standard production WPF applications**, use **[ExperimentalTestApp](../ExperimentalTestApp/README.md)**, **[AvalonDockCodeApp](../AvalonDockCodeApp/)**, **[ThemeSuperTestApp](../ThemeSuperTestApp/README.md)**, or **[CaliburnDockTestApp](../CaliburnDockTestApp/README.md)** (**Caliburn.Micro 6.0.15-beta** + `AvalonDock.Mvvm`).
+> **For standard production WPF applications**, use **[ExperimentalTestApp](../ExperimentalTestApp/README.md)**, **[AvalonDockCodeApp](../AvalonDockCodeApp/)**, **[ThemeSuperTestApp (`AvalonDox.Diagnostics`)](https://github.com/NTLDR2/AvalonDox.Diagnostics)**, or **[CaliburnDockTestApp](../CaliburnDockTestApp/README.md)** (**Caliburn.Micro 6.0.15-beta** + `AvalonDock.Mvvm`).
 
 > [!WARNING]
 > **STRICT AI CODING AGENT ACTIVATION GATE — DO NOT USE BY DEFAULT:**  
@@ -20,7 +20,7 @@ A modernized, zero-external-dependency reference sample for **AvalonDock v5** (N
 > - **[ExperimentalTestApp](../ExperimentalTestApp/README.md):** Full IDE-style **Mode-A (`DockLayout` + `IDockLayoutService`)** reference on **Caliburn.Micro 6.0.15-beta** (`SimpleContainer`, 6-zone `IToolbox` panes, `IEventAggregator`, async close guards, 18 themes, and `XmlLayoutSerializer`).
 > - **[CaliburnDockTestApp](../CaliburnDockTestApp/README.md):** Minimal document-only **Mode-B (`DocumentsSource`)** side-by-side harness on **Caliburn.Micro 6.0.15-beta** comparing `DockingManager` directly against inbox WPF `TabControl`.
 > - **[AvalonDockCodeApp](../AvalonDockCodeApp/):** Flagship v5 `ToggleDockingManager` IDE demo on **Caliburn.Micro 6.0.15-beta** (`SimpleContainer` + `AvalonDock.Mvvm` `IDockLayoutService`).
-> - **[ThemeSuperTestApp](../ThemeSuperTestApp/README.md):** 18-theme visual debugger, 6-tool profiler/auditor, dual-mode WPF/DWM screenshot stitcher, and Antigravity XML `AgentBridge`.
+> - **[ThemeSuperTestApp (`AvalonDox.Diagnostics`)](https://github.com/NTLDR2/AvalonDox.Diagnostics):** 18-theme visual debugger, 6-tool profiler/auditor, dual-mode WPF/DWM screenshot stitcher, and Antigravity XML `AgentBridge`.
 
 | | |
 |:--|:---|
@@ -41,7 +41,7 @@ AvalonDock v5 supports two MVVM binding architectures on `DockingManager`:
 | **ViewModel Contracts** | ViewModels implement `IDockable` / `IToolbox` (`Id`, `Title`, `CanClose`, `IsOpen`) | Plain pure-BCL `ViewModelBase` subclasses (`zero` AvalonDock interfaces in ViewModels) |
 | **Initial Tool Placement** | `DockAlignmentStrategy` (`IToolDock.Alignment`) or `ToggleLayoutStrategy` (`IToolbox.Zone`) | Custom `ILayoutUpdateStrategy` (`LayoutInitializer` routing tools into named XAML `LayoutAnchorablePane`s) |
 | **Close, Focus & Visibility Sync** | Built into `LayoutSyncBridge` + `IDockLayoutService` | Handled explicitly in the View layer via `DocumentCloseSynchronizer`, `DocumentActivationSynchronizer`, and `AnchorableVisibilitySynchronizer` |
-| **Reference Sample** | [AvalonDockCodeApp](../AvalonDockCodeApp/), [ExperimentalTestApp](../ExperimentalTestApp/README.md), [ThemeSuperTestApp](../ThemeSuperTestApp/README.md) | **`FrameWorklessMVVMTestApp`** *(this project — frameworkless / edge-case reference)* |
+| **Reference Sample** | [AvalonDockCodeApp](../AvalonDockCodeApp/), [ExperimentalTestApp](../ExperimentalTestApp/README.md), [ThemeSuperTestApp (`AvalonDox.Diagnostics`)](https://github.com/NTLDR2/AvalonDox.Diagnostics) | **`FrameWorklessMVVMTestApp`** *(this project — frameworkless / edge-case reference)* |
 
 ### How `FrameWorklessMVVMTestApp` Solves the Five Classic Mode-B Traps
 

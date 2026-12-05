@@ -5,7 +5,7 @@ Scoped architectural rules and anti-hallucination guardrails for **`source/Calib
 > [!IMPORTANT]
 > **Role of This Sample (Mode B — Document-Only Side-by-Side Harness):**  
 > `CaliburnDockTestApp` intentionally tests **Mode B (`DockingManager.DocumentsSource` + `ActiveContent`)** side-by-side against a standard WPF **`TabControl` (`ItemsSource` + `SelectedItem`)** bound to the exact same `Conductor<Screen>.Collection.OneActive` (`MainWindowViewModel`).  
-> Do **not** convert this sample to `DockLayout` / `IDockLayoutService`—full IDE **Mode A (`DockLayout` + 6-zone `IToolbox` tools + 18 themes + XML persistence)** is covered in `../ExperimentalTestApp/` and `../ThemeSuperTestApp/`.
+> Do **not** convert this sample to `DockLayout` / `IDockLayoutService`—full IDE **Mode A (`DockLayout` + 6-zone `IToolbox` tools + 18 themes + XML persistence)** is covered in `../ExperimentalTestApp/` and the companion [NTLDR2/AvalonDox.Diagnostics](https://github.com/NTLDR2/AvalonDox.Diagnostics) (`ThemeSuperTestApp`) repo.
 
 ---
 

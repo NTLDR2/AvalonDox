@@ -304,7 +304,6 @@ namespace AvalonDockTest
 				"AvalonDockCodeApp.exe.config",
 				"CaliburnDockTestApp.exe.config",
 				"FrameWorklessMVVMTestApp.exe.config",
-				"ThemeSuperTestApp.exe.config",
 			};
 
 			bool isDebug = testBinDir.IndexOf(
@@ -633,8 +632,8 @@ namespace AvalonDockTest
 				Assert.That(sourceEditorConfig, Does.Contain("end_of_line = crlf"));
 				Assert.That(sourceEditorConfig, Does.Not.Contain("end_of_line = lf"));
 
-				Assert.That(scannedCount, Is.GreaterThanOrEqualTo(740),
-					"Expected at least 740 non-binary repository files to be audited.");
+				Assert.That(scannedCount, Is.GreaterThanOrEqualTo(650),
+					"Expected at least 650 non-binary repository files to be audited.");
 				Assert.That(bareLfFiles, Is.Empty,
 					() => $"Found files containing bare LF (\\n): {string.Join(", ", bareLfFiles.Take(20))}");
 				Assert.That(bareCrFiles, Is.Empty,
