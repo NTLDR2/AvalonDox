@@ -67,6 +67,7 @@ namespace UnitTests
             thread.SetApartmentState(ApartmentState.STA);
 #endif
 
+            thread.IsBackground = true;
             thread.Start();
         }
     }

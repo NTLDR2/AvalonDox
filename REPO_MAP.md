@@ -71,6 +71,7 @@ AvalonDock-V5-NEW/
 ├── README.md                          # Repository landing page & fork Quick Start
 ├── REPO_MAP.md                        # This repository map
 ├── ROADMAP.md                         # net48 hardening, cancelled Phase 3 BCIL note, sample audit, AvalonDox rebrand & SomaFrameQD vendoring
+├── Run-AllTests-Admin.ps1             # Elevated Windows PowerShell runner for all 713 tests (Unit/STA + FlaUI UIA3 + TRX dashboard)
 └── SLOC_Report.md                     # Detailed SLOC metrics
 ```
 

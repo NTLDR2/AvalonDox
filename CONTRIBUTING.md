@@ -27,6 +27,9 @@ dotnet test source/AvalonDock.sln --configuration Release --no-restore --filter 
 
 # Desktop UI automation tests (FlaUI)
 dotnet test source/AvalonDock.sln --configuration Release --no-restore --filter "Category=FlaUI" --framework net48 -m:1
+
+# Dedicated Admin-only full 713-test runner (Unit/STA + ToggleDock FlaUI + Classic FlaUI + TRX dashboard):
+.\Run-AllTests-Admin.ps1
 ```
 
 ## Fork Guardrails & Pull Request Expectations

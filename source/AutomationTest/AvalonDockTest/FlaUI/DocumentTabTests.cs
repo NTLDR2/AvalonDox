@@ -54,15 +54,17 @@ namespace AvalonDockTest.FlaUITests
             var tab = WaitForDocumentTab("Document 1");
             Assert.That(tab, Is.Not.Null, "Document 1 tab should exist.");
 
-            tab.RightClick();
+            var clickTarget = tab.FindFirstDescendant(CF.ByControlType(ControlType.Text)) ?? tab;
+            clickTarget.RightClick();
             Wait.UntilInputIsProcessed();
             System.Threading.Thread.Sleep(300);
 
-            // Dismiss any context menu by pressing Escape
-            Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.ESCAPE);
+            // Dismiss any context menu by pressing and releasing Escape
+            Keyboard.Type(FlaUI.Core.WindowsAPI.VirtualKeyShort.ESCAPE);
             Wait.UntilInputIsProcessed();
+            System.Threading.Thread.Sleep(150);
 
-            var tabAfter = FindDocumentTab("Document 1");
+            var tabAfter = WaitForDocumentTab("Document 1", timeoutSeconds: 3);
             Assert.That(tabAfter, Is.Not.Null,
                 "Right-clicking a document tab should NOT close it (Issue #244).");
         }

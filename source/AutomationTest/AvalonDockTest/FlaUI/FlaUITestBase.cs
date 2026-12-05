@@ -98,7 +98,7 @@ namespace AvalonDockTest.FlaUITests
 		public void BaseTearDown()
 		{
 			// Close any open menus or popups
-			Keyboard.Press(VirtualKeyShort.ESCAPE);
+			Keyboard.Type(VirtualKeyShort.ESCAPE);
 			Wait.UntilInputIsProcessed();
 			DismissAnyDialogIfPresent("OK", "Close", "Yes", "No");
 		}
@@ -270,9 +270,9 @@ namespace AvalonDockTest.FlaUITests
 					$"[ClickMenuItemByName] Attempt {attempt}/{maxAttempts} failed for: {string.Join(" > ", menuPath)}");
 
 				// Dismiss any open menus
-				Keyboard.Press(VirtualKeyShort.ESCAPE);
+				Keyboard.Type(VirtualKeyShort.ESCAPE);
 				Wait.UntilInputIsProcessed();
-				Keyboard.Press(VirtualKeyShort.ESCAPE);
+				Keyboard.Type(VirtualKeyShort.ESCAPE);
 				Wait.UntilInputIsProcessed();
 				System.Threading.Thread.Sleep(200);
 
@@ -502,7 +502,7 @@ namespace AvalonDockTest.FlaUITests
 			{
 			}
 
-			Keyboard.Press(VirtualKeyShort.RETURN);
+			Keyboard.Type(VirtualKeyShort.RETURN);
 			Wait.UntilInputIsProcessed();
 			System.Threading.Thread.Sleep(200);
 			if (!IsDialogStillOpen(dialog)) return;
@@ -559,7 +559,7 @@ namespace AvalonDockTest.FlaUITests
 			{
 			}
 
-			Keyboard.Press(VirtualKeyShort.ESCAPE);
+			Keyboard.Type(VirtualKeyShort.ESCAPE);
 			Wait.UntilInputIsProcessed();
 		}
 
@@ -583,7 +583,10 @@ namespace AvalonDockTest.FlaUITests
 			if (!string.IsNullOrEmpty(envPath) && File.Exists(envPath)) return envPath;
 
 			var testDir = TestContext.CurrentContext.TestDirectory;
-			var configs = new[] { "Debug", "Release" };
+			var currentConfig = new DirectoryInfo(testDir).Parent?.Name;
+			var configs = new[] { currentConfig, "Release", "Debug" }
+				.Where(c => !string.IsNullOrEmpty(c))
+				.Distinct();
 			// Prefer the app build matching the test host's TFM (the test output folder name).
 			var tfms = new[] { new DirectoryInfo(testDir).Name, "net8.0-windows", "net48" }.Distinct();
 

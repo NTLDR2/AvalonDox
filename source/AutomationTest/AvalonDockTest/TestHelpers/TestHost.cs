@@ -1,21 +1,18 @@
-﻿namespace AvalonDockTest.TestHelpers
+namespace AvalonDockTest.TestHelpers
 {
 	using System;
 	using System.Diagnostics;
+	using System.Linq;
 	using System.Threading;
 	using System.Windows;
+	using System.Windows.Threading;
 
 	/// <summary>
-	/// This class is the ultimate hack to work around that we can't 
-	/// create more than one application in the same AppDomain
-	/// 
-	/// It is initialized once at startup and is never properly cleaned up, 
-	/// this means the AppDomain will throw an exception when xUnit unloads it.
-	/// 
-	/// Your test runner will inevitably hate you and hang endlessly after every test has run.
-	/// The Resharper runner will also throw an exception message in your face.
-	/// 
-	/// Better than no unit tests.
+	/// Hosts a shared singleton WPF <see cref="TestApp"/> and STA <see cref="Dispatcher"/> across all
+	/// <see cref="AutomationTestBase"/> fixtures within the active test <see cref="AppDomain"/>.
+	/// Torn down once at assembly completion via <see cref="ShutdownOnAppDomainUnload"/> so NUnit's
+	/// child <see cref="AppDomain"/> unloads cleanly without hanging or throwing
+	/// <c>NUnitEngineUnloadException</c>.
 	/// </summary>
 	public class TestHost
 	{
@@ -33,13 +30,75 @@
 			}
 		}
 
+		/// <summary>
+		/// Shuts down the shared <see cref="TestApp"/> dispatcher and joins <see cref="appThread"/>
+		/// once all fixtures in a child test <see cref="AppDomain"/> have completed.
+		/// </summary>
+		public static void ShutdownOnAppDomainUnload()
+		{
+			if (testHost == null || AppDomain.CurrentDomain.IsDefaultAppDomain())
+			{
+				return;
+			}
+
+			var host = Interlocked.Exchange(ref testHost, null);
+			if (host == null)
+			{
+				return;
+			}
+
+			try
+			{
+				var dispatcher = host.app?.Dispatcher;
+				if (dispatcher != null && !dispatcher.HasShutdownFinished)
+				{
+					if (!dispatcher.HasShutdownStarted)
+					{
+						try
+						{
+							dispatcher.Invoke(() =>
+							{
+								var openWindows = host.app?.Windows?.OfType<Window>().ToList();
+								if (openWindows != null)
+								{
+									foreach (var window in openWindows)
+									{
+										try
+										{
+											window.Close();
+										}
+										catch
+										{
+										}
+									}
+								}
+							});
+						}
+						catch
+						{
+						}
+
+						dispatcher.BeginInvokeShutdown(DispatcherPriority.Send);
+					}
+				}
+
+				host.appThread?.Join(TimeSpan.FromSeconds(5));
+			}
+			catch (Exception e)
+			{
+				Debug.WriteLine(e.Message);
+			}
+			finally
+			{
+				host.gate.Dispose();
+			}
+		}
+
 		private TestHost()
 		{
 			try
 			{
 				appThread = new Thread(StartDispatcher);
-				// Background thread: the TestApp is never shut down (see AutomationTestBase),
-				// so the test runner process must be able to exit without it.
 				appThread.IsBackground = true;
 				appThread.SetApartmentState(ApartmentState.STA);
 				appThread.Start();
@@ -58,14 +117,14 @@
 			app.Exit += (sender, args) =>
 				{
 					var message = $"Exit TestApp with Thread.CurrentThread: {Thread.CurrentThread.ManagedThreadId}" +
-								  $" and Current.Dispatcher.Thread: {Application.Current.Dispatcher.Thread.ManagedThreadId}";
+								  $" and Current.Dispatcher.Thread: {Application.Current?.Dispatcher?.Thread?.ManagedThreadId}";
 					Debug.WriteLine(message);
 
 				};
 			app.Startup += (sender, args) =>
 				{
 					var message = $"Start TestApp with Thread.CurrentThread: {Thread.CurrentThread.ManagedThreadId}" +
-								  $" and Current.Dispatcher.Thread: {Application.Current.Dispatcher.Thread.ManagedThreadId}";
+								  $" and Current.Dispatcher.Thread: {Application.Current?.Dispatcher?.Thread?.ManagedThreadId}";
 					Debug.WriteLine(message);
 					gate.Set();
 				};

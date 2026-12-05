@@ -132,6 +132,9 @@ dotnet test source/AutomationTest/AvalonDockTest/AvalonDockTest.csproj --configu
 
 # FlaUI desktop UIA3 tests (launches TestApp.exe / AvalonDockCodeApp.exe on an interactive desktop):
 dotnet test source/AvalonDock.sln --configuration Release --no-build --filter "Category=FlaUI" --framework net48 -m:1
+
+# Full 713-test Admin runner (run in an external Administrator PowerShell window so UIPI permits SendInput):
+.\Run-AllTests-Admin.ps1 -NoBuild -RetryFailed
 ```
 
 ---
@@ -142,7 +145,7 @@ All automated tests live in `source/AutomationTest/AvalonDockTest/` (**NUnit 4**
 
 1. **Model / Serializer / MVVM / DI Unit Tests (`Category!=FlaUI`):** Run directly or with `[Apartment(ApartmentState.STA)]` when instantiating `DependencyObject` elements (`LayoutRoot`, `LayoutAnchorable`, `DockingManager`).
 2. **Hosted WPF Window STA Tests (`AutomationTestBase` in `TestHelpers/`):** Runs live WPF windows via `TestHost` + `ThreadExecutor.RunCodeAsSTA(...)` on a shared STA `TestApp` `Application`.
-   - **CRITICAL — NEVER CALL `Application.Current.Shutdown()` IN TESTS:** `IsShuttingDown` is an irreversible process-wide latch that breaks `pack://application:,,,` resource loading (`Themes/generic.xaml`) for **every** subsequent fixture. Close individual `Window` instances in `[TearDown]` instead.
+   - **CRITICAL — NEVER CALL `Application.Current.Shutdown()` IN FIXTURES OR TESTS:** `IsShuttingDown` is an irreversible per-`AppDomain` latch that breaks `pack://application:,,,` resource loading (`Themes/generic.xaml`) for **every** subsequent fixture. Close individual `Window` instances in `[TearDown]` instead; assembly-end child-`AppDomain` dispatcher shutdown is handled automatically once after all fixtures complete via `AssemblyTestHostTearDown` → `TestHost.ShutdownOnAppDomainUnload()`.
 3. **FlaUI UI Automation Tests (`FlaUI/*.cs`, `[Category("FlaUI")]`):** `FlaUITestBase` launches `TestApp.exe` (build `source/AvalonDock.sln` before `--no-build`); `ToggleDockFlaUITestBase` (`[Category("ToggleDock")]`) launches `AvalonDockCodeApp.exe` and inspects `"ToggleDockBar_LeftTop"`..`"ToggleDockBar_BottomRight"`.
 
 ---

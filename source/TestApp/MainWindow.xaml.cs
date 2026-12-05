@@ -25,6 +25,7 @@ using AvalonDock.Serializer.Xml;
 using AvalonDock;
 using AvalonDock.Themes;
 using AvalonDock.Themes.Type1Legacy;
+using AvalonDock.Themes.Type3New;
 using System.Diagnostics.CodeAnalysis;
 
 namespace TestApp
@@ -288,13 +289,14 @@ namespace TestApp
 			Theme theme;
 			switch (themeTag)
 			{
+				case "VS2022Dark": theme = new VS2022DarkTheme(); break;
 				case "VisualStudio2010-Blue": theme = new VisualStudio2010BlueTheme(); break;
 				case "ExpressionDark": theme = new ExpressionDarkTheme(); break;
 				case "ExpressionLight": theme = new ExpressionLightTheme(); break;
 				case "Metro": theme = new MetroTheme(); break;
 				case "Aero": theme = new AeroTheme(); break;
 				case "Generic": theme = new GenericTheme(); break;
-				default: theme = new ExpressionDarkTheme(); break;
+				default: theme = new VS2022DarkTheme(); break;
 			}
 
 			dockManager.Theme = theme;
