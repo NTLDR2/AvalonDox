@@ -9,6 +9,21 @@ description: "Understanding the LayoutRoot tree, sizing rules, tree traversal, I
 # Layout Model
 {: .no_toc }
 
+<!-- fork-guardrails:start -->
+
+{: .warning }
+> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+>
+> - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
+> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
+> - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
+> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+
+<!-- fork-guardrails:end -->
+
 AvalonDock represents every docking workspace as an observable **layout model tree** in the `AvalonDock.Layout` namespace, completely separate from the WPF controls (`AvalonDock.Controls`) that render it on screen.
 {: .fs-6 .fw-300 }
 
@@ -22,7 +37,11 @@ AvalonDock represents every docking workspace as an observable **layout model tr
 
 ## The Layout Tree
 
-Every `DockingManager` (and `ToggleDockingManager`) owns a `LayoutRoot` instance in its `Layout` property (`[ContentProperty(nameof(Layout))]`). A typical IDE layout tree looks like this:
+**Source:** `source/Components/AvalonDock/Layout/LayoutRoot.cs`, `source/Components/AvalonDock/Layout/LayoutElement.cs`
+
+Every `DockingManager` (and `ToggleDockingManager`) owns a `LayoutRoot` instance in its `Layout` property (`[ContentProperty(nameof(Layout))]`). Calling `new LayoutRoot()` pre-creates all four `LayoutAnchorSide` properties plus `RootPanel = new LayoutPanel(new LayoutDocumentPane())`, and assigning `dockManager.Layout = null` coerces the value to a fresh default `LayoutRoot` (`LayoutPanel` → `LayoutDocumentPaneGroup` → `LayoutDocumentPane`). Note that `LayoutRoot` and `LayoutFloatingWindow` inherit directly from `LayoutElement` (implementing `ILayoutContainer`), **not** from `LayoutGroup<T>`.
+
+A typical IDE layout tree looks like this:
 
 ```text
 LayoutRoot
@@ -56,11 +75,13 @@ LayoutRoot
 ```
 
 {: .note }
-When you bind `DockingManager.DockLayout` to an `IRootDock` (`IDockLayoutService.Layout`), `LayoutSyncBridge` constructs and synchronizes this `LayoutRoot` tree automatically from your UI-agnostic ViewModels. See [Architecture]({{ site.baseurl }}{% link concepts/architecture.md %}) for details.
+When you bind `DockingManager.DockLayout` to an `IRootDock` (`IDockLayoutService.Layout`), `LayoutSyncBridge` populates `DocumentsSource` and `AnchorablesSource` ([KQ-11](../api-reference/known-engine-quirks.md#kq-11)), and the installed `ILayoutUpdateStrategy` (`DockAlignmentStrategy` or `ToggleLayoutStrategy`) places the generated `LayoutDocument` and `LayoutAnchorable` wrappers into `LayoutRoot`. See [Architecture](architecture.md) for details.
 
 ---
 
 ## Element Roles
+
+**Source:** `source/Components/AvalonDock/Layout/LayoutPanel.cs`, `source/Components/AvalonDock/Layout/LayoutDocumentPane.cs`, `source/Components/AvalonDock/Layout/LayoutAnchorablePane.cs`, `source/Components/AvalonDock/Layout/LayoutAnchorSide.cs`
 
 ### Root & Structural Containers
 
@@ -87,6 +108,8 @@ When you bind `DockingManager.DockLayout` to an `IRootDock` (`IDockLayoutService
 
 ## Orientation and Sizing
 
+**Source:** `source/Components/AvalonDock/Layout/LayoutPositionableGroup.cs`, `source/Components/AvalonDock/Controls/LayoutGridControl.cs`, `source/Components/AvalonDock/Controls/LayoutGridResizerControl.cs`
+
 ### Split Orientation
 
 `LayoutPanel`, `LayoutDocumentPaneGroup`, and `LayoutAnchorablePaneGroup` implement `ILayoutOrientableGroup` and arrange their `Children` using `System.Windows.Controls.Orientation`:
@@ -100,56 +123,82 @@ All positionable containers (`LayoutPanel`, `LayoutDocumentPane`, `LayoutDocumen
 
 | Sizing Mode | XAML Syntax | C# `GridLength` Equivalent | Behavior |
 |:------------|:------------|:---------------------------|:---------|
-| **Fixed pixels** | `DockWidth="250"` | `new GridLength(250, GridUnitType.Pixel)` (or `new GridLength(250)`) | Fixed pixel width/height; user splitter drags update `ResizableAbsoluteDockWidth` / `ResizableAbsoluteDockHeight`. |
-| **Proportional (star)** | `DockWidth="*"` or `DockWidth="2*"` | `new GridLength(1, GridUnitType.Star)` / `new GridLength(2, GridUnitType.Star)` | Shares remaining space proportionally across star-sized siblings. |
-| **Auto** | `DockWidth="Auto"` | `GridLength.Auto` | Sizes to child content. |
+| **Fixed pixels** | `DockWidth="250"` | `new GridLength(250, GridUnitType.Pixel)` (or `new GridLength(250)`) | Fixed pixel width/height; user splitter drags rewrite `DockWidth` / `DockHeight` directly (`Pixel`). When the host window shrinks below the sum of fixed pixel sizes, `LayoutGridControl.AdjustFixedChildrenPanelSizes` temporarily lowers `ResizableAbsoluteDockWidth` / `ResizableAbsoluteDockHeight` so `DockWidth` / `DockHeight` returns the smaller shrink-to-fit size. |
+| **Proportional (star)** | `DockWidth="*"` or `DockWidth="2*"` | `new GridLength(1, GridUnitType.Star)` / `new GridLength(2, GridUnitType.Star)` | Shares remaining space proportionally across star-sized siblings; splitter drags rescale the star weights. |
+| **Auto** | `DockWidth="Auto"` | `GridLength.Auto` | Sizes to child content until a user drags an adjacent splitter, which converts the `Auto` length into a `Pixel` `GridLength`. |
 
-`DockMinWidth` and `DockMinHeight` default to `25.0` pixels, and `CalculatedDockMinWidth()` / `CalculatedDockMinHeight()` aggregate minimum dimensions across visible children and grid splitters so panes cannot be crushed to zero size.
+Zero or negative `GridLength` values (`<= 0`) assigned to `DockWidth` or `DockHeight` are ignored. `DockMinWidth` and `DockMinHeight` default to `25.0` pixels, and `CalculatedDockMinWidth()` / `CalculatedDockMinHeight()` aggregate minimum dimensions across visible children and grid splitters so panes cannot be crushed to zero size.
+
+{: .note }
+> **Split-Axis Coercion (`OnFixChildrenDockLengths`):** Along a group's split axis, `LayoutDocumentPaneGroupControl` and `LayoutAnchorablePaneGroupControl` coerce non-`Star` (`Pixel` or `Auto`) child sizes to `1*`. In a `LayoutPanel` that contains a document pane/group, `LayoutPanelControl` forces document branches to `1*` (if non-`Star`) and converts `Star` tool siblings into `Pixel` lengths once measured (preserving `Pixel` and `Auto` on tool siblings; in tool-only `LayoutPanel`s with no document descendants, non-`Star` child split-axis sizes coerce to `1*`).
 
 ```xml
-<avalonDock:LayoutRoot>
-    <avalonDock:LayoutPanel Orientation="Vertical">
-        <avalonDock:LayoutPanel Orientation="Horizontal" DockHeight="*">
-            <avalonDock:LayoutAnchorablePane DockWidth="260" DockMinWidth="150">
-                <avalonDock:LayoutAnchorable Title="Explorer" ContentId="explorer" />
-            </avalonDock:LayoutAnchorablePane>
-            <avalonDock:LayoutDocumentPane DockWidth="*" />
-        </avalonDock:LayoutPanel>
+<UserControl x:Class="MyApp.Views.SplitWorkspaceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock">
 
-        <avalonDock:LayoutAnchorablePane DockHeight="180" DockMinHeight="80">
-            <avalonDock:LayoutAnchorable Title="Output" ContentId="output" />
-        </avalonDock:LayoutAnchorablePane>
-    </avalonDock:LayoutPanel>
-</avalonDock:LayoutRoot>
+    <avalonDock:DockingManager>
+        <avalonDock:LayoutRoot>
+            <avalonDock:LayoutPanel Orientation="Vertical">
+                <avalonDock:LayoutPanel Orientation="Horizontal" DockHeight="*">
+                    <avalonDock:LayoutAnchorablePane DockWidth="260" DockMinWidth="150">
+                        <avalonDock:LayoutAnchorable Title="Explorer" ContentId="explorer" />
+                    </avalonDock:LayoutAnchorablePane>
+                    <avalonDock:LayoutDocumentPane DockWidth="*" />
+                </avalonDock:LayoutPanel>
+
+                <avalonDock:LayoutAnchorablePane DockHeight="180" DockMinHeight="80">
+                    <avalonDock:LayoutAnchorable Title="Output" ContentId="output" />
+                </avalonDock:LayoutAnchorablePane>
+            </avalonDock:LayoutPanel>
+        </avalonDock:LayoutRoot>
+    </avalonDock:DockingManager>
+</UserControl>
 ```
 
 ---
 
 ## Navigating the Layout Tree in Code
 
+**Source:** `source/Components/AvalonDock/Layout/Extensions.cs`, `source/Components/AvalonDock/Layout/LayoutRoot.cs`
+
 Import `AvalonDock.Layout` to bring the `Descendents()`, `FindParent<T>()`, `GetRoot()`, `ContainsChildOfType<T>()`, and `GetSide()` extension methods into scope:
 
 ```csharp
+using System.Collections.Generic;
 using System.Linq;
+using AvalonDock;
 using AvalonDock.Layout;
 
-LayoutRoot layout = dockManager.Layout;
+namespace MyApp;
 
-// Enumerate every element across RootPanel, Side panels, FloatingWindows, and Hidden
-var documents = layout.Descendents()
-    .OfType<LayoutDocument>()
-    .ToList();
-
-// Locate a specific anchorable (whether docked, auto-hidden, floating, or hidden)
-var explorer = layout.Descendents()
-    .OfType<LayoutAnchorable>()
-    .FirstOrDefault(a => a.ContentId == "explorer");
-
-// Check which side a docked pane sits on
-var explorerPane = explorer?.FindParent<LayoutAnchorablePane>();
-if (explorerPane != null && !explorerPane.IsHostedInFloatingWindow)
+public static class LayoutQueries
 {
-    AnchorSide side = explorerPane.GetSide(); // Left, Right, Top, or Bottom
+    public static (List<LayoutDocument> Documents, AnchorSide? ExplorerSide) Inspect(DockingManager dockManager)
+    {
+        LayoutRoot layout = dockManager.Layout;
+
+        // Enumerate every element across RootPanel, Side panels, FloatingWindows, and Hidden
+        var documents = layout.Descendents()
+            .OfType<LayoutDocument>()
+            .ToList();
+
+        // Locate a specific anchorable (whether docked, auto-hidden, floating, or hidden)
+        var explorer = layout.Descendents()
+            .OfType<LayoutAnchorable>()
+            .FirstOrDefault(a => a.ContentId == "explorer");
+
+        // Check which side a docked pane sits on
+        AnchorSide? side = null;
+        var explorerPane = explorer?.FindParent<LayoutAnchorablePane>();
+        if (explorerPane != null && !explorerPane.IsHostedInFloatingWindow)
+        {
+            side = explorerPane.GetSide(); // Left, Right, Top, or Bottom
+        }
+
+        return (documents, side);
+    }
 }
 ```
 
@@ -160,59 +209,72 @@ Because `LayoutRoot.Children` yields `RootPanel`, `FloatingWindows`, `TopSide`, 
 
 ## Building a Layout Programmatically
 
+**Source:** `source/Components/AvalonDock/Layout/LayoutRoot.cs`, `source/Components/AvalonDock/Layout/LayoutGroup.cs`
+
 You can construct a `LayoutRoot` tree in C# and assign it directly to `dockManager.Layout`:
 
 ```csharp
 using System.Windows;
 using System.Windows.Controls;
+using AvalonDock;
 using AvalonDock.Layout;
 
-var explorerPane = new LayoutAnchorablePane
+namespace MyApp;
+
+public static class ProgrammaticLayoutBuilder
 {
-    Name = "LeftToolsPane",
-    DockWidth = new GridLength(250, GridUnitType.Pixel),
-    DockMinWidth = 140
-};
-explorerPane.Children.Add(new LayoutAnchorable
-{
-    Title = "Explorer",
-    ContentId = "explorer",
-    Content = new TextBlock { Text = "Workspace files" }
-});
+    public static void ApplyDefaultLayout(DockingManager dockManager)
+    {
+        var explorerPane = new LayoutAnchorablePane
+        {
+            Name = "LeftToolsPane",
+            DockWidth = new GridLength(250, GridUnitType.Pixel),
+            DockMinWidth = 140
+        };
+        explorerPane.Children.Add(new LayoutAnchorable
+        {
+            Title = "Explorer",
+            ContentId = "explorer",
+            Content = new TextBlock { Text = "Workspace files" }
+        });
 
-var documentPane = new LayoutDocumentPane();
-documentPane.Children.Add(new LayoutDocument
-{
-    Title = "Welcome.md",
-    ContentId = "welcome",
-    Content = new TextBox { Text = "# Welcome to AvalonDock v5" }
-});
+        var documentPane = new LayoutDocumentPane();
+        documentPane.Children.Add(new LayoutDocument
+        {
+            Title = "Welcome.md",
+            ContentId = "welcome",
+            Content = new TextBox { Text = "# Welcome to AvalonDock v5" }
+        });
 
-var rootPanel = new LayoutPanel { Orientation = Orientation.Horizontal };
-rootPanel.Children.Add(explorerPane);
-rootPanel.Children.Add(new LayoutDocumentPaneGroup(documentPane));
+        var rootPanel = new LayoutPanel { Orientation = Orientation.Horizontal };
+        rootPanel.Children.Add(explorerPane);
+        rootPanel.Children.Add(new LayoutDocumentPaneGroup(documentPane));
 
-var layout = new LayoutRoot { RootPanel = rootPanel };
+        var layout = new LayoutRoot { RootPanel = rootPanel };
 
-// Optionally add an auto-hidden tool window on the bottom border
-var bottomGroup = new LayoutAnchorGroup();
-bottomGroup.Children.Add(new LayoutAnchorable
-{
-    Title = "Output",
-    ContentId = "output",
-    AutoHideHeight = 180
-});
-layout.BottomSide.Children.Add(bottomGroup);
+        // Optionally add an auto-hidden tool window on the bottom border
+        var bottomGroup = new LayoutAnchorGroup();
+        bottomGroup.Children.Add(new LayoutAnchorable
+        {
+            Title = "Output",
+            ContentId = "output",
+            AutoHideHeight = 180
+        });
+        layout.BottomSide.Children.Add(bottomGroup);
 
-dockManager.Layout = layout;
+        dockManager.Layout = layout;
+    }
+}
 ```
 
 ### Garbage Collection (`LayoutRoot.CollectGarbage()`)
 
 When panels are closed, floated, or hidden, empty panes and redundant nested groups can remain in the tree. `layout.CollectGarbage()` cleans up:
-- Empty `LayoutAnchorablePane`, `LayoutAnchorablePaneGroup`, `LayoutPanel`, `LayoutFloatingWindow`, and `LayoutAnchorGroup` containers that are no longer referenced as a `PreviousContainer`.
-- Empty floating `LayoutDocumentPane` instances—while always preserving at least one main-window `LayoutDocumentPane` so new documents have a drop target.
-- Redundant single-child nested `LayoutAnchorablePaneGroup` and `LayoutDocumentPaneGroup` wrappers.
+- **Dangling `PreviousContainer` links:** Clears `PreviousContainer` pointers targeting detached containers or another root, and clears `PreviousContainer` / `PreviousContainerIndex` on `LayoutContent` items referencing an empty pane unless the item is a hidden `LayoutAnchorable` in `LayoutRoot.Hidden` (`IsVisible == false`; auto-hidden groups preserve their return target on `LayoutAnchorGroup.PreviousContainer`).
+- **Empty panes and groups with `PreviousContainer` protection:** Removes empty `LayoutAnchorablePane`, `LayoutDocumentPane`, `LayoutAnchorablePaneGroup`, `LayoutDocumentPaneGroup`, and `LayoutAnchorGroup` instances **unless** another element still references them as its `PreviousContainer`. Always preserves at least one main-window `LayoutDocumentPane` (re-homing the last floating `LayoutDocumentPane` into `RootPanel` if the main window has none left).
+- **Empty `LayoutFloatingWindow` and `LayoutPanel` containers:** Empty `LayoutFloatingWindow` containers are removed unconditionally when `ChildrenCount == 0` (no `PreviousContainer` check), and empty `LayoutPanel` containers left behind when panes or pane groups are pruned in that pass are removed as well (resetting `RootPanel` to a default `LayoutPanel(new LayoutDocumentPane())` if emptied).
+- **Redundant nested pane groups:** Collapses single-child `LayoutAnchorablePaneGroup`-in-`LayoutAnchorablePaneGroup` and `LayoutDocumentPaneGroup`-in-`LayoutDocumentPaneGroup` wrappers (adopting the inner group's `Orientation`).
+- **Stale focus references:** Clears `ActiveContent` and `LastFocusedDocument` if their `Root` is no longer this `LayoutRoot`.
 
 AvalonDock calls `CollectGarbage()` automatically after built-in close, float, dock, and deserialization operations; call `dockManager.Layout.CollectGarbage()` manually only if you mutate `Children` collections directly in custom layout code.
 
@@ -220,12 +282,17 @@ AvalonDock calls `CollectGarbage()` automatically after built-in close, float, d
 
 ## `ILayoutUpdateStrategy` vs `ILayoutEngine`
 
+**Source:** `source/Components/AvalonDock/Layout/ILayoutUpdateStrategy.cs`, `source/Components/AvalonDock/DockAlignmentStrategy.cs`, `source/Components/AvalonDock/ToggleLayoutStrategy.cs`, `source/Components/AvalonDock/DefaultLayoutEngine.cs`, `source/Components/AvalonDock/ToggleLayoutEngine.cs`
+
 AvalonDock v5 provides two distinct extension points for customizing how panels enter and rearrange the layout tree:
 
 | Mechanism | Property on `DockingManager` | Purpose |
 |:----------|:-----------------------------|:--------|
-| **`ILayoutUpdateStrategy`** (`AvalonDock.Layout`) | `LayoutUpdateStrategy` (DependencyProperty) | Application-level hook invoked **before and after** inserting a `LayoutAnchorable` or `LayoutDocument` (for example, routing ViewModels from `AnchorablesSource` into named `LayoutAnchorablePane`s). When `DockLayout` is set and `LayoutUpdateStrategy` is `null`, `DockingManager` installs `DockAlignmentStrategy` automatically; `ToggleDockingManager` installs `ToggleLayoutStrategy`. |
-| **`ILayoutEngine`** (`AvalonDock`) | `LayoutEngine` (`virtual` property) | Structural engine that inserts anchorable panes on a given `AnchorSide`, fixes split orientations (`Vertical` on Left/Right, `Horizontal` on Top/Bottom), and enforces corner priority (`EnsureBottomFullWidth` / `EnsureSidesFullHeight`). `DockingManager` uses `DefaultLayoutEngine`; `ToggleDockingManager` overrides `LayoutEngine` with `ToggleLayoutEngine`. |
+| **`ILayoutUpdateStrategy`** (`AvalonDock.Layout`) | `LayoutUpdateStrategy` (DependencyProperty) | Application-level hook invoked **before and after** inserting a `LayoutAnchorable` or `LayoutDocument` (for example, routing ViewModels from `AnchorablesSource` into named `LayoutAnchorablePane`s). On classic `DockingManager`, `OnDockLayoutChanged` installs `DockAlignmentStrategy` **only when `LayoutUpdateStrategy` is `null`**. `ToggleDockingManager` assigns `ToggleLayoutStrategy` unconditionally in its constructor. |
+| **`ILayoutEngine`** (`AvalonDock`) | `LayoutEngine` (read-only `virtual` property) | Structural engine whose `LayoutEngine` property can be overridden in a `DockingManager` subclass to customize pane insertion when `LayoutAnchorable.ToggleAutoHide()` re-pins an auto-hidden group whose `PreviousContainer` is gone (`DefaultLayoutEngine` by default). `ToggleDockingManager` exposes and invokes its built-in `ToggleLayoutEngine` directly for 6-zone insertion, split orientation fix-ups, and `DockLayoutPriority` corner priority (`EnsureBottomFullWidth` / `EnsureSidesFullHeight`). |
+
+{: .warning }
+Setting a custom `LayoutUpdateStrategy` on a manager using `DockLayout` replaces `DockAlignmentStrategy` (whose side map lives on the internal `LayoutSyncBridge`) or `ToggleLayoutStrategy` (disabling `IToolbox.Zone` placement and automatic `IToolbox.Id` → `ContentId` copying). Use a custom `ILayoutUpdateStrategy` primarily with classic `AnchorablesSource` / `DocumentsSource` bindings, or delegate to `new ToggleLayoutStrategy()` inside your custom strategy on `ToggleDockingManager`.
 
 ### Custom `ILayoutUpdateStrategy` Example
 
@@ -234,6 +301,14 @@ When using `AnchorablesSource`, implement `ILayoutUpdateStrategy` to route tool 
 ```csharp
 using System.Linq;
 using AvalonDock.Layout;
+
+namespace MyApp;
+
+// app-defined: implemented by your tool ViewModels (e.g., a Caliburn.Micro Screen)
+public interface IMyTool
+{
+    string TargetPaneName { get; }
+}
 
 public sealed class NamedPaneUpdateStrategy : ILayoutUpdateStrategy
 {
@@ -273,6 +348,6 @@ public sealed class NamedPaneUpdateStrategy : ILayoutUpdateStrategy
 
 ## Related Documentation
 
-- [Documents & Anchorables]({{ site.baseurl }}{% link concepts/documents-and-anchorables.md %}) — Detailed comparison of `LayoutDocument` and `LayoutAnchorable`.
-- [Layout Classes API Reference]({{ site.baseurl }}{% link api-reference/layout-classes.md %}) — Complete class hierarchy, properties, methods, and interfaces in `AvalonDock.Layout`.
-- [Layout Serialization Guide]({{ site.baseurl }}{% link guides/serialization.md %}) — How `LayoutRoot` maps to and from `LayoutRootDto` for XML and custom DTO persistence.
+- [Documents & Anchorables](documents-and-anchorables.md) — Detailed comparison of `LayoutDocument` and `LayoutAnchorable`.
+- [Layout Classes API Reference](../api-reference/layout-classes.md) — Complete class hierarchy, properties, methods, and interfaces in `AvalonDock.Layout`.
+- [Layout Serialization Guide](../guides/serialization.md) — How `LayoutRoot` maps to and from `LayoutRootDto` for XML and custom DTO persistence.

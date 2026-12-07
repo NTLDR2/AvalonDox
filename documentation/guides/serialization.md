@@ -3,13 +3,28 @@ title: Layout Serialization
 layout: default
 parent: Guides
 nav_order: 4
-description: "Save and restore AvalonDock v5 docking layouts using XML or custom DTO serializers."
+description: "Save and restore AvalonDock v5 docking layouts using XmlLayoutSerializer or custom DTO serializers with Caliburn.Micro 6.0.15-beta+ and AvalonDock.Mvvm."
 ---
 
 # Layout Serialization
 {: .no_toc }
 
-AvalonDock v5 persists and restores complete docking layouts—including split orientations, proportional and pixel pane sizes, tab order, auto-hide groups, floating windows, standalone detached windows, and `ToggleDockingManager` sidebar zones—through a UI-agnostic DTO pipeline with zero third-party serializer dependencies.
+<!-- fork-guardrails:start -->
+
+{: .warning }
+> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+>
+> - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
+> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
+> - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
+> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+
+<!-- fork-guardrails:end -->
+
+AvalonDock v5 persists and restores complete docking layouts—including split orientations, proportional and pixel pane sizes, tab order, auto-hide groups, floating windows, standalone detached windows, and `ToggleDockingManager` sidebar sides—through a UI-agnostic DTO pipeline with zero third-party serializer dependencies.
 {: .fs-6 .fw-300 }
 
 ## Table of Contents
@@ -20,84 +35,101 @@ AvalonDock v5 persists and restores complete docking layouts—including split o
 
 ---
 
-## Install the XML Serializer
+## Reference the XML Serializer
 
-`Dirkster.AvalonDock.Serializer.Xml` targets `netstandard2.0`, depends only on `Dirkster.AvalonDock.Core` (`System.Xml.Serialization` is inbox on both `.NET Framework 4.8` and modern `.NET`), and implements `AvalonDock.Core.ILayoutSerializer` via `LayoutSerializerBase`:
+`Dirkster.AvalonDock.Serializer.Xml` targets `netstandard2.0`, depends only on `Dirkster.AvalonDock.Core` (`System.Xml.Serialization` is inbox on `.NET Framework 4.8`), and implements `AvalonDock.Core.ILayoutSerializer` via `LayoutSerializerBase`:
 
-| Format | NuGet Package | Class & Namespace | Best For |
-|:-------|:--------------|:------------------|:---------|
-| **XML** | `Dirkster.AvalonDock.Serializer.Xml` | `AvalonDock.Serializer.Xml.XmlLayoutSerializer` | Human-readable configs, zero external dependencies, migrating legacy AvalonDock v4 XML layouts |
-| **Custom** | `Dirkster.AvalonDock.Core` | Subclass `AvalonDock.Core.LayoutSerializerBase` | Custom binary, YAML, SQLite, or app-specific DTO persistence |
+| Format | Library (`source/Components/…`) | Class & Namespace | Best For |
+|:-------|:--------------------------------|:------------------|:---------|
+| **XML** | `AvalonDock.Serializer.Xml` | `AvalonDock.Serializer.Xml.XmlLayoutSerializer` | Human-readable configs, zero external dependencies, migrating legacy AvalonDock v4 XML layouts |
+| **Custom** | `AvalonDock.Core` | Subclass `AvalonDock.Core.LayoutSerializerBase` | Custom binary, YAML, SQLite, or app-specific DTO persistence |
 
-```bash
-dotnet add package Dirkster.AvalonDock.Serializer.Xml
+Reference the project from source (see [Installation](../getting-started/installation.md); never install from nuget.org):
+
+```xml
+<ProjectReference Include="$(AvalonDockComponents)AvalonDock.Serializer.Xml\AvalonDock.Serializer.Xml.csproj" />
 ```
 
 {: .note }
-**Fork Scope (`NTLDR2 Fork v5.1.0` vs. Upstream `v5.0.0`):** Upstream `Dirkster99/AvalonDock v5.0.0` also introduced `Dirkster.AvalonDock.Serializer.Json`. In **`NTLDR2/AvalonDock` (`v5.1.0` fork)**, `Serializer.Json` is intentionally omitted to guarantee zero `System.Text.Json` assembly conflicts on `.NET Framework 4.8`. Applications requiring custom wire formats (JSON, binary, YAML, SQLite) can subclass `AvalonDock.Core.LayoutSerializerBase` directly against `LayoutRootDto`.
+> **Fork Scope (`NTLDR2 Fork v5.1.0` vs. Upstream `v5.0.0`):** Upstream `Dirkster99/AvalonDock v5.0.0` also introduced `Dirkster.AvalonDock.Serializer.Json`. In **`NTLDR2/AvalonDock` (`v5.1.0` fork)**, `Serializer.Json` is omitted to guarantee zero `System.Text.Json` assembly conflicts on `.NET Framework 4.8`. Applications requiring custom wire formats can subclass `AvalonDock.Core.LayoutSerializerBase` directly against `LayoutRootDto`.
 
 ---
 
 ## Serialize and Deserialize Overloads
 
-`ILayoutSerializer`, `LayoutSerializerBase`, and `LayoutSerializerExtensions` provide overloads for file paths, streams, and text readers/writers:
+**Source:** `source/Components/AvalonDock.Core/Interfaces/ILayoutSerializer.cs`, `source/Components/AvalonDock.Core/Serialization/LayoutSerializerBase.cs`, `source/Components/AvalonDock.Core/Serialization/LayoutSerializerExtensions.cs`
+
+`ILayoutSerializer`, `LayoutSerializerBase`, and `LayoutSerializerExtensions` provide overloads for file paths, streams, and text readers/writers (snippets below assume the [Canonical Consumer Project](../getting-started/installation.md#canonical-consumer-project) with `<LangVersion>12</LangVersion>` and `<Nullable>enable</Nullable>`):
 
 | Save Overload | Load Overload | Defined On | Typical Use Case |
 |:--------------|:--------------|:-----------|:-----------------|
-| `Serialize(string filepath)` | `Deserialize(string filepath)` | `ILayoutSerializer`, `LayoutSerializerBase` | Direct file save/load without boilerplate stream code |
+| `Serialize(string filepath)` | `Deserialize(string filepath)` | `ILayoutSerializer`, `LayoutSerializerBase` | Direct file save/load |
 | `Serialize(Stream stream)` | `Deserialize(Stream stream)` | `ILayoutSerializer`, `LayoutSerializerBase` | `MemoryStream` snapshots, embedded resources, database blobs |
 | `Serialize(TextWriter writer)` | `Deserialize(TextReader reader)` | `LayoutSerializerBase`, `LayoutSerializerExtensions` | `StringWriter` / `StringReader` in-memory text inspection |
 | `Serialize(StreamWriter writer)` | `Deserialize(StreamReader reader)` | `LayoutSerializerBase` | Custom `StreamWriter` / `StreamReader` encodings |
 
-### Save a Layout
-
-Because `Serialize(string filepath)` creates and disposes the file stream automatically, saving a layout takes a single statement once the target directory exists:
+### Save and Restore a Layout
 
 ```csharp
+using System;
 using System.IO;
+using System.Windows.Controls;
+using AvalonDock;
 using AvalonDock.Serializer.Xml;
 
-// Ensure parent directory exists when writing under %AppData%
-if (Path.GetDirectoryName(layoutPath) is { Length: > 0 } dir)
+namespace MySerializationSamples
 {
-    Directory.CreateDirectory(dir);
-}
-
-// XML — direct file path overload
-new XmlLayoutSerializer(dockManager).Serialize("layout.xml");
-```
-
-To serialize into memory (for example, to store a layout in user settings or capture a reset snapshot), pass a `Stream` or `StringWriter`:
-
-```csharp
-using var buffer = new MemoryStream();
-new XmlLayoutSerializer(dockManager).Serialize(buffer);
-```
-
-### Restore a Layout
-
-Attach a `LayoutSerializationCallback` handler to supply UI controls or ViewModels for each stored `ContentId`, then call `Deserialize`:
-
-```csharp
-using System.IO;
-using AvalonDock.Serializer.Xml;
-
-if (File.Exists("layout.xml"))
-{
-    var serializer = new XmlLayoutSerializer(dockManager);
-
-    serializer.LayoutSerializationCallback += (_, args) =>
+    public static class BasicLayoutSample
     {
-        args.Content = args.Model.ContentId switch
+        public static void SaveToAppData(DockingManager dockManager)
         {
-            "explorer"   => new ExplorerControl(),
-            "properties" => new PropertiesControl(),
-            "output"     => new OutputControl(),
-            _            => null // Unresolved items are dropped by default
-        };
-    };
+            string layoutPath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "MyApp",
+                "layout.xml");
 
-    serializer.Deserialize("layout.xml");
+            if (Path.GetDirectoryName(layoutPath) is { Length: > 0 } dir)
+            {
+                Directory.CreateDirectory(dir);
+            }
+
+            new XmlLayoutSerializer(dockManager).Serialize(layoutPath);
+        }
+
+        public static byte[] SaveToMemorySnapshot(DockingManager dockManager)
+        {
+            using var buffer = new MemoryStream();
+            new XmlLayoutSerializer(dockManager).Serialize(buffer);
+            return buffer.ToArray();
+        }
+
+        public static void RestoreWithCallback(DockingManager dockManager, string layoutPath)
+        {
+            if (!File.Exists(layoutPath))
+            {
+                return;
+            }
+
+            var serializer = new XmlLayoutSerializer(dockManager);
+            serializer.LayoutSerializationCallback += (_, args) =>
+            {
+                if (args.Content != null)
+                {
+                    return; // Already matched from pre-load layout
+                }
+
+                args.Content = args.Model.ContentId switch
+                {
+                    "explorer"   => new TreeView(),
+                    "properties" => new TextBlock { Text = "Properties" },
+                    "output"     => new TextBox { IsReadOnly = true },
+                    _            => null // Unresolved items are dropped by default
+                };
+            };
+
+            serializer.Deserialize(layoutPath);
+        }
+    }
 }
 ```
 
@@ -105,160 +137,192 @@ if (File.Exists("layout.xml"))
 
 ## Legacy v4 XML Compatibility
 
+**Source:** `source/Components/AvalonDock.Serializer.Xml/XmlLayoutSerializer.cs`, `source/Components/AvalonDock/Serialization/LayoutDtoMapper.cs`
+
 `XmlLayoutSerializer` and `LayoutDtoMapper` include built-in compatibility handling so XML layout files saved by AvalonDock v4.x load cleanly in v5 without manual migration scripts:
 
-1. **Encoding & BOM Mismatch Tolerance:** `XmlLayoutSerializer.DeserializeCore` decodes incoming streams via `StreamReader(..., Encoding.UTF8, detectEncodingFromByteOrderMarks: true)` before passing the decoded string to `XmlSerializer`. Legacy layouts saved with a mismatched XML prolog (for example, `encoding="utf-16"` written onto UTF-8 bytes) load cleanly instead of failing with `"There is no Unicode byte order mark"`.
-2. **Capitalized Boolean Normalization:** AvalonDock v4 wrote capitalized `"True"` and `"False"` attribute values, which `XmlSerializer` rejects because `xsd:boolean` requires lowercase values. On load, `XmlLayoutSerializer` normalizes `"True"`/`"False"` to `"true"`/`"false"` across the 12 v4 boolean layout attributes (`IsSelected`, `IsLastFocusedDocument`, `IsMaximized`, `CanClose`, `CanFloat`, `CanShowOnHover`, `CanHide`, `CanAutoHide`, `CanDockAsTabbedDocument`, `CanDock`, `CanMove`, and `ShowHeader`) without modifying user string attributes like `Title` or `ContentId`.
-3. **Fault-Tolerant Attribute Parsing:** `LayoutDtoMapper` falls back to `Orientation.Horizontal` for unrecognized orientation strings, ignores malformed `GridLength` values instead of aborting layout restoration, and parses `LastActivationTimeStamp` across both `InvariantCulture` and `CurrentCulture` (dropping unreadable timestamps rather than losing the user's layout).
-
-{: .note }
-When saving in v5, `XmlLayoutSerializer` emits clean, namespace-free XML (`<LayoutRoot>`) with standard lowercase `xsd:boolean` values and `ShouldSerialize*()` guards that omit default-valued attributes.
+1. **Encoding & BOM Mismatch Tolerance:** `XmlLayoutSerializer.DeserializeCore` decodes incoming streams via `StreamReader(..., Encoding.UTF8, detectEncodingFromByteOrderMarks: true)` before passing the decoded string to `XmlSerializer`, tolerating legacy layouts with mismatched `encoding="utf-16"` prologs on UTF-8 bytes.
+2. **Capitalized Boolean Normalization:** Normalizes v4 `"True"`/`"False"` to `"true"`/`"false"` across the 12 boolean layout attributes (`IsSelected`, `IsLastFocusedDocument`, `IsMaximized`, `CanClose`, `CanFloat`, `CanShowOnHover`, `CanHide`, `CanAutoHide`, `CanDockAsTabbedDocument`, `CanDock`, `CanMove`, and `ShowHeader`) without modifying user string attributes like `Title` or `ContentId`.
+3. **Fault-Tolerant Attribute Parsing:** Falls back to `Orientation.Horizontal` for unrecognized orientation strings, ignores malformed `GridLength` values, and parses `LastActivationTimeStamp` across `InvariantCulture` and `CurrentCulture`.
 
 ---
 
-## `LayoutSerializationCallback` & Unresolved Content
+## `LayoutSerializationCallback`, Pre-Seeding & Unresolved Content
 
-During `Deserialize`, AvalonDock reconstructs the layout tree from DTOs and invokes `LayoutSerializationCallback` for each deserialized `LayoutAnchorable` and `LayoutDocument` whose `Content` is `null`.
+**Source:** `source/Components/AvalonDock.Core/Serialization/LayoutSerializerBase.cs`, `source/Components/AvalonDock/Layout/LayoutAnchorable.cs`
+
+### Pre-Seeded `args.Content` & No-Callback Fallback
+
+Before reconstructing the layout, `LayoutSerializerBase.CaptureCurrentState()` snapshots every `ISerializableLayoutAnchorable` and `ISerializableLayoutDocument` currently in `Manager.Layout`:
+
+- **With `LayoutSerializationCallback` attached:** `args.Content` is **pre-populated** with the previous item's `Content` if one shared the same `ContentId` (`null` only when no existing item matched). Check `if (args.Content != null)` before re-creating items, and assign `args.Content = null` (or `args.Cancel = true`) explicitly if you want to discard a pre-existing item during a runtime reload.
+- **With no `LayoutSerializationCallback` attached:** `FixupLayout` automatically reuses `Content`, `IconSource`, and (for anchorables) `Title` from the pre-load layout item with the same `ContentId`—so reloading an XML layout into an already-populated XAML `DockingManager` requires no callback at all.
 
 ### `LayoutSerializationCallbackEventArgs`
 
 | Property | Type | Description |
 |:---------|:-----|:------------|
 | `Model` | `ISerializableLayoutContent` | The layout element being restored (`ISerializableLayoutAnchorable` or `ISerializableLayoutDocument`). Match items via `Model.ContentId`. |
-| `Content` | `object` | Pre-populated with the matching item's `Content` from the layout prior to `Deserialize` (if one shared the same `ContentId`); set this to your ViewModel or UI control. |
+| `Content` | `object` | Pre-populated with matching pre-load `Content` (if any); assign your ViewModel or UI control here. |
 | `Cancel` | `bool` | Set to `true` to discard this item immediately (`RemoveFromLayout()` for anchorables, `Close()` for documents). |
-| `UnresolvedContentHandling` | `UnresolvedContentHandling` | Initialized from `serializer.UnresolvedContentHandling`; override per item when `Content` remains `null` and `Cancel` is `false`. |
+| `UnresolvedContentHandling` | `UnresolvedContentHandling` | Initialized from `serializer.UnresolvedContentHandling` **for anchorables only** *(ignored for documents, which are always `Close()`d)*. |
 
-### `UnresolvedContentHandling` (`Remove` vs `Hide`)
-
-When an application update removes a tool window or a plugin has not loaded yet, a saved layout may reference a `ContentId` that cannot be resolved at startup. `LayoutSerializerBase.UnresolvedContentHandling` controls what happens when `args.Content` and `args.Model.Content` remain `null`:
+### `UnresolvedContentHandling` (`Remove` vs. `Hide`)
 
 | Mode | Behavior for Anchorables | Behavior for Documents |
 |:-----|:-------------------------|:-----------------------|
-| `UnresolvedContentHandling.Remove` *(default)* | Calls `RemoveFromLayout()`, cleanly detaching the item with no empty pane, no ghost entry in `LayoutRoot.Hidden`, and without disturbing sibling auto-hidden panels. | Calls `Close()`, removing the document tab. |
-| `UnresolvedContentHandling.Hide` | Calls `ParkInHidden()`, clearing any stored `IsDetached` flag and parking the item in `LayoutRoot.Hidden` alongside its `PreviousContainerId` and `PreviousContainerIndex` without altering `IsSelected` or `IsActive` (v4-compatible behavior). | Always removed (`Close()`); documents have no hidden state, and empty `LayoutDocumentFloatingWindow` containers are pruned automatically. |
-
-You can keep `Remove` as the serializer-wide default and opt into `Hide` selectively for deferred plugin panels:
+| `UnresolvedContentHandling.Remove` *(default)* | Calls `RemoveFromLayout()`, detaching the item with no empty pane, no ghost entry in `LayoutRoot.Hidden`, and without disturbing sibling auto-hidden panels. | Calls `Close()`, removing the document tab. |
+| `UnresolvedContentHandling.Hide` | Calls `ParkInHidden()` *(Fork-only API on `ISerializableLayoutAnchorable`)*, clearing `IsDetached` and parking the item in `LayoutRoot.Hidden` alongside `PreviousContainerId` and `PreviousContainerIndex` without altering `IsSelected` or `IsActive`. | Always removed (`Close()`); documents have no hidden state, and empty `LayoutDocumentFloatingWindow` containers are pruned automatically. |
 
 ```csharp
-serializer.UnresolvedContentHandling = UnresolvedContentHandling.Remove;
+using System;
+using System.Linq;
+using AvalonDock;
+using AvalonDock.Core;
+using AvalonDock.Serializer.Xml;
 
-serializer.LayoutSerializationCallback += (_, args) =>
+namespace MySerializationSamples
 {
-    if (TryResolveBuiltInViewModel(args.Model.ContentId, out var vm))
+    public static class DeferredPluginParkingSample
     {
-        args.Content = vm;
-    }
-    else if (args.Model.ContentId?.StartsWith("plugin:", StringComparison.Ordinal) == true)
-    {
-        // Keep plugin tool windows parked until the plugin assembly loads
-        args.UnresolvedContentHandling = UnresolvedContentHandling.Hide;
-    }
-};
-```
+        public static void ConfigurePluginParking(
+            XmlLayoutSerializer serializer,
+            Func<string?, object?> resolveBuiltIn)
+        {
+            serializer.UnresolvedContentHandling = UnresolvedContentHandling.Remove;
 
-Once the plugin loads later in the session, attach its content and call `Show()` on the parked `LayoutAnchorable`:
+            serializer.LayoutSerializationCallback += (_, args) =>
+            {
+                if (args.Content != null)
+                {
+                    return;
+                }
 
-```csharp
-var parked = dockManager.Layout.Hidden.FirstOrDefault(a => a.ContentId == "plugin:profiler");
-if (parked != null)
-{
-    parked.Content = profilerPlugin.CreateToolViewModel();
-    parked.Show();
+                var builtIn = resolveBuiltIn(args.Model.ContentId);
+                if (builtIn != null)
+                {
+                    args.Content = builtIn;
+                }
+                else if (args.Model.ContentId?.StartsWith("plugin:", StringComparison.Ordinal) == true)
+                {
+                    // Park known deferred plugin tool windows in LayoutRoot.Hidden:
+                    args.UnresolvedContentHandling = UnresolvedContentHandling.Hide;
+                }
+            };
+        }
+
+        public static void ActivateParkedPlugin(DockingManager dockManager, object pluginViewModel)
+        {
+            var parked = dockManager.Layout.Hidden.FirstOrDefault(a => a.ContentId == "plugin:profiler");
+            if (parked != null)
+            {
+                parked.Content = pluginViewModel;
+                parked.Show();
+            }
+        }
+    }
 }
 ```
 
+{: .note }
+> `ActivateParkedPlugin` applies to classic `DockingManager` setups that assign `Title`, `CanClose`, etc. directly on `parked` rather than relying on `{Binding Model.*}` setters in `LayoutItemContainerStyle` (`LayoutItem.Model` is captured when the layout item is attached at deserialization, while `parked.Content` is still `null`). On `ToggleDockingManager`, `Show()` alone does not create a sidebar `ToggleDockButton` for an anchorable restored from `LayoutRoot.Hidden` (see [KQ-13](../api-reference/known-engine-quirks.md#kq-13)).
+
 ---
 
-## MVVM Serialization
+## MVVM Serialization (`Caliburn.Micro` & `AvalonDock.Mvvm`)
 
-{: .important }
-**`Id` vs `ContentId`:** Layout elements (`LayoutContent` / `ISerializableLayoutContent`) persist their identifier in **`ContentId`**, whereas AvalonDock v5 MVVM contracts (`IDockable`, `DockableBase`, `ToolboxBase`) expose **`Id`**. Always compare **`vm.Id == args.Model.ContentId`** in `LayoutSerializationCallback`.
+{: .warning }
+> **Mandatory `ContentId="{Binding Model.Id}"` in Container Styles:**
+> - `LayoutSyncBridge` (`DockLayout`) **never** copies `IDockable.Id` to `LayoutContent.ContentId`. Only `ToggleDockingManager`'s `ToggleLayoutStrategy` copies `IToolbox.Id`—and **only** for `IToolbox` anchorables!
+> - Without `<Setter Property="ContentId" Value="{Binding Model.Id}" />` on `LayoutDocumentItem` (and on `LayoutAnchorableItem` for classic `DockingManager`), serialized documents have **no `ContentId`**. On restore, `FixupLayout` closes them, and `DockingManager.AttachDocumentsSource` re-inserts open ViewModels at default positions—silently discarding their saved splits and tab order!
 
-### Modern v5 MVVM: `ToggleDockingManager` + `IDockLayoutService` (`DockLayout`)
+```xml
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock">
 
-When binding `DockLayout="{Binding LayoutService.Layout}"` on `ToggleDockingManager` (or `DockingManager`), `LayoutSyncBridge` automatically maps `IDockable.Id` to `LayoutContent.ContentId`.
+    <Style x:Key="ToolItemStyle" TargetType="{x:Type avalonDock:LayoutAnchorableItem}">
+        <Setter Property="Title" Value="{Binding Model.Title}" />
+        <Setter Property="ContentId" Value="{Binding Model.Id}" />
+        <Setter Property="CanClose" Value="{Binding Model.CanClose}" />
+    </Style>
 
-To restore a saved layout on `ToggleDockingManager`, resolve registered `IToolbox` instances from `IDockLayoutService.Anchorables` by matching `t.Id == args.Model.ContentId`:
+    <Style x:Key="DocumentItemStyle" TargetType="{x:Type avalonDock:LayoutDocumentItem}">
+        <Setter Property="Title" Value="{Binding Model.Title}" />
+        <Setter Property="ContentId" Value="{Binding Model.Id}" />
+        <Setter Property="CanClose" Value="{Binding Model.CanClose}" />
+    </Style>
+</ResourceDictionary>
+```
+
+### 1. Primary Path: Caliburn.Micro `6.0.15-beta`+ Conducted Shell
+
+In a conducted Caliburn.Micro shell (`DockLayoutConductor<TDocument>`; see [Caliburn.Micro Integration, Sections 5 & 9](caliburn-micro.md#9-layout-persistence-and-ieventaggregator-lifecycle)):
+
+1. **Adopt re-created documents without activating:** In `LayoutSerializationCallback`, call `shell.AdoptDocument(recreated)` (`Items.Add(recreated)`) so `IChild.Parent` points to the conductor (`CanCloseAsync` works!) and `IDocumentDock.VisibleDockables` stays synchronized. When `DockingManager` re-attaches `DocumentsSource` after the layout swap, items whose `Content` is already in `Layout` are skipped without creating duplicates.
+2. **Save in `OnDeactivateAsync(close: true, ct)` *before* `base.OnDeactivateAsync`:** Deactivating a `Conductor` with `close: true` closes and removes every conducted document from `Items`—so serialize the layout **first**!
+
+### 2. `ToggleDockingManager` + `IDockLayoutService` (`AvalonDock.Mvvm`)
 
 ```csharp
 using System.IO;
 using System.Linq;
+using AvalonDock;
 using AvalonDock.Core;
 using AvalonDock.Serializer.Xml;
 
-private void LoadLayout(string path, IDockLayoutService layoutService)
+namespace MySerializationSamples
 {
-    if (!File.Exists(path))
+    public static class MvvmLayoutRestoreSample
     {
-        return;
+        public static void LoadLayout(
+            DockingManager dockManager,
+            string path,
+            IDockLayoutService layoutService)
+        {
+            if (!File.Exists(path))
+            {
+                return;
+            }
+
+            var serializer = new XmlLayoutSerializer(dockManager);
+            serializer.LayoutSerializationCallback += (_, args) =>
+            {
+                if (args.Content != null)
+                {
+                    return;
+                }
+
+                var toolbox = layoutService.Anchorables
+                    .OfType<IToolbox>()
+                    .FirstOrDefault(t => t.Id == args.Model.ContentId);
+
+                if (toolbox != null)
+                {
+                    args.Content = toolbox;
+                    return;
+                }
+
+                var document = layoutService.Documents
+                    .FirstOrDefault(d => d.Id == args.Model.ContentId);
+
+                if (document != null)
+                {
+                    args.Content = document;
+                }
+            };
+
+            serializer.Deserialize(path);
+        }
     }
-
-    var serializer = new XmlLayoutSerializer(dockManager);
-    serializer.LayoutSerializationCallback += (_, args) =>
-    {
-        var toolbox = layoutService.Anchorables
-            .OfType<IToolbox>()
-            .FirstOrDefault(t => t.Id == args.Model.ContentId);
-
-        if (toolbox != null)
-        {
-            args.Content = toolbox;
-            return;
-        }
-
-        var document = layoutService.Documents
-            .FirstOrDefault(d => d.Id == args.Model.ContentId);
-
-        if (document != null)
-        {
-            args.Content = document;
-        }
-    };
-
-    serializer.Deserialize(path);
 }
 ```
 
-When `serializer.Deserialize(path)` assigns the restored `LayoutRoot` to `ToggleDockingManager.Layout`, `ToggleDockingManager.OnLayoutChanged` automatically:
-1. Clears stale detached-zone bookkeeping and releases `INotifyPropertyChanged` and shortcut `KeyBinding` subscriptions from the previous layout tree.
-2. Rebuilds all 6 `ToggleDockButtonBar` side rails from the restored layout—eliminating ghost buttons for any removed toolboxes.
-3. Re-opens every `LayoutAnchorable` that was docked in the saved layout (deliberately honoring the user's saved open/closed state rather than re-applying `IToolbox.IsOpenByDefault`).
+When `serializer.Deserialize(path)` runs **after `ToggleDockingManager` has loaded** (`IsLoaded == true`), `ToggleDockingManager.OnLayoutChanged` rebuilds all 6 `ToggleDockButtonBar` rails and re-opens every `LayoutAnchorable` that was docked in the saved XML (ignoring `IToolbox.IsOpenByDefault`).
 
-See the [ToggleDockingManager Guide]({{ site.baseurl }}{% link guides/toggle-docking-manager.md %}) and [Tutorial: Layout Persistence]({{ site.baseurl }}{% link tutorials/layout-persistence.md %}) for complete end-to-end examples.
-
-### Classic MVVM: `DocumentsSource` + `AnchorablesSource`
-
-When binding `DocumentsSource` and `AnchorablesSource` (without `DockLayout`), `LayoutSerializerBase` automatically sets `SuspendDocumentsSourceBinding = true` and `SuspendAnchorablesSourceBinding = true` inside a `try`/`finally` block while deserializing.
-
-Make sure your `LayoutItemContainerStyleSelector` binds `ContentId` to `Model.Id` when using `DockableBase` or custom `IDockable` view models:
-
-```xml
-<Style x:Key="ToolItemStyle" TargetType="{x:Type avalonDockControls:LayoutAnchorableItem}">
-    <Setter Property="Title" Value="{Binding Model.Title}" />
-    <Setter Property="ContentId" Value="{Binding Model.Id}" />
-    <Setter Property="CanClose" Value="{Binding Model.CanClose}" />
-</Style>
-```
-
-Then return the matching ViewModels in `LayoutSerializationCallback`:
-
-```csharp
-serializer.LayoutSerializationCallback += (_, args) =>
-{
-    var vm = viewModels.FirstOrDefault(v => v.Id == args.Model.ContentId);
-    if (vm != null)
-    {
-        args.Content = vm;
-    }
-    else
-    {
-        args.Cancel = true;
-    }
-};
-```
-
-See the [MVVM Guide]({{ site.baseurl }}{% link guides/mvvm.md %}) for full `PanesStyleSelector` and `DataTemplate` setup.
+{: .note }
+> - **Sub-zone persistence ([KQ-12](../api-reference/known-engine-quirks.md#kq-12)):** Layout XML persists the anchor **side** (`LeftSide`, `RightSide`, `BottomSide`). Which sub-zone (`LeftTop` vs. `LeftBottom`, etc.) a toolbox occupies on bar rebuilds is read from `IToolbox.Zone`; persist `IToolbox.Zone` in app state if users relocate toolboxes between sub-zones on the same side.
+> - **Source-binding suspension:** Every `Deserialize` call (both `DockLayout` and direct `DocumentsSource` / `AnchorablesSource` modes) sets `SuspendDocumentsSourceBinding = true` and `SuspendAnchorablesSourceBinding = true` and unconditionally resets **both** properties to `false` in `finally`.
 
 ---
 
@@ -266,40 +330,34 @@ See the [MVVM Guide]({{ site.baseurl }}{% link guides/mvvm.md %}) for full `Pane
 
 ### Preserved Layout State
 
-- **Panel hierarchy & splits:** `LayoutPanel` orientations (`Horizontal` / `Vertical`), `CanDock`, nested pane groups, and tab order within panes.
+- **Panel hierarchy & splits:** `LayoutPanel` orientations (`Horizontal` / `Vertical`), `CanDock`, nested pane groups, `LayoutRoot.Hidden`, and tab order within panes.
 - **Dimensions:** `DockWidth`, `DockHeight`, `DockMinWidth`, `DockMinHeight`, `AutoHideWidth`, `AutoHideHeight`, `AutoHideMinWidth`, and `AutoHideMinHeight`.
-- **Auto-hide state:** Side placement (`TopSide`, `RightSide`, `LeftSide`, `BottomSide`) and `LayoutAnchorGroup.PreviousContainerId` so unpinning/re-pinning remembers its target pane across restarts.
-- **Floating windows:** `LayoutDocumentFloatingWindow` and `LayoutAnchorableFloatingWindow` trees, `FloatingLeft`, `FloatingTop`, `FloatingWidth`, `FloatingHeight`, and `IsMaximized`. If `DockingManager.AllowFloatingWindows` is `false` when loading, floating windows are automatically docked back into the main layout via `DockAllFloatingWindows()`.
-- **Standalone detached windows:** `LayoutAnchorable.IsDetached` (`LayoutAnchorableDto.IsDetached`) along with saved window bounds and `PreviousContainerId` / `PreviousContainerIndex`. When `DockingManager.AllowDetachedWindows` is `true`, detached anchorables are automatically re-opened in standalone `DetachedAnchorableWindow` instances after load (centering onto an active screen if a previous monitor was disconnected); when `AllowDetachedWindows` is `false`, `IsDetached` is cleared and they remain in the layout.
-- **Selection & metadata:** `ContentId`, `Title`, `Description` (documents), `IsSelected`, `IsLastFocusedDocument`, `LastActivationTimeStamp`, `CanClose`, `CanFloat`, `CanHide`, `CanAutoHide`, `CanDockAsTabbedDocument`, `CanMove`, `CanShowOnHover`, and `ShowHeader`.
+- **Auto-hide state:** Side placement (`TopSide`, `RightSide`, `LeftSide`, `BottomSide`) and `LayoutAnchorGroup.PreviousContainerId`.
+- **Floating & standalone detached windows:** `LayoutDocumentFloatingWindow` and `LayoutAnchorableFloatingWindow` trees, `FloatingLeft`/`Top`/`Width`/`Height`, `IsMaximized`, and `LayoutAnchorable.IsDetached` (clamped onto an active display if a secondary monitor was unplugged, or docked/cleared when `AllowFloatingWindows` / `AllowDetachedWindows` is `false`).
+- **Selection & metadata:** `ContentId`, `Title`, `Description` (documents), `IsSelected`, `IsLastFocusedDocument`, `LastActivationTimeStamp`, `CanClose`, `CanFloat`, `CanHide` / `CanAutoHide` (anchorables), `CanDockAsTabbedDocument`, `CanMove`, `CanShowOnHover`, and `ShowHeader`.
 
 ### Not Preserved (Application State)
 
-- **Live UI controls & ViewModels:** Reconnected via `LayoutSerializationCallback`.
-- **Internal ViewModel state:** Unsaved editor text, scroll offsets, filter strings, or undo history must be persisted by your application state layer.
-- **`IconSource` & `ToolTip`:** Supplied by your ViewModel bindings, `LayoutItemContainerStyleSelector`, or `DataTemplate` when the view attaches.
-- **Runtime event handlers:** Subscriptions on custom controls must be wired when controls are created.
+- **Live UI controls & ViewModels:** Reconnected via `LayoutSerializationCallback` (or reused from the pre-load layout).
+- **Internal ViewModel state:** Unsaved editor text, scroll offsets, filter strings, or runtime `IToolbox.Zone` changes.
+- **`IconSource` & `ToolTip`:** Supplied by your `LayoutItemContainerStyleSelector` or `DataTemplate` when the view attaches.
 
 ---
 
-## Architecture: DTO-Based Serialization
+## Architecture: DTO-Based Serialization & Extension Points
 
-AvalonDock v5 decouples the WPF `LayoutRoot` tree from wire formats through plain C# Data Transfer Objects in `AvalonDock.Core.Serialization.Dto`:
+**Source:** `source/Components/AvalonDock.Core/Serialization/LayoutSerializerBase.cs`, `source/Components/AvalonDock/Serialization/LayoutDtoMapper.cs`, `source/Components/AvalonDock.Core/Serialization/Dto/LayoutRootDto.cs`
 
 ```text
 Save:  LayoutRoot ──► LayoutDtoMapper.ToDto() ──► LayoutRootDto ──► Serializer.SerializeCore() ──► Stream / File
 Load:  Stream / File ──► Serializer.DeserializeCore() ──► LayoutRootDto ──► LayoutDtoMapper.FromDto() ──► FixupLayout() ──► LayoutRoot
 ```
 
-The mapping contract lives in `AvalonDock.Core.Serialization`:
-
-```csharp
-public interface ILayoutDtoMapper
-{
-    LayoutRootDto ToDto(ISerializableLayoutRoot layout);
-    ISerializableLayoutRoot FromDto(LayoutRootDto dto);
-}
-```
+Key extension points on `AvalonDock.Core.LayoutSerializerBase`:
+- **`public IDockingManager Manager { get; }`** — target docking manager passed at construction.
+- **`protected abstract void SerializeCore(Stream, LayoutRootDto)` / `protected abstract LayoutRootDto DeserializeCore(Stream)`** — override in custom binary/YAML/SQLite serializers.
+- **`protected virtual void FixupLayout(ISerializableLayoutRoot layout)`** — virtual post-DTO fixup hook (relinks `PreviousContainer`, runs `LayoutSerializationCallback`, applies `UnresolvedContentHandling`, and calls `CollectGarbage()`).
+- **`ILayoutDtoMapper`** — implemented in WPF by `AvalonDock.Serialization.LayoutDtoMapper` and exposed explicitly via `ISerializableDockingManager.DtoMapper` (built-in, not replaceable via DI).
 
 ### Complete DTO Class Hierarchy (`AvalonDock.Core.Serialization.Dto`)
 
@@ -327,82 +385,101 @@ All 17 DTO classes live in `AvalonDock.Core.Serialization.Dto` (`Dirkster.Avalon
 
 ### Implementing a Custom Serializer
 
-To support another format (such as YAML, MessagePack, or Protobuf), subclass `LayoutSerializerBase` and override `SerializeCore` and `DeserializeCore`:
-
 ```csharp
 using System.IO;
 using AvalonDock.Core;
 using AvalonDock.Core.Serialization.Dto;
 
-public sealed class YamlLayoutSerializer : LayoutSerializerBase
+namespace MySerializationSamples
 {
-    public YamlLayoutSerializer(IDockingManager manager)
-        : base(manager)
+    public sealed class CustomDtoLayoutSerializer : LayoutSerializerBase
     {
-    }
+        public CustomDtoLayoutSerializer(IDockingManager manager)
+            : base(manager)
+        {
+        }
 
-    protected override void SerializeCore(Stream stream, LayoutRootDto dto)
-    {
-        // Write LayoutRootDto to stream in your target format
-    }
+        protected override void SerializeCore(Stream stream, LayoutRootDto dto)
+        {
+            // Write LayoutRootDto to stream in your target format
+        }
 
-    protected override LayoutRootDto DeserializeCore(Stream stream)
-    {
-        // Parse LayoutRootDto from stream
-        return new LayoutRootDto();
+        protected override LayoutRootDto DeserializeCore(Stream stream)
+        {
+            // Parse LayoutRootDto from stream
+            return new LayoutRootDto();
+        }
     }
 }
 ```
 
-`LayoutSerializerBase` automatically handles suspending `DocumentsSource`/`AnchorablesSource` bindings, capturing previous content, running `LayoutDtoMapper`, relinking `PreviousContainer` references, invoking `LayoutSerializationCallback`, applying `UnresolvedContentHandling`, and calling `CollectGarbage()`.
-
 ---
 
-## Auto-Save on Exit & Restore on Startup
+## Atomic Auto-Save on Exit & Defensive Restore on Startup
 
-Save the layout in `OnClosing` and restore it once the window is loaded (or in `OnContentRendered`) using defensive error handling:
+Because `Serialize(string filepath)` opens the destination with `File.Create` (truncating any existing file), write to a `.tmp` sibling first and swap atomically inside a `try`/`catch` block so disk errors never corrupt the saved layout or escape `OnClosing`:
 
 ```csharp
 using System;
-using System.ComponentModel;
 using System.IO;
+using AvalonDock;
+using AvalonDock.Core;
 using AvalonDock.Serializer.Xml;
 
-private static string LayoutFilePath => Path.Combine(
-    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-    "MyApp",
-    "layout.xml");
-
-protected override void OnClosing(CancelEventArgs e)
+namespace MySerializationSamples
 {
-    if (Path.GetDirectoryName(LayoutFilePath) is { Length: > 0 } dir)
+    public static class SafeLayoutPersistence
     {
-        Directory.CreateDirectory(dir);
-    }
+        public static string LayoutFilePath => Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "MyApp",
+            "layout.xml");
 
-    new XmlLayoutSerializer(dockManager).Serialize(LayoutFilePath);
-    base.OnClosing(e);
-}
+        public static void SaveAtomically(DockingManager dockManager)
+        {
+            try
+            {
+                if (Path.GetDirectoryName(LayoutFilePath) is { Length: > 0 } dir)
+                {
+                    Directory.CreateDirectory(dir);
+                }
 
-protected override void OnContentRendered(EventArgs e)
-{
-    base.OnContentRendered(e);
+                string tempPath = LayoutFilePath + ".tmp";
+                new XmlLayoutSerializer(dockManager).Serialize(tempPath);
+                File.Copy(tempPath, LayoutFilePath, overwrite: true);
+                File.Delete(tempPath);
+            }
+            catch (Exception)
+            {
+                // Never let layout I/O prevent application exit
+            }
+        }
 
-    if (!File.Exists(LayoutFilePath))
-    {
-        return;
-    }
+        public static void RestoreSafely(
+            DockingManager dockManager,
+            EventHandler<LayoutSerializationCallbackEventArgs>? callback = null)
+        {
+            if (!File.Exists(LayoutFilePath))
+            {
+                return;
+            }
 
-    try
-    {
-        var serializer = new XmlLayoutSerializer(dockManager);
-        serializer.LayoutSerializationCallback += OnLayoutDeserialization;
-        serializer.Deserialize(LayoutFilePath);
-    }
-    catch (Exception)
-    {
-        // Corrupt or incompatible layout file — fall back to default layout
-        try { File.Delete(LayoutFilePath); } catch { /* ignore cleanup failure */ }
+            try
+            {
+                var serializer = new XmlLayoutSerializer(dockManager);
+                if (callback != null)
+                {
+                    serializer.LayoutSerializationCallback += callback;
+                }
+
+                serializer.Deserialize(LayoutFilePath);
+            }
+            catch (Exception)
+            {
+                // Corrupt layout file — fall back to default layout
+                try { File.Delete(LayoutFilePath); } catch { /* ignore cleanup failure */ }
+            }
+        }
     }
 }
 ```
@@ -411,7 +488,7 @@ protected override void OnContentRendered(EventArgs e)
 
 ## Related Documentation
 
-- [Tutorial: Layout Persistence]({{ site.baseurl }}{% link tutorials/layout-persistence.md %}) — Step-by-step walkthrough covering code-behind, `ToggleDockingManager` + `IDockLayoutService`, classic MVVM, and reset workflows.
-- [Core & MVVM API Reference]({{ site.baseurl }}{% link api-reference/core-and-mvvm.md %}) — Full member signatures for `ILayoutSerializer`, `LayoutSerializerBase`, `LayoutSerializationCallbackEventArgs`, and `UnresolvedContentHandling`.
-- [MVVM Guide]({{ site.baseurl }}{% link guides/mvvm.md %}) — `IDockable`, `DockLayout`, and `PanesStyleSelector` binding conventions.
-- [Breaking Changes (v4 → v5)]({{ site.baseurl }}{% link migration/breaking-changes.md %}) — Namespace and package updates when migrating from AvalonDock v4 `XmlLayoutSerializer`.
+- [Caliburn.Micro Integration](caliburn-micro.md#9-layout-persistence-and-ieventaggregator-lifecycle) — `AdoptDocument` and `OnDeactivateAsync(close: true, ct)` layout persistence.
+- [Tutorial: Layout Persistence](../tutorials/layout-persistence.md) — Step-by-step walkthrough covering Caliburn.Micro + `ToggleDockingManager`, code-behind, classic MVVM, and reset snapshots.
+- [ToggleDockingManager Guide](toggle-docking-manager.md) and [MVVM Guide](mvvm.md).
+- [Core & MVVM API Reference](../api-reference/core-and-mvvm.md) and [Breaking Changes](../migration/breaking-changes.md).

@@ -8,26 +8,69 @@ description: "Build your first AvalonDock v5 docking layout in 5 minutes."
 
 # Quick Start
 
+<!-- fork-guardrails:start -->
+
+{: .warning }
+> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+>
+> - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
+> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
+> - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
+> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+
+<!-- fork-guardrails:end -->
+
 This guide walks you through creating a complete WPF docking layout with tool windows, tabbed documents, an auto-hidden bottom panel, and the Visual Studio 2026 Dark theme in under 5 minutes.
 
 ---
 
-## Step 1: Create a WPF Project
+## Step 1: Add AvalonDock to Your Source Tree
 
-Create an SDK-style WPF application targeting `.NET Framework 4.8` (`<TargetFramework>net48</TargetFramework>`):
+This fork is consumed from source, not from nuget.org (see [Installation](installation.md)). Create a solution folder and vendor the repository:
 
-```bash
-dotnet new wpf -n MyDockingApp
-cd MyDockingApp
-# In MyDockingApp.csproj, set <TargetFramework>net48</TargetFramework>
+```powershell
+mkdir MyDockingSolution
+cd MyDockingSolution
+git init
+git submodule add https://github.com/NTLDR2/AvalonDock.git vendor/AvalonDock
 ```
 
-## Step 2: Install AvalonDock and a Theme
+{: .note }
+> If you consume a local NuGet feed instead, follow [Installation, Path 2](installation.md#path-2-local-nuget-feed-alternative) and use its `PackageReference` items in Step 2.
 
-```bash
-dotnet add package Dirkster.AvalonDock
-dotnet add package Dirkster.AvalonDock.Themes.Type3New
+## Step 2: Create a net48 WPF Project
+
+```powershell
+dotnet new wpf -n MyDockingApp -o src/MyDockingApp
 ```
+
+The .NET 8 SDK template targets `net8.0-windows`. Replace the generated `src/MyDockingApp/MyDockingApp.csproj` with the [Canonical Consumer Project](installation.md#canonical-consumer-project), trimmed to the two references this page needs:
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>12</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AvalonDockComponents>$(MSBuildThisFileDirectory)..\..\vendor\AvalonDock\source\Components\</AvalonDockComponents>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(AvalonDockComponents)AvalonDock\AvalonDock.csproj" />
+    <ProjectReference Include="$(AvalonDockComponents)AvalonDock.Themes.Type3New\AvalonDock.Themes.Type3New.csproj" />
+  </ItemGroup>
+
+</Project>
+```
+
+`LangVersion` 12 keeps the template's C# 12 code (file-scoped namespaces) compiling on `net48`, and `ImplicitUsings` stays off because the template's `.cs` files already list their `using` directives.
 
 ## Step 3: Define the Docking Layout in XAML
 
@@ -49,11 +92,10 @@ Replace the contents of `MainWindow.xaml` with:
         <avalonDock:LayoutRoot>
             <avalonDock:LayoutPanel Orientation="Horizontal">
 
-                <!-- Left: Tool Window -->
+                <!-- Left: Tool Window (CanClose defaults to false on LayoutAnchorable; CanHide controls hiding) -->
                 <avalonDock:LayoutAnchorablePane DockWidth="220">
                     <avalonDock:LayoutAnchorable Title="Explorer"
-                                                  ContentId="explorer"
-                                                  CanClose="False">
+                                                  ContentId="explorer">
                         <TreeView>
                             <TreeViewItem Header="Solution" IsExpanded="True">
                                 <TreeViewItem Header="MyDockingApp" IsExpanded="True">
@@ -85,8 +127,7 @@ Replace the contents of `MainWindow.xaml` with:
                 <!-- Right: Properties Tool Window -->
                 <avalonDock:LayoutAnchorablePane DockWidth="200">
                     <avalonDock:LayoutAnchorable Title="Properties"
-                                                  ContentId="properties"
-                                                  CanClose="False">
+                                                  ContentId="properties">
                         <StackPanel Margin="8">
                             <TextBlock Text="Properties Panel"
                                        FontWeight="Bold" Margin="0,0,0,8" />
@@ -121,8 +162,8 @@ Replace the contents of `MainWindow.xaml` with:
 
 ## Step 4: Run the Application
 
-```bash
-dotnet run
+```powershell
+dotnet run --project src/MyDockingApp
 ```
 
 You now have a working Visual Studio-style layout featuring:
@@ -131,16 +172,174 @@ You now have a working Visual Studio-style layout featuring:
 - A **Properties** tool window docked on the right
 - An **auto-hidden Output** tool window pinned to the bottom edge
 
-Try dragging tabs to split panes, tearing panels off into floating windows, or detaching a tool window into its own top-level OS window via **View Mode → Window** in the tool header options menu.
+Try dragging tabs to split panes, tearing panels off into floating windows, or detaching a tool window into its own top-level OS window with the **Window** command in the tool window's options menu (next to **Float**, **Dock**, and **Auto Hide**; `AllowDetachedWindows` must stay `true`, its default).
 
 {: .tip }
-Prefer a modern **VS Code / JetBrains Rider-style** interface with compact sidebar toggle buttons and Dependency Injection instead of classic auto-hide flyouts? Check out the [ToggleDockingManager Guide]({{ site.baseurl }}{% link guides/toggle-docking-manager.md %}) and [Tutorial: Build an MVVM IDE Application]({{ site.baseurl }}{% link tutorials/mvvm-ide.md %}).
+> Prefer a modern **VS Code / JetBrains Rider-style** interface with compact sidebar toggle buttons instead of classic auto-hide flyouts? Check out the [ToggleDockingManager Guide](../guides/toggle-docking-manager.md) and [Tutorial: Build an MVVM IDE Application](../tutorials/mvvm-ide.md).
+
+---
+
+## Part B: Hello Dock with Caliburn.Micro `6.0.15-beta`
+
+Most production applications drive AvalonDock from ViewModels using **Caliburn.Micro `6.0.15-beta`+** (`BootstrapperBase`, `SimpleContainer`, and `await DisplayRootViewForAsync<ShellViewModel>()`) over `AvalonDock.Mvvm` (`IDockLayoutService`).
+
+### 1. Add `AvalonDock.Mvvm` and `Caliburn.Micro`
+
+Add `AvalonDock.Mvvm` (from source) and `Caliburn.Micro` `6.0.15-beta` (the only package from nuget.org; zero `System.Text.Json` and zero OOB BCL dependencies on `net48`) to `MyDockingApp.csproj`:
+
+```xml
+<ItemGroup>
+  <ProjectReference Include="$(AvalonDockComponents)AvalonDock\AvalonDock.csproj" />
+  <ProjectReference Include="$(AvalonDockComponents)AvalonDock.Mvvm\AvalonDock.Mvvm.csproj" />
+  <ProjectReference Include="$(AvalonDockComponents)AvalonDock.Themes.Type3New\AvalonDock.Themes.Type3New.csproj" />
+  <PackageReference Include="Caliburn.Micro" Version="6.0.15-beta" />
+</ItemGroup>
+```
+
+### 2. Add `ShellViewModel.cs` and `Bootstrapper.cs`
+
+Delete `MainWindow.xaml` / `MainWindow.xaml.cs`, remove `StartupUri="MainWindow.xaml"` from `App.xaml`, and add a minimal `ShellViewModel` (`ViewModels/ShellViewModel.cs`) and `Bootstrapper` (`Bootstrapper.cs`):
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using AvalonDock.Core;
+using AvalonDock.Mvvm;
+using Caliburn.Micro;
+
+namespace MyDockingApp
+{
+    public sealed class WelcomeDocumentViewModel : Document
+    {
+        public WelcomeDocumentViewModel()
+        {
+            Id = "welcome";
+            Title = "Welcome";
+        }
+
+        public string Message => "Hello from Caliburn.Micro 6.0.15-beta + AvalonDock v5!";
+    }
+
+    public sealed class ShellViewModel : Screen
+    {
+        private readonly IDockLayoutService _dockService;
+
+        public ShellViewModel(IDockLayoutService dockService)
+        {
+            _dockService = dockService;
+            DisplayName = "My Caliburn Docking App";
+            _dockService.OpenDocument(new WelcomeDocumentViewModel());
+        }
+
+        public IRootDock DockLayout => _dockService.Layout;
+    }
+
+    public sealed class Bootstrapper : BootstrapperBase
+    {
+        private readonly SimpleContainer _container = new SimpleContainer();
+
+        public Bootstrapper() => Initialize();
+
+        protected override void Configure()
+        {
+            _container.Instance(_container);
+            _container
+                .Singleton<IWindowManager, WindowManager>()
+                .Singleton<IEventAggregator, EventAggregator>()
+                .Singleton<ShellViewModel>()
+                .Singleton<ShellView>();
+
+            var toolboxes = _container.GetAllInstances(typeof(IToolbox)).Cast<IToolbox>();
+            _container.Instance<IDockLayoutService>(new DockLayoutService(toolboxes));
+        }
+
+        protected override object GetInstance(Type service, string key) => _container.GetInstance(service, key);
+        protected override IEnumerable<object> GetAllInstances(Type service) => _container.GetAllInstances(service);
+        protected override void BuildUp(object instance) => _container.BuildUp(instance);
+
+        protected override async void OnStartup(object sender, StartupEventArgs e)
+            => await DisplayRootViewForAsync<ShellViewModel>();
+    }
+}
+```
+
+### 3. Wire `App.xaml` and `ShellView.xaml`
+
+Register `Bootstrapper` in `App.xaml` (with `StartupUri` removed) and add `ShellView.xaml` + `ShellView.xaml.cs`:
+
+```xml
+<Application x:Class="MyDockingApp.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:MyDockingApp">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary>
+                    <local:Bootstrapper x:Key="Bootstrapper" />
+                </ResourceDictionary>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
+```
+
+```xml
+<Window x:Class="MyDockingApp.ShellView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"
+        xmlns:local="clr-namespace:MyDockingApp"
+        Width="900" Height="600">
+
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type local:WelcomeDocumentViewModel}">
+            <TextBlock Text="{Binding Message}" FontSize="20"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </DataTemplate>
+        <Style x:Key="DocItemStyle" TargetType="{x:Type avalonDock:LayoutItem}">
+            <Setter Property="Title" Value="{Binding Model.Title}" />
+            <Setter Property="ContentId" Value="{Binding Model.Id}" />
+        </Style>
+    </Window.Resources>
+
+    <avalonDock:DockingManager DockLayout="{Binding DockLayout}"
+                               LayoutItemContainerStyle="{StaticResource DocItemStyle}">
+        <avalonDock:DockingManager.Theme>
+            <avalonDock:VS2026DarkTheme />
+        </avalonDock:DockingManager.Theme>
+
+        <avalonDock:LayoutRoot>
+            <avalonDock:LayoutPanel>
+                <avalonDock:LayoutDocumentPane />
+            </avalonDock:LayoutPanel>
+        </avalonDock:LayoutRoot>
+    </avalonDock:DockingManager>
+</Window>
+```
+
+```csharp
+using System.Windows;
+
+namespace MyDockingApp
+{
+    public partial class ShellView : Window
+    {
+        public ShellView() => InitializeComponent();
+    }
+}
+```
+
+For full multi-document lifecycle management (`Conductor<T>.Collection.OneActive`, `OnInitializedAsync` / `OnActivatedAsync`, async `CanCloseAsync` dirty-document prompts, and `Screen` ↔ `IDockable` base classes), continue to [Caliburn.Micro Integration](../guides/caliburn-micro.md).
 
 ---
 
 ## What's Next?
 
-- Understand how `LayoutRoot`, `LayoutPanel`, and panes fit together in [Layout Model]({{ site.baseurl }}{% link concepts/layout-model.md %}).
-- Bind documents and toolboxes cleanly using view models and DI in [MVVM Integration]({{ site.baseurl }}{% link guides/mvvm.md %}) and [Dependency Injection]({{ site.baseurl }}{% link guides/dependency-injection.md %}).
-- Persist user layouts across sessions with XML in [Layout Serialization]({{ site.baseurl }}{% link guides/serialization.md %}).
-- Explore all 3 theme category packages (18 built-in themes) in [Themes]({{ site.baseurl }}{% link themes/index.md %}).
+- Master async conductors, `CanCloseAsync`, and conventions in [Caliburn.Micro Integration](../guides/caliburn-micro.md) and [Tutorial: Build an MVVM IDE Application](../tutorials/mvvm-ide.md).
+- Understand how `LayoutRoot`, `LayoutPanel`, and panes fit together in [Layout Model](../concepts/layout-model.md).
+- Compare `DockLayout` vs. `DocumentsSource` / `AnchorablesSource` in [MVVM Integration](../guides/mvvm.md) and secondary `IServiceCollection` wiring in [Dependency Injection](../guides/dependency-injection.md).
+- Persist user layouts across sessions with XML in [Layout Serialization](../guides/serialization.md).
+- Explore all 3 theme category packages (18 built-in themes) in [Themes](../themes/index.md).

@@ -8,17 +8,31 @@ description: "Complete reference of breaking and behavioral changes between Aval
 
 # Breaking Changes (v4.x → v5.0.0 Upstream & NTLDR2 Fork v5.1.0)
 
+<!-- fork-guardrails:start -->
+
+{: .warning }
+> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+>
+> - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
+> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
+> - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
+> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+
+<!-- fork-guardrails:end -->
+
 This page catalogs every source, binary, package, target-framework, and behavioral breaking change between AvalonDock v4.x and **[NTLDR2/AvalonDock](https://github.com/NTLDR2/AvalonDock) (`v5.1.0` fork)**, along with new non-breaking v5 capabilities.
 
 {: .note }
-**Explicit Scope Labels:** Every change on this page is labeled by its exact origin so readers comparing against upstream [Dirkster99/AvalonDock](https://github.com/Dirkster99/AvalonDock) release notes can distinguish upstream v5 changes from fork-specific policy:
-- **`Upstream v5.0.0`** — Architectural breaking changes introduced in Dirkster99's `v5.0.0` release (which shipped 14 packages, including `Serializer.Json`, `Themes.VS`, and `Themes.VS2013`).
-- **`Upstream v5.0.2` / `Upstream v5.1.0`** — Target framework expansions (`net8.0-windows` in `v5.0.2`; `net11.0-windows` in `v5.1.0`) and layout restore fixes (`#696`).
-- **`NTLDR2 Fork v5.1.0`** — Fork-specific omission of `Serializer.Json`, `Themes.Arc`, and `Mvvm.CommunityToolkit`, lowering of `DependencyInjection` to `Abstractions` `2.1.1+` (zero transitive OOB dependencies), consolidation of themes into 3 category assemblies (`Themes.{Type1Legacy,Type2Hybrid,Type3New}`, 14 → 8 libraries), XAML XML namespace cutover to `https://github.com/NTLDR2/AvalonDock`, first-class **Caliburn.Micro** prioritization, and zero-dependency pure-C# refactoring of `VsJsonThemeParser` / `VsThemePaletteFactory` to guarantee zero `System.Text.Json` and zero Microsoft OOB BCL DLL hell on `.NET Framework 4.8`.
+> **Scope Attribution:** Changes on this page distinguish <span class="label label-blue">Upstream v5</span> (`Dirkster99/AvalonDock` `v5.0.0`–`v5.1.0`) from <span class="label label-yellow">Changed in fork</span> / <span class="label label-purple">Fork-only</span> (`NTLDR2/AvalonDock` `v5.1.0`). For the concise 8-library comparison table, see [Fork Differences](../fork-differences.md).
 
 ---
 
 ## 1. Package & Namespace Changes
+
+**Source:** `source/AvalonDock.Components.slnf`, `source/Components/AvalonDock/Properties/AssemblyInfo.cs`
 
 ### XML Serializer Extracted to a Separate NuGet Package
 
@@ -34,11 +48,15 @@ This page catalogs every source, binary, package, target-framework, and behavior
 | **Old namespace** | `AvalonDock.Layout.Serialization` |
 | **New namespaces** | `AvalonDock.Serializer.Xml` + `AvalonDock.Core` (for `LayoutSerializationCallbackEventArgs` and `UnresolvedContentHandling`) |
 
+<!-- docs-lint:allow reason="v4-to-v5 migration diff" -->
+
 ```diff
 - using AvalonDock.Layout.Serialization;
 + using AvalonDock.Core;
 + using AvalonDock.Serializer.Xml;
 ```
+
+<!-- docs-lint:end -->
 
 ### Fork Theme Taxonomy (`Type1Legacy` / `Type2Hybrid` / `Type3New`), XAML Namespace URI & Omission of `Serializer.Json`
 
@@ -46,10 +64,11 @@ This page catalogs every source, binary, package, target-framework, and behavior
 **Impact:** High — affects XAML `xmlns` headers, theme `ProjectReference`/`PackageReference` entries, and concrete theme `using` directives.
 
 To guarantee clean, binding-redirect-free deployment on `.NET Framework 4.8` from Windows 7 SP1 64-bit through Windows 11 with zero out-of-band `System.Text.Json` or `System.Memory` assemblies and an unambiguous 3-tier theme architecture, **`NTLDR2/AvalonDock` (`v5.1.0` fork)** ships **8 libraries**:
-- **XAML Namespace URI Cutover:** Update `xmlns:avalonDock="https://github.com/Dirkster99/AvalonDock"` to **`xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`** across all XAML files.
-- **3-Tier Theme Assemblies & CLR Namespaces:** Abstract `Theme` and `DictionaryTheme` stay in `AvalonDock.Themes`, while concrete themes are consolidated into `Dirkster.AvalonDock.Themes.Type1Legacy` (`AvalonDock.Themes.Type1Legacy`), `Dirkster.AvalonDock.Themes.Type2Hybrid` (`AvalonDock.Themes.Type2Hybrid`), and `Dirkster.AvalonDock.Themes.Type3New` (`AvalonDock.Themes.Type3New`).
+- **Source / Local-Feed Distribution Only:** This fork reuses the `Dirkster.AvalonDock*` package IDs at version `5.1.0` and is **not** published on `nuget.org`. Consume `source/Components/*/*.csproj` via `ProjectReference` (canonical) or a local feed packed with `--version-suffix ntldr2` + `<packageSourceMapping>` (see [Installation](../getting-started/installation.md)); never restore `Dirkster.AvalonDock*` from `nuget.org`.
+- **XAML Namespace URI Cutover:** In every `xmlns:` declaration, replace the URI `https://github.com/Dirkster99/AvalonDock` with **`https://github.com/NTLDR2/AvalonDock`** (for example `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`).
+- **3-Tier Theme Assemblies & CLR Namespaces:** Abstract `Theme` and `DictionaryTheme` stay in `AvalonDock.Themes`, while concrete themes are consolidated into `Dirkster.AvalonDock.Themes.Type1Legacy` (`AvalonDock.Themes.Type1Legacy`; note that `GenericTheme` also moved to `AvalonDock.Themes.Type1Legacy` while staying inside core `Dirkster.AvalonDock`), `Dirkster.AvalonDock.Themes.Type2Hybrid` (`AvalonDock.Themes.Type2Hybrid`, which depends on `Type3New`), and `Dirkster.AvalonDock.Themes.Type3New` (`AvalonDock.Themes.Type3New`).
 - `Dirkster.AvalonDock.Mvvm.CommunityToolkit` *(thin-library wrapper rejected in favor of full-framework **Caliburn.Micro**)*, `Dirkster.AvalonDock.Serializer.Json`, and `Dirkster.AvalonDock.Themes.Arc` are **omitted**, and `Dirkster.AvalonDock.DependencyInjection` is strictly locked at `Microsoft.Extensions.DependencyInjection*` `[2.1.1]` (zero transitive OOB dependencies) — use **Caliburn.Micro** or zero-dep `Dirkster.AvalonDock.Mvvm` for MVVM, `Dirkster.AvalonDock.Serializer.Xml` (`XmlLayoutSerializer`) for persistence, and `Themes.Type3New` (`VS2026*` / `VS2022*` / `VS2015*`) or `Themes.Type1Legacy` (`Expression*`) for dark/light themes.
-- `Themes.Type3New` & `Themes.Type2Hybrid` ship with zero `System.Text.Json` dependencies (`VsJsonThemeParser` uses a pure-C# parser that throws `FormatException` instead of `JsonException` on invalid JSON syntax). Note that `VS2013` (`Type2Hybrid`) replaced its v4 loose XAML files (`DarkBrushs.xaml`, `DarkTheme.xaml`) with embedded `.vstheme.gz` resources in v5 (`#572`); override `ThemeResourceDictionary` in C# or merge `/AvalonDock.Themes.Type3New;component/Themes/VS2022/Generic.xaml` with `AvalonDock.Themes.Type3New.Themes.ResourceKeys`.
+- `Themes.Type3New` & `Themes.Type2Hybrid` ship with zero `System.Text.Json` dependencies (`VsJsonThemeParser` uses a pure-C# parser that throws `FormatException` instead of `JsonException` on invalid JSON syntax). Note that `VS2013` (`Type2Hybrid`) replaced its v4 loose XAML files (`DarkBrushs.xaml`, `DarkTheme.xaml`) with embedded `.vstheme.gz` resources in v5 (`#572`); subclass `DictionaryTheme` and override `CreateResourceDictionary()` (layering overrides onto `new Vs2013DarkTheme().ThemeResourceDictionary` with `AvalonDock.Themes.Type2Hybrid.Themes.ResourceKeys`, or `new VS2022DarkTheme().ThemeResourceDictionary` with `AvalonDock.Themes.Type3New.Themes.ResourceKeys`), load a `.vstheme`/JSON palette via `VsTheme`, or merge a self-contained `Type1Legacy` XAML dictionary (see [Custom Themes](../guides/custom-themes.md)).
 
 ### UI-Agnostic Core Package Extracted
 
@@ -62,6 +81,8 @@ To guarantee clean, binding-redirect-free deployment on `.NET Framework 4.8` fro
 
 ## 2. Serialization & Architecture Breaking Changes (`Upstream v5.0.0`)
 
+**Source:** `source/Components/AvalonDock.Core/Serialization/LayoutSerializerBase.cs`, `source/Components/AvalonDock.DependencyInjection/ServiceCollectionExtensions.cs`
+
 ### `IXmlSerializable` Removed in Favor of DTO Serialization (`#580`)
 
 **Origin / Scope:** `Upstream v5.0.0`  
@@ -71,7 +92,7 @@ All layout model classes (`LayoutRoot`, `LayoutPanel`, `LayoutGroup<T>`, `Layout
 
 - **Why:** Coupling WPF layout elements directly to `IXmlSerializable` prevented custom formats, caused `XmlSerializer` assembly-probing issues on modern .NET, and tied serialization to UI types.
 - **Backward Compatibility:** `XmlLayoutSerializer` **continues to read existing v4 XML layout files** (normalizing v4 `"True"`/`"False"` booleans and mismatched XML encoding declarations). However, **files saved by v5 are not guaranteed to load in v4**.
-- **Fix for Custom Serializers:** Subclass `AvalonDock.Core.LayoutSerializerBase` and override `SerializeCore(Stream, LayoutRootDto)` and `DeserializeCore(Stream)` against the plain DTO types in `AvalonDock.Core.Serialization.Dto` (see [Layout Serialization]({{ site.baseurl }}{% link guides/serialization.md %})).
+- **Fix for Custom Serializers:** Subclass `AvalonDock.Core.LayoutSerializerBase` and override `SerializeCore(Stream, LayoutRootDto)` and `DeserializeCore(Stream)` against the plain DTO types in `AvalonDock.Core.Serialization.Dto` (see [Layout Serialization](../guides/serialization.md)).
 
 ### Dependency Injection Builder Consolidation (`#584`)
 
@@ -80,12 +101,31 @@ All layout model classes (`LayoutRoot`, `LayoutPanel`, `LayoutGroup<T>`, `Layout
 Top-level `IServiceCollection.AddToolbox<T>()` and `IServiceCollection.AddToggleDockOptions(...)` methods were replaced by a single `DockLayoutBuilder` callback on `AddDockLayoutService`:
 
 ```csharp
-services.AddDockLayoutService(dock =>
+using AvalonDock.Core;
+using AvalonDock.DependencyInjection;
+using AvalonDock.Mvvm;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace MigrationSample
 {
-    dock.ConfigureToggleDock(opts => opts.ButtonSize = 28);
-    dock.ConfigureDocking(opts => opts.AllowDetachedWindows = true);
-    dock.AddToolbox<ExplorerToolbox>();
-});
+    public sealed class ExplorerToolbox : ToolboxBase
+    {
+        public ExplorerToolbox() { Id = "Explorer"; Title = "Explorer"; Zone = DockZone.LeftTop; }
+    }
+
+    public static class DiMigrationSample
+    {
+        public static void Register(IServiceCollection services)
+        {
+            services.AddDockLayoutService(dock =>
+            {
+                dock.ConfigureToggleDock(opts => opts.ButtonSize = 28);
+                dock.ConfigureDocking(opts => opts.AllowDetachedWindows = true);
+                dock.AddToolbox<ExplorerToolbox>();
+            });
+        }
+    }
+}
 ```
 
 ### Window Policy Properties on `IDockingManager` & `IRootDock` (`#637`)
@@ -104,6 +144,8 @@ Both `IDockingManager` and `IRootDock` added `bool AllowFloatingWindows { get; s
 ---
 
 ## 3. Target Framework Changes
+
+**Source:** `source/Directory.Build.props`
 
 **Impact:** High — if targeting legacy runtimes.
 
@@ -124,6 +166,8 @@ Both `IDockingManager` and `IRootDock` added `bool AllowFloatingWindows { get; s
 
 ## 4. Behavioral Changes (`Upstream v5.0.0`–`v5.1.0`)
 
+**Source:** `source/Components/AvalonDock.Core/Serialization/LayoutSerializerBase.cs`, `source/Components/AvalonDock/Themes/DictionaryTheme.cs`, `source/Components/AvalonDock/ThemeManager.cs`
+
 ### Unresolved Layout Items Are Removed on Deserialization (`#625`)
 
 **Impact:** Low — affects applications that inspect `LayoutRoot.Hidden` after loading a layout.
@@ -133,32 +177,49 @@ When a saved layout contains an item whose content is not supplied by `LayoutSer
 **Fix:** If your application loads plugins lazily after deserialization and expects parked anchorables in `LayoutRoot.Hidden`, opt into `UnresolvedContentHandling.Hide` globally or per item:
 
 ```csharp
-var serializer = new XmlLayoutSerializer(dockManager);
+using System.Collections.Generic;
+using System.Linq;
+using AvalonDock;
+using AvalonDock.Core;
+using AvalonDock.Serializer.Xml;
 
-serializer.LayoutSerializationCallback += (s, args) =>
+namespace MigrationSample
 {
-    var content = FindContent(args.Model.ContentId);
-    if (content != null)
+    public static class UnresolvedMigrationSample
     {
-        args.Content = content;
-        return;
+        public static void AttachCallback(
+            DockingManager dockManager,
+            HashSet<string> knownPluginContentIds,
+            System.Func<string?, object?> findContent)
+        {
+            var serializer = new XmlLayoutSerializer(dockManager);
+
+            serializer.LayoutSerializationCallback += (s, args) =>
+            {
+                var content = findContent(args.Model.ContentId);
+                if (content != null)
+                {
+                    args.Content = content;
+                    return;
+                }
+
+                // Keep known not-yet-loaded plugin tool windows parked in LayoutRoot.Hidden;
+                // let unknown retired tool windows be removed cleanly.
+                if (args.Model.ContentId != null && knownPluginContentIds.Contains(args.Model.ContentId))
+                    args.UnresolvedContentHandling = UnresolvedContentHandling.Hide;
+            };
+        }
+
+        public static void ShowParkedPlugin(DockingManager dockManager, string contentId, object pluginViewModel)
+        {
+            var parked = dockManager.Layout.Hidden.FirstOrDefault(a => a.ContentId == contentId);
+            if (parked != null)
+            {
+                parked.Content = pluginViewModel;
+                parked.Show();
+            }
+        }
     }
-
-    // Keep known not-yet-loaded plugin tool windows parked in LayoutRoot.Hidden;
-    // let unknown retired tool windows be removed cleanly.
-    if (_knownPluginContentIds.Contains(args.Model.ContentId))
-        args.UnresolvedContentHandling = UnresolvedContentHandling.Hide;
-};
-```
-
-Once the plugin loads, attach its content and call `Show()`:
-
-```csharp
-var parked = dockManager.Layout.Hidden.FirstOrDefault(a => a.ContentId == contentId);
-if (parked != null)
-{
-    parked.Content = pluginViewModel;
-    parked.Show();
 }
 ```
 
@@ -174,7 +235,7 @@ Tooltips belong to the view/content (often UI elements or bindings that cannot b
 
 **Impact:** Low — improves consistency.
 
-Clicking the OS title-bar close (`X`) button on a floating anchorable window now routes through `HideWindowCommand` (hiding hideable tool windows cleanly instead of bypassing hide semantics).
+System-initiated closes (`WM_CLOSE` via `Alt+F4`, taskbar close, or the OS system menu) on a floating anchorable window now execute `HideWindowCommand` when hiding is allowed, falling back to `CloseWindowCommand` otherwise—matching the custom title-bar close button.
 
 ### Stable Pane Insertion Order & Restacking Fixes (`#556`)
 
@@ -208,24 +269,37 @@ Every constant `Brush`, `Pen`, and icon `Geometry` in the 18 built-in themes is 
 Changing a frozen resource throws `InvalidOperationException` ("Cannot set a property on object '…' because it is in a read-only state"):
 
 ```csharp
-// Throws in v5.1.0 (NTLDR2 Fork): theme brushes are frozen.
-var brush = (SolidColorBrush)dockManager.FindResource("AvalonDock_Expression_BaseColor1");
-brush.Color = Colors.Red;
+using System.Windows.Media;
+using AvalonDock;
+
+namespace MigrationSample
+{
+    public static class FrozenBrushSample
+    {
+        public static void ThrowsWhenMutatingFrozenBrush(DockingManager dockManager)
+        {
+            // Throws in v5.1.0 (NTLDR2 Fork): theme brushes are frozen.
+            var brush = (SolidColorBrush)dockManager.FindResource("AvalonDock_Expression_BaseColor1");
+            brush.Color = Colors.Red;
+        }
+
+        public static void CloneBeforeMutating(DockingManager dockManager)
+        {
+            var brush = ((SolidColorBrush)dockManager.FindResource("AvalonDock_Expression_BaseColor1")).Clone();
+            brush.Color = Colors.Red;
+            dockManager.Resources["AvalonDock_Expression_BaseColor1"] = brush;
+        }
+    }
+}
 ```
 
-**Fix:** clone the resource and use or replace the copy. For theme-wide colour changes, override the key in your own dictionary or `DictionaryTheme` instead (see [Custom Themes]({{ site.baseurl }}{% link guides/custom-themes.md %})).
-
-```csharp
-var brush = ((SolidColorBrush)dockManager.FindResource("AvalonDock_Expression_BaseColor1")).Clone();
-brush.Color = Colors.Red;
-dockManager.Resources["AvalonDock_Expression_BaseColor1"] = brush;
-```
+**Fix:** clone the resource (`Clone()`) and use or replace the copy. For theme-wide color changes, override the key in your own dictionary or `DictionaryTheme` instead (see [Custom Themes](../guides/custom-themes.md)).
 
 ### `DictionaryTheme` Constructors Are Protected and Reject `null` (**`NTLDR2 Fork v5.1.0`**)
 
 **Impact:** Low. It only affects custom `DictionaryTheme` subclasses.
 
-Both `DictionaryTheme` constructors are now `protected` (the class was already `abstract`). `base(null)` throws `ArgumentNullException`, and a subclass that calls the parameterless `base()` must override the new `protected virtual ResourceDictionary CreateResourceDictionary()`; otherwise the first read of `ThemeResourceDictionary` throws `InvalidOperationException` instead of returning `null`. `ThemeResourceDictionary` is now a get-only property that builds the dictionary on first access and caches it. The built-in `Vs2013*`, `VS2015*`, `VS2022*` and `VS2026*` themes use this lazy path, so `new VS2022DarkTheme()` no longer parses its palette until the theme is applied or `ThemeResourceDictionary` is read. See [Custom Themes]({{ site.baseurl }}{% link guides/custom-themes.md %}).
+Both `DictionaryTheme` constructors are now `protected` (the class was already `abstract`). `base(null)` throws `ArgumentNullException`, and a subclass that calls the parameterless `base()` must override the new `protected virtual ResourceDictionary CreateResourceDictionary()`; otherwise the first read of `ThemeResourceDictionary` throws `InvalidOperationException` instead of returning `null`. `ThemeResourceDictionary` is now a get-only property that builds the dictionary on first access and caches it. The built-in `Vs2013*`, `VS2015*`, `VS2022*` and `VS2026*` themes use this lazy path, so `new VS2022DarkTheme()` no longer parses its palette until the theme is applied or `ThemeResourceDictionary` is read. See [Custom Themes](../guides/custom-themes.md).
 
 ### `ThemeManager` Identifies Themes by Name (**`NTLDR2 Fork v5.1.0`**)
 
@@ -241,18 +315,20 @@ Both `DictionaryTheme` constructors are now `protected` (the class was already `
 
 ## 5. New Non-Breaking Features (`Upstream v5.0.0`)
 
+**Source:** `source/Components/AvalonDock/ToggleDockingManager.cs`, `source/Components/AvalonDock/Controls/DetachedAnchorableWindow.cs`, `source/Components/AvalonDock.Themes.Type3New/VsTheme.cs`
+
 *(Note: `Upstream v5.0.0` also introduced `Dirkster.AvalonDock.Serializer.Json`, which is excluded in `NTLDR2 Fork v5.1.0` per the zero-`System.Text.Json` policy above.)*
 
 | Feature | Package | Description |
 |:--------|:--------|:------------|
 | `ToggleDockingManager` | `Dirkster.AvalonDock` | VS Code / JetBrains Rider-style 6-zone sidebar toggle docking control (supported across all 3 theme category packages and `GenericTheme`). |
-| Standalone Windows | `Dirkster.AvalonDock` | `DetachAnchorableToWindow` detaches a tool window into a top-level OS window with its own taskbar entry (**View Mode → Window**), persisted via `LayoutAnchorable.IsDetached`. |
+| Standalone Windows | `Dirkster.AvalonDock` | `DetachAnchorableToWindow` detaches a tool window into a top-level OS window with its own taskbar entry (**Window** in the anchorable context menu on `DockingManager`, or **View Mode → Window** on `ToggleDockingManager`), persisted via `LayoutAnchorable.IsDetached`. |
 | Window Policy Switches | `Dirkster.AvalonDock` | `AllowFloatingWindows` and `AllowDetachedWindows` on `DockingManager`, `IRootDock`, and `DockingOptions` disable floating and/or standalone windows manager-wide. |
-| Toolbox Shortcuts | `Dirkster.AvalonDock` | `IToolbox.Shortcut` registers a host-window `KeyBinding` to toggle a toolbox and appends the shortcut to its sidebar tooltip. |
+| Toolbox Shortcuts | `Dirkster.AvalonDock.Core` / `Dirkster.AvalonDock` | `IToolbox.Shortcut` (`AvalonDock.Core`) registers a host-window `KeyBinding` to toggle a toolbox and appends the shortcut to its sidebar tooltip **on `ToggleDockingManager`**. |
 | Tab KeyBinding Bypass | `Dirkster.AvalonDock` | `DockingManager.IgnoreTabControlKeyBindings` (`#508`) prevents `TabControlEx` from intercepting `Home`/`End` and other shortcuts needed by inner controls. |
 | VS Themes (`.vstheme` & JSON) | `Dirkster.AvalonDock.Themes.Type3New` | Visual Studio 2015, 2022, and 2026 dark/light/blue themes plus runtime `.vstheme` and VS2026 JSON loading (`VsTheme`). *(Upstream `v5.0.0` named this `Themes.VS` and added `Themes.Arc`, omitted in `NTLDR2 Fork`.)* |
-| MVVM Packages | `AvalonDock.Mvvm` | Zero-dependency (`DockableBase`, `ToolboxBase`, `DockLayoutService`, `SideToggleManager`) view-model bases; pairs natively with **Caliburn.Micro**. *(Upstream `v5.0.0` also added `AvalonDock.Mvvm.CommunityToolkit`, permanently omitted in `NTLDR2 Fork v5.1.0` due to thin-library vs. full-framework philosophical divergence and `System.Memory`/`Unsafe` OOB dependencies on `net48`.)* |
-| DI Builder | `AvalonDock.DependencyInjection` | `AddDockLayoutService(dock => ...)` builder and `AddAvalonDock<TFactory>()` service extensions. |
+| MVVM Packages | `Dirkster.AvalonDock.Mvvm` | Zero-dependency (`DockableBase`, `ToolboxBase`, `DockLayoutService`, `SideToggleManager`) view-model bases; pairs natively with **Caliburn.Micro `6.0.15-beta`+**. *(Upstream `v5.0.0` also added `AvalonDock.Mvvm.CommunityToolkit`, permanently omitted in `NTLDR2 Fork v5.1.0`.)* |
+| DI Builder | `Dirkster.AvalonDock.DependencyInjection` | Secondary `IServiceCollection` `AddDockLayoutService(dock => ...)` builder and `AddAvalonDock<TFactory>()` service extensions (locked at `M.E.DI` `[2.1.1]`). |
 
 ---
 
@@ -260,11 +336,12 @@ Both `DictionaryTheme` constructors are now `protected` (the class was already `
 
 | Category | Change | Origin / Scope | Impact | Required Action |
 |:---------|:-------|:---------------|:-------|:----------------|
-| **Packages** | XML serializer extracted to `Dirkster.AvalonDock.Serializer.Xml` | `Upstream v5.0.0` | High | Reference `Dirkster.AvalonDock.Serializer.Xml` |
+| **Distribution** | Fork is not published on `nuget.org`; shares `Dirkster.AvalonDock*` `5.1.0` IDs with upstream | **`NTLDR2 Fork v5.1.0`** | High | Use `ProjectReference` to `source/Components/*` (canonical) or local feed with `--version-suffix ntldr2` + `<packageSourceMapping>` ([Installation](../getting-started/installation.md)) |
+| **Packages** | XML serializer extracted to `Dirkster.AvalonDock.Serializer.Xml` | `Upstream v5.0.0` | High | Reference the `AvalonDock.Serializer.Xml` project (from source; see [Installation](../getting-started/installation.md)) |
 | **XAML URI** | `https://github.com/Dirkster99/AvalonDock` → **`https://github.com/NTLDR2/AvalonDock`** | **`NTLDR2 Fork v5.1.0`** | High | Update `xmlns` declarations in XAML |
-| **Themes** | Concrete themes consolidated into `Themes.{Type1Legacy,Type2Hybrid,Type3New}`; `Themes.Arc` removed | **`NTLDR2 Fork v5.1.0`** | High | Update theme package references & `using AvalonDock.Themes.Type*;` |
-| **Packages** | `Serializer.Json` & `Mvvm.CommunityToolkit` omitted; `DependencyInjection` floor lowered to `2.1.1`; `VsJsonThemeParser` refactored to pure C# (`FormatException` on invalid JSON) | **`NTLDR2 Fork v5.1.0`** | Medium | Use `Serializer.Xml` (`XmlLayoutSerializer`) and zero-dep `AvalonDock.Mvvm` / **Caliburn.Micro** |
-| **Themes** | `VS2013` (`Type2Hybrid`) loose XAML dictionaries (`DarkBrushs.xaml`, `DarkTheme.xaml`) replaced by embedded `.vstheme.gz` (`#572`) | `Upstream v5.0.0` | Medium | Override `ThemeResourceDictionary` in C# or merge `Type3New` / `Type1Legacy` dictionaries |
+| **Themes** | Concrete themes consolidated into `Themes.{Type1Legacy,Type2Hybrid,Type3New}` (`GenericTheme` namespace moved to `Type1Legacy` inside `Dirkster.AvalonDock`; `Type2Hybrid` depends on `Type3New`); `Themes.Arc` removed | **`NTLDR2 Fork v5.1.0`** | High | Update theme project references & `using AvalonDock.Themes.Type*;` |
+| **Packages** | `Serializer.Json` & `Mvvm.CommunityToolkit` omitted; `DependencyInjection` pins `Microsoft.Extensions.DependencyInjection*` to exactly `[2.1.1]`; `VsJsonThemeParser` refactored to pure C# (`FormatException` on invalid JSON) | **`NTLDR2 Fork v5.1.0`** | Medium | Use `Serializer.Xml` (`XmlLayoutSerializer`) and zero-dep `AvalonDock.Mvvm` / **Caliburn.Micro** |
+| **Themes** | `VS2013` (`Type2Hybrid`) loose XAML dictionaries (`DarkBrushs.xaml`, `DarkTheme.xaml`) replaced by embedded `.vstheme.gz` (`#572`) | `Upstream v5.0.0` | Medium | Subclass `DictionaryTheme` and override `CreateResourceDictionary()`, load a `.vstheme`/JSON palette via `VsTheme`, or merge a self-contained `Type1Legacy` dictionary |
 | **Namespaces** | `AvalonDock.Layout.Serialization` → `AvalonDock.Serializer.Xml` | `Upstream v5.0.0` | High | Update `using` statements |
 | **Serialization** | `IXmlSerializable` replaced by DTOs & `LayoutSerializerBase` | `Upstream v5.0.0` | Medium | Move custom `ReadXml`/`WriteXml` logic to DTOs |
 | **Frameworks** | `.NET < 4.8` & `.NET Core 3.x / 5` dropped; `.NET 8` & `.NET 11` added upstream | `Upstream v5.0.0`–`v5.1.0` | High | Target `net48` in `NTLDR2 Fork v5.1.0` (`Upstream v5.0.2+` also ships `net8.0-windows`–`net11.0-windows`) |

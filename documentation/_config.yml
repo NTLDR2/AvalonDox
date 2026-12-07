@@ -1,21 +1,25 @@
 title: "AvalonDock (NTLDR2 Fork)"
 description: >-
-  WPF Document and Tool Window docking layout library (v5.1.0 NTLDR2 Fork —
-  .NET Framework 4.8 & modern .NET, zero System.Text.Json dependencies).
+  WPF Document and Tool Window docking layout library (v5.1.0 NTLDR2 Fork,
+  WPF on .NET Framework 4.8 only, zero System.Text.Json and zero OOB BCL
+  dependencies, consumed from source rather than nuget.org).
 url: "https://ntldr2.github.io"
 baseurl: "/AvalonDock"
 
 # This is a GitHub Pages *project* site, so every internal URL must carry the
 # "/AvalonDock" baseurl above. The site is built by actions/jekyll-build-pages
-# (the github-pages gem => Jekyll 3.x), where {% link %} expands to the page's
-# bare url *without* the baseurl. In-page links must therefore be written as:
+# (the github-pages gem => Jekyll 3.x).
 #
-#     [Text]({{ site.baseurl }}{% link some/page.md %})
+# Cross-link convention: write plain relative Markdown links, for example
 #
-# NOTE: Jekyll 4 changed {% link %} to apply the relative_url filter itself, so
-# it already includes the baseurl. If .github/workflows/docs.yml is ever moved
-# to Jekyll 4, drop the {{ site.baseurl }} prefixes or every link will resolve
-# to "/AvalonDock/AvalonDock/...".
+#     [Text](../guides/mvvm.md)
+#
+# jekyll-relative-links (enabled below) rewrites them to baseurl-correct URLs, and
+# they also resolve on GitHub, in IDEs and for AI agents reading the raw files.
+# Legacy Liquid links ({{ site.baseurl }}{% link ... %}) are rejected in CI by
+# .github/scripts/Test-Docs.ps1 -Strict (run in .github/workflows/docs.yml).
+# Canonical fork-guardrails block: _snippets/fork-guardrails.md (folders that start
+# with "_" are not published).
 
 remote_theme: just-the-docs/just-the-docs@v0.10.0
 
@@ -69,6 +73,14 @@ callouts:
 
 plugins:
   - jekyll-seo-tag
+  - jekyll-relative-links
+
+relative_links:
+  enabled: true
+  collections: false
+
+mermaid:
+  version: "10.9.1"
 
 exclude:
   - node_modules/

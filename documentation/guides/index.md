@@ -3,22 +3,37 @@ title: Guides
 layout: default
 nav_order: 4
 has_children: true
-description: "Practical how-to guides for MVVM, ToggleDockingManager, Dependency Injection, Serialization, and Theming in AvalonDock v5."
+description: "Practical how-to guides for Caliburn.Micro 6.0.15-beta+, MVVM, ToggleDockingManager, Serialization, Theming, and Dependency Injection in AvalonDock v5."
 permalink: /guides/
 ---
 
 # Guides
 
-Practical how-to guides covering AvalonDock v5's MVVM architecture, sidebar toggle docking, Dependency Injection, XML layout persistence, and runtime/custom theming.
+<!-- fork-guardrails:start -->
+
+{: .warning }
+> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+>
+> - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
+> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
+> - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
+> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+
+<!-- fork-guardrails:end -->
+
+Practical how-to guides covering Caliburn.Micro `6.0.15-beta`+ integration, `AvalonDock.Mvvm`, 6-zone sidebar toggle docking, XML layout persistence, runtime and custom theming, and secondary `IServiceCollection` Dependency Injection.
 
 ---
 
 | Guide | Description |
 |:------|:------------|
-| [MVVM Integration]({{ site.baseurl }}{% link guides/mvvm.md %}) | Build decoupled docking view models with first-class **Caliburn.Micro**, zero-dependency `AvalonDock.Mvvm`, `IDockLayoutService`, or classic source collections. |
-| [ToggleDockingManager]({{ site.baseurl }}{% link guides/toggle-docking-manager.md %}) | Configure VS Code / JetBrains Rider-style 6-zone sidebar toggle docking, shortcuts, and layout priority. |
-| [Dependency Injection]({{ site.baseurl }}{% link guides/dependency-injection.md %}) | Register `IDockLayoutService`, toolboxes, `DockingOptions`, and custom services with `Microsoft.Extensions.DependencyInjection`. |
-| [Layout Serialization]({{ site.baseurl }}{% link guides/serialization.md %}) | Save and restore complex layouts in XML using AvalonDock v5's DTO serialization pipeline. |
-| [Theming]({{ site.baseurl }}{% link guides/theming.md %}) | Apply and switch between all 18 built-in themes across the 3 theme packages (`Type3New`, `Type2Hybrid`, `Type1Legacy`) and `GenericTheme` at runtime. |
-| [Custom Themes]({{ site.baseurl }}{% link guides/custom-themes.md %}) | Customize theme brushes using `AvalonDock.Themes.Type3New.Themes.ResourceKeys`, `AvalonDock.Themes.Type2Hybrid.Themes.ResourceKeys`, `DictionaryTheme` subclasses, or custom XAML dictionaries. |
-| [Caliburn.Micro Integration]({{ site.baseurl }}{% link guides/caliburn-micro.md %}) | *(NTLDR2 Fork v5.1.0)* Host the classic `DockingManager` (`DockLayout` + `IDockLayoutService`) in a Caliburn.Micro 6 application: bootstrapper, `IDockable`/`IToolbox` boilerplate, conductor synchronization, async close guards, persistence. |
+| [Caliburn.Micro Integration](caliburn-micro.md) | <span class="label label-purple">Fork-only</span> **Primary MVVM reference:** non-obsolete `*Async` lifecycles (`CS0612`/`CS0618`/`CS0672`), `SimpleContainer`, `DockableScreen`, `DockLayoutConductor<T>`, async `CanCloseAsync` close routing, `PanesStyleSelector`, and layout persistence. |
+| [MVVM Integration](mvvm.md) | Compare Mode A (`DockLayout` + `IDockLayoutService`) vs. Mode B (`DocumentsSource` / `AnchorablesSource`), `ToggleDockingManager`-only `IToolbox` members, container-typed style selection, and filtered `ActiveContent`. |
+| [ToggleDockingManager](toggle-docking-manager.md) | Configure VS Code / JetBrains Rider-style 6-zone sidebar toggle docking, `IToolbox.Shortcut` bindings, `UIElement` icons, and `DockLayoutPriority`. |
+| [Layout Serialization](serialization.md) | Save and restore complex layouts in XML (`XmlLayoutSerializer`), handle pre-seeded `args.Content` and `UnresolvedContentHandling`, and subclass `LayoutSerializerBase` over the 17 DTOs. |
+| [Theming](theming.md) | Apply and switch at runtime across all 18 built-in themes (17 in `Type3New`, `Type2Hybrid`, and `Type1Legacy` plus built-in `GenericTheme`, plus custom `VsTheme` palettes) via `ThemeManager`. |
+| [Custom Themes](custom-themes.md) | Build frozen custom themes by overriding `DictionaryTheme.CreateResourceDictionary()` (`Type3New` or `Type2Hybrid` `ResourceKeys`), loading `.vstheme`/JSON palettes, or merging `Type1Legacy` XAML dictionaries. |
+| [Dependency Injection](dependency-injection.md) | **Secondary DI path:** register `IDockLayoutService`, toolboxes, `DockingOptions`, and `ToggleDockOptions` with `Microsoft.Extensions.DependencyInjection` pinned to `[2.1.1]` (alongside primary `SimpleContainer` setup). |

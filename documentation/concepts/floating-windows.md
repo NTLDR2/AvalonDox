@@ -9,6 +9,21 @@ description: "How tear-off floating windows, standalone detached OS windows, ove
 # Floating & Detached Windows
 {: .no_toc }
 
+<!-- fork-guardrails:start -->
+
+{: .warning }
+> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+>
+> - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
+> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
+> - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
+> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+
+<!-- fork-guardrails:end -->
+
 AvalonDock v5 offers two distinct multi-window modes: **Tear-Off Floating Windows** (`LayoutFloatingWindowControl`) that participate in interactive drag-and-drop docking, and **Standalone Detached Windows** (`DetachedAnchorableWindow`, the IDE **"Window"** view mode) that behave as independent operating-system windows with their own taskbar entry and z-order.
 {: .fs-6 .fw-300 }
 
@@ -21,6 +36,8 @@ AvalonDock v5 offers two distinct multi-window modes: **Tear-Off Floating Window
 ---
 
 ## Floating Windows vs Standalone Detached Windows
+
+**Source:** `source/Components/AvalonDock/Controls/LayoutFloatingWindowControl.cs`, `source/Components/AvalonDock/Controls/DetachedAnchorableWindow.cs`
 
 | Characteristic | Tear-Off Floating Window (`LayoutFloatingWindowControl`) | Standalone Window (`DetachedAnchorableWindow`) |
 |:---------------|:---------------------------------------------------------|:-----------------------------------------------|
@@ -36,22 +53,36 @@ AvalonDock v5 offers two distinct multi-window modes: **Tear-Off Floating Window
 
 ## Tear-Off Floating Windows
 
+**Source:** `source/Components/AvalonDock/Layout/LayoutFloatingWindow.cs`, `source/Components/AvalonDock/Controls/LayoutDocumentFloatingWindowControl.cs`, `source/Components/AvalonDock/Controls/LayoutAnchorableFloatingWindowControl.cs`
+
 Users can float any `LayoutDocument` or `LayoutAnchorable` (when `AllowFloatingWindows` and `CanFloat` are `true`) by:
 1. **Dragging** a tab (`LayoutDocumentTabItem` / `LayoutAnchorableTabItem`) or pane header (`AnchorablePaneTitle`) out of its pane.
 2. Selecting **Float** from the tab/header context menu (`LayoutItem.FloatCommand`).
-3. Calling `content.Float()` or `dockManager.CreateFloatingWindow(content, isContentImmutable: false)` in C#.
+3. Calling `content.Float()` in C#.
+
+{: .note }
+Prefer `content.Float()` for programmatic floating. `dockManager.CreateFloatingWindow(contentModel, isContentImmutable)` is a low-level factory: it builds the `LayoutFloatingWindow` model and returns the `LayoutFloatingWindowControl` (or `null` if `!CanFloat` or floating is disabled), **without** calling `Show()` and **without** raising `ContentFloating`, `ContentFloated`, or `LayoutFloatingWindowControlCreated` ([KQ-05](../api-reference/known-engine-quirks.md#kq-05)).
 
 ```csharp
 using System.Linq;
+using AvalonDock;
 using AvalonDock.Layout;
 
-var properties = dockManager.Layout.Descendents()
-    .OfType<LayoutAnchorable>()
-    .First(a => a.ContentId == "properties");
+namespace MyApp;
 
-properties.FloatingWidth = 360;
-properties.FloatingHeight = 480;
-properties.Float();
+public static class FloatingExamples
+{
+    public static void FloatPropertiesPanel(DockingManager dockManager)
+    {
+        var properties = dockManager.Layout.Descendents()
+            .OfType<LayoutAnchorable>()
+            .First(a => a.ContentId == "properties");
+
+        properties.FloatingWidth = 360;
+        properties.FloatingHeight = 480;
+        properties.Float();
+    }
+}
 ```
 
 AvalonDock creates one of two concrete window controls paired with its layout model:
@@ -65,18 +96,43 @@ AvalonDock creates one of two concrete window controls paired with its layout mo
 
 ## Controlling Floating & Detached Policies
 
+**Source:** `source/Components/AvalonDock/DockingManager.cs`, `source/Components/AvalonDock/LayoutSyncBridge.cs`
+
 ### Disable Floating Per Item (`CanFloat`)
 
-Set `CanFloat="False"` on an individual `LayoutDocument` or `LayoutAnchorable` (or `IDockable.CanFloat = false` in MVVM) to keep that item docked while allowing other panels to float:
+In XAML layouts, set `CanFloat="False"` directly on the `LayoutDocument` or `LayoutAnchorable`. In MVVM (`DockLayout` or `DocumentsSource` / `AnchorablesSource`), `IDockable.CanFloat` is **not** mapped automatically onto `LayoutContent.CanFloat` ([KQ-09](../api-reference/known-engine-quirks.md#kq-09))—bind `LayoutItem.CanFloat` to `Model.CanFloat` in `LayoutItemContainerStyle`:
 
 ```xml
-<avalonDock:LayoutAnchorable Title="Pinned Explorer"
-                             ContentId="explorer"
-                             CanFloat="False" />
+<UserControl x:Class="MyApp.Views.PinnedExplorerSampleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock">
+
+    <avalonDock:DockingManager>
+        <!-- MVVM: forward IDockable.CanFloat onto LayoutItem.CanFloat -->
+        <avalonDock:DockingManager.LayoutItemContainerStyle>
+            <Style TargetType="{x:Type avalonDock:LayoutItem}">
+                <Setter Property="CanFloat" Value="{Binding Model.CanFloat}" />
+            </Style>
+        </avalonDock:DockingManager.LayoutItemContainerStyle>
+
+        <avalonDock:LayoutRoot>
+            <avalonDock:LayoutPanel>
+                <avalonDock:LayoutAnchorablePane>
+                    <!-- XAML layout: set CanFloat directly on the model -->
+                    <avalonDock:LayoutAnchorable Title="Pinned Explorer"
+                                                  ContentId="explorer"
+                                                  CanFloat="False" />
+                </avalonDock:LayoutAnchorablePane>
+                <avalonDock:LayoutDocumentPane />
+            </avalonDock:LayoutPanel>
+        </avalonDock:LayoutRoot>
+    </avalonDock:DockingManager>
+</UserControl>
 ```
 
 {: .note }
-`LayoutAnchorableItem.DetachToWindowCommand` checks both `DockingManager.AllowDetachedWindows` and `LayoutAnchorable.CanFloat`, so setting `CanFloat="False"` prevents both tear-off floating and standalone detaching for that panel.
+`LayoutAnchorableItem.DetachToWindowCommand` (used by the classic `DockingManager` **Window** context-menu item) checks both `DockingManager.AllowDetachedWindows` and `LayoutAnchorable.CanFloat`, so `CanFloat="False"` disables that command as well. Note that calling `DockingManager.DetachAnchorableToWindow(anchorable)` directly or using `ToggleDockingManager`'s **View Mode → Window** menu item checks only `AllowDetachedWindows`.
 
 ### Turn Tear-Off Floating Off Globally (`AllowFloatingWindows`)
 
@@ -84,13 +140,19 @@ Set `CanFloat="False"` on an individual `LayoutDocument` or `LayoutAnchorable` (
 New in AvalonDock v5: `DockingManager.AllowFloatingWindows` disables tear-off floating across the entire workspace with a single property.
 
 ```xml
-<avalonDock:DockingManager AllowFloatingWindows="False" />
+<UserControl x:Class="MyApp.Views.NoFloatingSampleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock">
+
+    <avalonDock:DockingManager AllowFloatingWindows="False" />
+</UserControl>
 ```
 
 While `AllowFloatingWindows` is `false`:
 - Dragging tabs or tool window headers outside their pane does not tear them off.
 - `LayoutItem.FloatCommand` reports `CanExecute == false`, disabling **Float** menu items automatically.
-- `LayoutContent.Float()` does nothing and `DockingManager.CreateFloatingWindow(...)` returns `null`.
+- `LayoutContent.Float()` does nothing unless `PreviousContainer` is already in an open floating window, and `DockingManager.CreateFloatingWindow(...)` returns `null`.
 - Setting `AllowFloatingWindows = false` at runtime immediately docks all open floating windows back into the main layout via `DockAllFloatingWindows()`.
 - Loading a saved XML layout that contains floating windows automatically docks their content into the main window before creating visuals.
 
@@ -102,33 +164,62 @@ You can also call `dockManager.DockAllFloatingWindows()` directly (for example, 
 New in AvalonDock v5: `DockingManager.AllowDetachedWindows` controls standalone OS tool windows independently of `AllowFloatingWindows`.
 
 ```xml
-<avalonDock:DockingManager AllowDetachedWindows="False" />
+<UserControl x:Class="MyApp.Views.NoDetachedSampleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock">
+
+    <avalonDock:DockingManager AllowDetachedWindows="False" />
+</UserControl>
 ```
 
 While `AllowDetachedWindows` is `false`:
 - `DockingManager.DetachAnchorableToWindow(anchorable)` is a no-op and `LayoutAnchorableItem.DetachToWindowCommand` is disabled.
 - Setting `AllowDetachedWindows = false` at runtime calls `ReattachAllDetachedAnchorables()`, closing any open standalone windows and returning their content to the layout.
-- Saved layouts with `IsDetached="true"` restore those anchorables inside the main window instead of opening standalone windows.
+- Saved layouts with `IsDetached="true"` clear `IsDetached` instead of opening standalone windows (on `ToggleDockingManager`, those tools remain collapsed on their sidebar stripe in the main window; on classic `DockingManager`, detached tools saved under `<Hidden>` remain in `LayoutRoot.Hidden` until `Show()` is called).
 
 ### MVVM (`IRootDock`) and Dependency Injection Configuration
 
-In ViewModel-driven (`DockLayout`) applications, configure both switches on `IRootDock` or through `AvalonDock.DependencyInjection`:
+In Caliburn.Micro `6.0.15-beta`+ (`SimpleContainer`) or `AvalonDock.Mvvm` applications binding `DockLayout`, configure both switches directly on `IDockLayoutService.Layout` (`IRootDock`). In secondary `Microsoft.Extensions.DependencyInjection` hosts, you can also configure them via `ConfigureDocking`:
 
 ```csharp
-// Direct MVVM service configuration
-dockService.Layout.AllowFloatingWindows = false;
-dockService.Layout.AllowDetachedWindows = true;
+using AvalonDock.Core;
+using AvalonDock.DependencyInjection;
+using AvalonDock.Mvvm;
+using Caliburn.Micro;
+using Microsoft.Extensions.DependencyInjection;
 
-// Or during DI registration (ConfigureDocking or ConfigureToggleDock)
-services.AddDockLayoutService(dock =>
+namespace MyApp;
+
+// app-defined toolbox
+public sealed class ExplorerViewModel : ToolboxBase { }
+
+// Primary path: Caliburn.Micro Screen shell with IDockLayoutService
+public sealed class ShellViewModel : Screen
 {
-    dock.AddToolbox<ExplorerViewModel>();
-    dock.ConfigureDocking(options =>
+    public IDockLayoutService LayoutService { get; }
+
+    public ShellViewModel(IDockLayoutService layoutService)
     {
-        options.AllowFloatingWindows = false;
-        options.AllowDetachedWindows = true;
-    });
-});
+        LayoutService = layoutService;
+        LayoutService.Layout.AllowFloatingWindows = false;
+        LayoutService.Layout.AllowDetachedWindows = true;
+    }
+
+    // Secondary path: Microsoft.Extensions.DependencyInjection ([2.1.1])
+    public static void RegisterWithServiceCollection(IServiceCollection services)
+    {
+        services.AddDockLayoutService(dock =>
+        {
+            dock.AddToolbox<ExplorerViewModel>();
+            dock.ConfigureDocking(options =>
+            {
+                options.AllowFloatingWindows = false;
+                options.AllowDetachedWindows = true;
+            });
+        });
+    }
+}
 ```
 
 {: .warning }
@@ -138,23 +229,103 @@ services.AddDockLayoutService(dock =>
 
 ## Customizing Floating Window Chrome, Ownership & Behavior
 
-### Styling & Resizing Properties on `LayoutFloatingWindowControl`
+**Source:** `source/Components/AvalonDock/Controls/LayoutFloatingWindowControl.cs`, `source/Components/AvalonDock/Controls/Shell/WindowChrome.cs`
 
-Style `LayoutFloatingWindowControl` (or customize instances in `DockingManager.LayoutFloatingWindowControlCreated`) using these DependencyProperties:
+### Configurable & State Properties on `LayoutFloatingWindowControl`
 
-| Property | Type | Default | Description |
-|:---------|:-----|:--------|:------------|
-| `ResizeBorderThickness` | `Thickness` | `default` (theme `WindowChrome`) | Overrides the interactive resize grip thickness on the floating window's `WindowChrome`. |
-| `AllowMinimize` | `bool` | `false` | Allows minimizing floating windows instead of forcing non-maximized windows back to `WindowState.Normal`. |
-| `OwnedByDockingManagerWindow` | `bool` | `true` | Controls whether the main window owns the floating window. Set to `false` to allow minimizing the main window while keeping floating windows visible on other monitors. |
-| `IsMaximized` | `bool` | `false` | Tracks and persists maximized state across owner minimize/restore cycles and layout serialization. |
+`LayoutFloatingWindowControl` (`abstract : Window`) exposes three writable DependencyProperties for chrome/ownership policy alongside three read-only state DependencyProperties:
+
+| Property | Type | Access / Default | Description |
+|:---------|:-----|:-----------------|:------------|
+| `ResizeBorderThickness` | `Thickness` | `get; set` (`default`, theme `WindowChrome`) | Overrides the interactive resize grip thickness on the floating window's `WindowChrome` (requires cloning the frozen theme `WindowChrome` after `Loaded`; see [KQ-17](../api-reference/known-engine-quirks.md#kq-17)). |
+| `AllowMinimize` | `bool` | `get; set` (`false`) | Allows minimizing floating windows instead of forcing non-maximized windows back to `WindowState.Normal`. |
+| `OwnedByDockingManagerWindow` | `bool` | `get; set` (`true`) | Controls whether the main window owns the floating window. Set to `false` to allow minimizing the main window while keeping floating windows visible on other monitors. |
+| `IsMaximized` | `bool` | `get` / `private set` (`false`) | Read-only state tracking and persisting maximized state across owner minimize/restore cycles and layout serialization. |
+| `IsContentImmutable` | `bool` | `get` / `private set` (`false`) | Read-only flag set from `CreateFloatingWindow(..., isContentImmutable)`. |
+| `IsDragging` | `bool` | `get` (`false`, read-only DP) | `true` while an interactive window drag operation is in progress. |
+
+{: .warning }
+> - `LayoutFloatingWindowControl` is `abstract`, so an implicit `<Style TargetType="{x:Type avalonDock:LayoutFloatingWindowControl}">` never applies to concrete instances.
+> - Floating windows are separate visual roots (`Window`), and when `DockingManager.Theme` is set, each floating window merges the active theme's dictionary—including its implicit `LayoutAnchorableFloatingWindowControl` and `LayoutDocumentFloatingWindowControl` styles—directly into its own `Window.Resources`, which shadows `Application.Resources`.
+> - To apply `AllowMinimize`, `OwnedByDockingManagerWindow`, or `ResizeBorderThickness` reliably across **both** newly torn-off and restored floating windows when using a theme, configure them in `LayoutFloatingWindowControlCreated` **and** enumerate `dockManager.FloatingWindows` in `Loaded` and `LayoutChanged` ([KQ-05](../api-reference/known-engine-quirks.md#kq-05)). Because built-in theme styles freeze their `WindowChrome` instance, clone `WindowChrome` after `window.Loaded` before setting `ResizeBorderThickness` ([KQ-17](../api-reference/known-engine-quirks.md#kq-17)):
+
+```csharp
+using System.Windows;
+using AvalonDock;
+using AvalonDock.Controls;
+using Microsoft.Windows.Shell;
+
+namespace MyApp;
+
+public static class FloatingWindowConfigurator
+{
+    public static void Attach(DockingManager dockManager)
+    {
+        static void Configure(LayoutFloatingWindowControl window)
+        {
+            window.AllowMinimize = true;
+            window.OwnedByDockingManagerWindow = false;
+
+            // Built-in theme styles freeze WindowChrome; clone it after Loaded before setting ResizeBorderThickness (KQ-17).
+            static void ApplyResizeGrip(LayoutFloatingWindowControl w)
+            {
+                if (WindowChrome.GetWindowChrome(w) is { IsFrozen: true } chrome)
+                {
+                    WindowChrome.SetWindowChrome(w, (WindowChrome)chrome.Clone());
+                }
+
+                w.ResizeBorderThickness = new Thickness(8);
+            }
+
+            if (window.IsLoaded)
+            {
+                ApplyResizeGrip(window);
+            }
+            else
+            {
+                window.Loaded += (_, _) => ApplyResizeGrip(window);
+            }
+        }
+
+        // Newly torn-off windows (drag or Float command)
+        dockManager.LayoutFloatingWindowControlCreated += (_, e) =>
+            Configure(e.LayoutFloatingWindowControl);
+
+        // Floating windows created on initial load or layout deserialization (KQ-05)
+        void ConfigureExisting()
+        {
+            foreach (var window in dockManager.FloatingWindows)
+            {
+                Configure(window);
+            }
+        }
+
+        dockManager.Loaded += (_, _) => ConfigureExisting();
+        dockManager.LayoutChanged += (_, _) => ConfigureExisting();
+    }
+}
+```
+
+When `DockingManager.Theme` is left `null` (`GenericTheme`), you can also style both concrete types in `App.xaml` with `BasedOn`:
 
 ```xml
-<Style TargetType="{x:Type avalonDockControls:LayoutFloatingWindowControl}">
-    <Setter Property="ResizeBorderThickness" Value="8" />
-    <Setter Property="AllowMinimize" Value="True" />
-    <Setter Property="OwnedByDockingManagerWindow" Value="False" />
-</Style>
+<Application x:Class="MyApp.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock">
+    <Application.Resources>
+        <Style TargetType="{x:Type avalonDock:LayoutAnchorableFloatingWindowControl}"
+               BasedOn="{StaticResource {x:Type avalonDock:LayoutAnchorableFloatingWindowControl}}">
+            <Setter Property="AllowMinimize" Value="True" />
+            <Setter Property="OwnedByDockingManagerWindow" Value="False" />
+        </Style>
+        <Style TargetType="{x:Type avalonDock:LayoutDocumentFloatingWindowControl}"
+               BasedOn="{StaticResource {x:Type avalonDock:LayoutDocumentFloatingWindowControl}}">
+            <Setter Property="AllowMinimize" Value="True" />
+            <Setter Property="OwnedByDockingManagerWindow" Value="False" />
+        </Style>
+    </Application.Resources>
+</Application>
 ```
 
 ### Additional `DockingManager` Floating Options
@@ -173,10 +344,12 @@ Style `LayoutFloatingWindowControl` (or customize instances in `DockingManager.L
 
 ## Docking Targets & `OverlayWindow` Reuse
 
+**Source:** `source/Components/AvalonDock/Controls/DragService.cs`, `source/Components/AvalonDock/Controls/OverlayWindow.cs`
+
 Dragging a floating window over `DockingManager` or another floating window displays vector XAML drop indicators crisp at any DPI (100%–400%):
 - **Outer Manager Targets (4):** Dock to the outer Top, Bottom, Left, or Right edge of `DockingManager`.
 - **Pane Targets (5):** Split Left, Top, Right, or Bottom, or drop **Into** the pane as a tab (dropping directly onto an existing tab header inserts at that tab index).
-- **Document Pane Full Targets (9):** When dragging a floating `LayoutAnchorable` with `CanDockAsTabbedDocument = true` over a main-window `LayoutDocumentPane`, four inner buttons split/tab within the document well while four outer `*AsAnchorablePane` buttons dock an anchorable pane adjacent to the document well.
+- **Document Pane Full Targets (9):** When dragging a floating `LayoutAnchorable` with `CanDockAsTabbedDocument = true` over a main-window `LayoutDocumentPane`, four inner split buttons (`Left`, `Top`, `Right`, `Bottom`) plus one inner **Into** (tab) button target the document well (`5`), while four outer `*AsAnchorablePane` buttons dock an anchorable pane adjacent to the document well (`4`, totaling `9`).
 
 ### Single `OverlayWindow` Per Host
 
@@ -186,43 +359,57 @@ Each drop host (`DockingManager` and each open `LayoutFloatingWindowControl`) al
 
 ## Floating & Docking Events
 
+**Source:** `source/Components/AvalonDock/DockingManager.cs`, `source/Components/AvalonDock/ContentFloatingEventArgs.cs`, `source/Components/AvalonDock/ContentDockedEventArgs.cs`
+
 `DockingManager` exposes pre-operation cancellable events and post-operation notifications for the complete float/dock lifecycle:
 
 | Event | EventArgs | Cancellable | When It Fires |
 |:------|:----------|:------------|:--------------|
-| `ContentFloating` | `ContentFloatingEventArgs` | Yes (`Cancel = true`) | Before docked content (or an anchorable pane drag) is torn off into a floating window. |
-| `ContentFloated` | `ContentFloatedEventArgs` | No | After the floating window has been shown for the floated content. |
-| `ContentDocking` | `ContentDockingEventArgs` | Yes (`Cancel = true`) | Before floating content is docked back—fires for **both** interactive drag-and-drop onto an `OverlayWindow` target and programmatic/command `Dock()` / `DockAsDocument()`. |
-| `ContentDocked` | `ContentDockedEventArgs` | No | After floating content settles into its docked pane (via drag-and-drop, `Dock()`, `DockAsDocument()`, or `DockAllFloatingWindows()`). |
-| `LayoutFloatingWindowControlCreated` | `LayoutFloatingWindowControlCreatedEventArgs` | No | Immediately after a new `LayoutFloatingWindowControl` is created (`args.LayoutFloatingWindowControl`). |
+| `ContentFloating` | `ContentFloatingEventArgs` | Yes (`Cancel = true`) | Before docked content (or an anchorable pane drag) is torn off into a new floating window. On the **Float** command (`FloatCommand`), both `ContentFloating` and `ContentFloated` fire **twice** ([KQ-04](../api-reference/known-engine-quirks.md#kq-04)). |
+| `ContentFloated` | `ContentFloatedEventArgs` | No | After tear-off completes (note: on `FloatCommand` it fires twice, and when `Show()` is deferred via `Dispatcher.BeginInvoke` the window may not yet be visible—keep handlers idempotent; [KQ-04](../api-reference/known-engine-quirks.md#kq-04)). |
+| `ContentDocking` | `ContentDockingEventArgs` | Yes (`Cancel = true`) | Before floating content is docked via **interactive drag-and-drop** onto an `OverlayWindow` target or via the **Dock** / **Dock as Tabbed Document** UI commands. **Not** raised for direct `content.Dock()`, `content.DockAsDocument()`, or `dockManager.DockAllFloatingWindows()` calls in code ([KQ-03](../api-reference/known-engine-quirks.md#kq-03)). |
+| `ContentDocked` | `ContentDockedEventArgs` | No | After floating content settles into its docked pane (via drag-and-drop, UI commands, `Dock()`, `DockAsDocument()`, or `DockAllFloatingWindows()`). |
+| `LayoutFloatingWindowControlCreated` | `LayoutFloatingWindowControlCreatedEventArgs` | No | Raised **only** on interactive drag tear-offs and `Float()` / `FloatCommand` when a new `LayoutFloatingWindowControl` is created ([KQ-05](../api-reference/known-engine-quirks.md#kq-05)). Not raised for windows created on layout load / `Loaded` or via `CreateFloatingWindow(...)`. |
 | `LayoutFloatingWindowControlClosed` | `LayoutFloatingWindowControlClosedEventArgs` | No | When a `LayoutFloatingWindowControl` closes and leaves `DockingManager.FloatingWindows`. |
 
 ```csharp
-dockManager.ContentFloating += (_, args) =>
-{
-    if (args.Content.ContentId == "lockedEditor")
-    {
-        args.Cancel = true; // Prevent tearing off this item
-    }
-};
+using AvalonDock;
 
-dockManager.ContentDocking += (_, args) =>
-{
-    if (args.Content.ContentId == "externalScopeMonitor")
-    {
-        args.Cancel = true; // Keep this panel floating
-    }
-};
+namespace MyApp;
 
-dockManager.LayoutFloatingWindowControlCreated += (_, args) =>
+public static class FloatingEventSubscriptions
 {
-    args.LayoutFloatingWindowControl.AllowMinimize = true;
-};
+    public static void Subscribe(DockingManager dockManager)
+    {
+        dockManager.ContentFloating += (_, args) =>
+        {
+            if (args.Content.ContentId == "lockedEditor")
+            {
+                args.Cancel = true; // Prevent tearing off this item
+            }
+        };
+
+        dockManager.ContentDocking += (_, args) =>
+        {
+            if (args.Content.ContentId == "externalScopeMonitor")
+            {
+                args.Cancel = true; // Keep this panel floating on UI dock / drag-drop
+            }
+        };
+
+        dockManager.LayoutFloatingWindowControlCreated += (_, args) =>
+        {
+            args.LayoutFloatingWindowControl.AllowMinimize = true;
+        };
+    }
+}
 ```
 
 ---
 
 ## Standalone Windows ("Window" View Mode)
+
+**Source:** `source/Components/AvalonDock/Controls/DetachedAnchorableWindow.cs`, `source/Components/AvalonDock/DockingManager.cs`, `source/Components/AvalonDock/ToggleDockingManager.cs`
 
 {: .new }
 New in AvalonDock v5: `DetachAnchorableToWindow` hosts a tool window inside an independent OS `DetachedAnchorableWindow`—ideal for parking terminals, profilers, or inspectors on a secondary monitor with their own taskbar button and independent minimize/z-order behavior.
@@ -230,21 +417,43 @@ New in AvalonDock v5: `DetachAnchorableToWindow` hosts a tool window inside an i
 ### Programmatic & Command APIs
 
 ```csharp
-// Move an anchorable into a standalone top-level OS window
-dockManager.DetachAnchorableToWindow(anchorable);
+using System.Collections.Generic;
+using AvalonDock;
+using AvalonDock.Layout;
 
-// Query detached state
-bool isInWindow = dockManager.IsDetached(anchorable);
-var allDetached = dockManager.DetachedAnchorables;
+namespace MyApp;
 
-// Close the standalone window and return the panel to its layout slot
-dockManager.ReattachAnchorable(anchorable);
+public static class DetachedWindowExamples
+{
+    public static void ManageDetached(DockingManager dockManager, LayoutAnchorable anchorable)
+    {
+        // Move an anchorable into a standalone top-level OS window
+        dockManager.DetachAnchorableToWindow(anchorable);
 
-// Return every standalone tool window to the main window
-dockManager.ReattachAllDetachedAnchorables();
+        // Query detached state
+        bool isInWindow = dockManager.IsDetached(anchorable);
+        IEnumerable<LayoutAnchorable> allDetached = dockManager.DetachedAnchorables;
+
+        // Close the standalone window and return the panel to its layout slot
+        if (isInWindow)
+        {
+            dockManager.ReattachAnchorable(anchorable);
+        }
+
+        // Return every standalone tool window to the main window
+        dockManager.ReattachAllDetachedAnchorables();
+    }
+}
 ```
 
-In the UI, users toggle standalone mode via **View Mode → Window** in the tool window options menu (or by binding a button/menu item to `LayoutAnchorableItem.DetachToWindowCommand`, which detaches when docked and reattaches when already detached). Closing the `DetachedAnchorableWindow` with the OS **×** button returns the panel to the layout automatically.
+In the UI:
+- On classic **`DockingManager`**, users toggle standalone mode via the flat **Window** item in the tool window's header/tab options menu (`Resources.Anchorable_DetachToWindow`, bound to `LayoutAnchorableItem.DetachToWindowCommand`, which detaches when docked and reattaches when already detached).
+- On **`ToggleDockingManager`**, users select **View Mode → Window** in either the sidebar toggle button's context menu or the tool header options (`⋯`) menu (which invokes `DetachAnchorableToWindow` / `ReattachAnchorable` directly whenever `AllowDetachedWindows` is `true`).
+
+Closing the `DetachedAnchorableWindow` with the OS **×** button returns the panel to the layout automatically.
+
+{: .warning }
+**Classic `DockingManager` Detached Lifecycle Quirks (`KI-001`):** Because classic `DockingManager` parks a detached `LayoutAnchorable` in `LayoutRoot.Hidden`, `anchorable.IsVisible` reports `false` while the standalone window is open, and calling `anchorable.Show()` while detached throws `InvalidOperationException` (or corrupts presenter ownership). Always check `dockManager.IsDetached(anchorable)` and reattach via `dockManager.ReattachAnchorable(anchorable)`; see [`KNOWN_ISSUES.md` (`KI-001`)](https://github.com/NTLDR2/AvalonDock/blob/master/KNOWN_ISSUES.md) for details and workarounds.
 
 ### Layout Slot, Multi-Monitor Safety & Lifetime
 
@@ -257,7 +466,8 @@ In the UI, users toggle standalone mode via **View Mode → Window** in the tool
 
 ## Related Documentation
 
-- [Controls API Reference]({{ site.baseurl }}{% link api-reference/controls.md %}) — Member tables for `LayoutFloatingWindowControl`, `DetachedAnchorableWindow`, `OverlayWindow`, and `LayoutAnchorableItem`.
-- [DockingManager API Reference]({{ site.baseurl }}{% link api-reference/docking-manager.md %}) — Global windowing switches and detached/floating management methods.
-- [Events API Reference]({{ site.baseurl }}{% link api-reference/events.md %}) — Full `EventArgs` reference for all floating and docking events.
-- [Layout Serialization Guide]({{ site.baseurl }}{% link guides/serialization.md %}) — How floating windows and `IsDetached` panels are persisted.
+- [Controls API Reference](../api-reference/controls.md) — Member tables for `LayoutFloatingWindowControl`, `DetachedAnchorableWindow`, `OverlayWindow`, and `LayoutAnchorableItem`.
+- [DockingManager API Reference](../api-reference/docking-manager.md) — Global windowing switches and detached/floating management methods.
+- [Events API Reference](../api-reference/events.md) — Full `EventArgs` reference for all floating and docking events.
+- [Known Engine Quirks](../api-reference/known-engine-quirks.md) — `KQ-03`–`KQ-05`, `KQ-09`, and `KQ-17` floating/docking behavior notes.
+- [Layout Serialization Guide](../guides/serialization.md) — How floating windows and `IsDetached` panels are persisted.

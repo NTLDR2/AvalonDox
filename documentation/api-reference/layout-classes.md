@@ -9,6 +9,21 @@ description: "Complete API reference for AvalonDock.Layout classes, enums, exten
 # Layout Classes
 {: .no_toc }
 
+<!-- fork-guardrails:start -->
+
+{: .warning }
+> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+>
+> - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
+> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
+> - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
+> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+
+<!-- fork-guardrails:end -->
+
 All layout tree classes, enums, traversal extension methods, and structural interfaces reside in `AvalonDock.Layout` (with `ILayoutEngine` and `DefaultLayoutEngine` in `AvalonDock`).
 {: .fs-6 .fw-300 }
 
@@ -21,6 +36,8 @@ All layout tree classes, enums, traversal extension methods, and structural inte
 ---
 
 ## Exact Class Inheritance Hierarchy
+
+**Source:** `source/Components/AvalonDock/Layout/LayoutElement.cs`, `source/Components/AvalonDock/Layout/LayoutGroup.cs`, `source/Components/AvalonDock/Layout/LayoutRoot.cs`
 
 ```text
 System.Windows.DependencyObject
@@ -45,60 +62,68 @@ System.Windows.DependencyObject
 ```
 
 {: .note }
-`LayoutRoot` and `LayoutFloatingWindow` inherit directly from `LayoutElement` (implementing `ILayoutContainer`), **not** from `LayoutGroup<T>`.
+> - `LayoutRoot` and `LayoutFloatingWindow` inherit directly from `LayoutElement` (implementing `ILayoutContainer`), **not** from `LayoutGroup<T>`.
+> - `LayoutElement`, `LayoutGroup<T>`, and `LayoutContent` declare `internal` constructors, so custom subclasses outside `AvalonDock.dll` must inherit from concrete leaf classes (`LayoutDocument`, `LayoutAnchorable`, `LayoutPanel`, etc.) if needed.
+> - In MVVM applications (`DockLayout` + `IDockLayoutService` or Caliburn.Micro `Conductor<T>`), open, activate, and close items through your ViewModels rather than mutating `Children` collections directly; see [Caliburn.Micro Integration](../guides/caliburn-micro.md).
 
 ---
 
 ## `LayoutElement` (Abstract Base)
 
+**Source:** `source/Components/AvalonDock/Layout/LayoutElement.cs`
+
 Base class for every node in the layout tree.
 
-| Member | Type | Description |
-|:-------|:-----|:------------|
-| `Parent` | `ILayoutContainer` | Parent container (`null` on `LayoutRoot` or detached elements). Changing `Parent` fires `LayoutRoot.Updated`. |
-| `Root` | `ILayoutRoot` | Walks `Parent` pointers up to the owning `LayoutRoot` (or `null` if unparented). |
-| `PropertyChanging` / `PropertyChanged` | `event` | Standard `INotifyPropertyChanging` and `INotifyPropertyChanged` notifications. |
-| `FixCachedRootOnDeserialize()` | `void` | Refreshes cached root reference after deserialization. |
+| Member | Type | Access | Description |
+|:-------|:-----|:-------|:------------|
+| `Parent` | `ILayoutContainer` | `get; set` | Parent container (`null` on `LayoutRoot` or detached elements). Attaching or re-parenting an element inside a `LayoutRoot` fires `LayoutRoot.Updated`; detaching (`Parent = null`) does **not** fire `Updated` ([KQ-15](known-engine-quirks.md#kq-15)). |
+| `Root` | `ILayoutRoot` | `get` | Walks `Parent` pointers up to the owning `LayoutRoot` (or `null` if unparented). |
+| `PropertyChanging` / `PropertyChanged` | `event` | — | Standard `INotifyPropertyChanging` and `INotifyPropertyChanged` notifications. |
+| `FixCachedRootOnDeserialize()` | `void` | method | Refreshes cached root reference after deserialization. |
 
 ---
 
 ## `LayoutRoot`
 
+**Source:** `source/Components/AvalonDock/Layout/LayoutRoot.cs`
+
 Root container of the layout tree (`[ContentProperty(nameof(RootPanel))]`).
 
-| Property | Type | Description |
-|:---------|:-----|:------------|
-| `Manager` | `DockingManager` | Owning `DockingManager` (read-only publicly; assigned when set on `DockingManager.Layout`). |
-| `RootPanel` | `LayoutPanel` | Primary docked panel tree. Assigning `null` initializes a new `LayoutPanel(new LayoutDocumentPane())`. |
-| `TopSide` / `BottomSide` / `LeftSide` / `RightSide` | `LayoutAnchorSide` | Auto-hide edge containers initialized automatically by the constructor. |
-| `FloatingWindows` | `ObservableCollection<LayoutFloatingWindow>` | Active `LayoutDocumentFloatingWindow` and `LayoutAnchorableFloatingWindow` models. |
-| `Hidden` | `ObservableCollection<LayoutAnchorable>` | Hidden tool windows (`IsHidden == true`). |
-| `ActiveContent` | `LayoutContent` | Currently focused `LayoutDocument` or `LayoutAnchorable`. |
-| `LastFocusedDocument` | `LayoutContent` | Most recently active document-well item (read-only). |
-| `Children` / `ChildrenCount` | `IEnumerable<ILayoutElement>` / `int` | Enumerates `RootPanel`, `FloatingWindows`, all 4 `LayoutAnchorSide`s, and `Hidden`. |
+| Property | Type | Access | Description |
+|:---------|:-----|:-------|:------------|
+| `Manager` | `DockingManager` | `get` (`internal set`) | Owning `DockingManager` (assigned when set on `DockingManager.Layout`). |
+| `RootPanel` | `LayoutPanel` | `get; set` | Primary docked panel tree. Assigning `null` initializes a new `LayoutPanel(new LayoutDocumentPane())`. |
+| `TopSide` / `BottomSide` / `LeftSide` / `RightSide` | `LayoutAnchorSide` | `get; set` | Auto-hide edge containers initialized automatically by the constructor. |
+| `FloatingWindows` | `ObservableCollection<LayoutFloatingWindow>` | `get` | Active `LayoutDocumentFloatingWindow` and `LayoutAnchorableFloatingWindow` models. |
+| `Hidden` | `ObservableCollection<LayoutAnchorable>` | `get` | Hidden tool windows (`IsHidden == true`). |
+| `ActiveContent` | `LayoutContent` | `get; set` | Currently focused `LayoutDocument` or `LayoutAnchorable`. |
+| `LastFocusedDocument` | `LayoutContent` | `get` | Most recently active document-well item. |
+| `Children` / `ChildrenCount` | `IEnumerable<ILayoutElement>` / `int` | `get` | Enumerates `RootPanel`, `FloatingWindows`, all 4 `LayoutAnchorSide`s, and `Hidden`. |
 
 | Method / Event | Signature | Description |
 |:---------------|:----------|:------------|
-| `CollectGarbage()` | `void` | Removes empty panes, groups, panels, floating windows, and stale `PreviousContainer` references while preserving at least one main-window `LayoutDocumentPane`. |
+| `CollectGarbage()` | `void` | Removes empty panes, pane groups, panels, floating windows, and stale `PreviousContainer` references while preserving at least one main-window `LayoutDocumentPane` (re-homing the last floating document pane into the main window if needed). |
 | `RemoveChild(ILayoutElement)` / `ReplaceChild(old, new)` | `void` | `ILayoutContainer` child management. |
-| `Updated` | `event EventHandler` | Raised whenever structural parent links change within this `LayoutRoot`. |
-| `ElementAdded` / `ElementRemoved` | `event EventHandler<LayoutElementEventArgs>` | Raised when an element enters or leaves this `LayoutRoot`. |
+| `Updated` | `event EventHandler` | Raised when an element's `Parent` changes **and** its new `Root` is this `LayoutRoot`. Not raised when an element is detached (`Parent = null`); use `ElementRemoved` to observe removals ([KQ-15](known-engine-quirks.md#kq-15)). |
+| `ElementAdded` / `ElementRemoved` | `event EventHandler<LayoutElementEventArgs>` | Raised when an element enters or leaves this `LayoutRoot` (`LayoutElementEventArgs.Element` exposes the affected `LayoutElement`). |
 
 ---
 
 ## Group & Positionable Base Classes
+
+**Source:** `source/Components/AvalonDock/Layout/LayoutGroupBase.cs`, `source/Components/AvalonDock/Layout/LayoutGroup.cs`, `source/Components/AvalonDock/Layout/LayoutPositionableGroup.cs`
 
 ### `LayoutGroupBase` & `LayoutGroup<T>`
 
 | Member | Type | Description |
 |:-------|:-----|:------------|
 | `Children` | `ObservableCollection<T>` | Typed child collection; adding an element automatically detaches it from its old parent and sets `element.Parent = this`. |
-| `ChildrenCount` | `int` | Number of direct children. |
-| `IsVisible` | `bool` | Computed visibility based on child visibility (`ComputeVisibility()`). |
+| `ChildrenCount` | `int` | Number of direct children (`get`). |
+| `IsVisible` | `bool` | Computed visibility based on child visibility (`ComputeVisibility()`, `get`). |
 | `MoveChild(oldIndex, newIndex)` | `void` | Reorders a child within `Children`. |
 | `IndexOfChild` / `InsertChildAt` / `RemoveChildAt` / `RemoveChild` / `ReplaceChild` / `ReplaceChildAt` | methods | `ILayoutGroup` / `ILayoutContainer` manipulation methods. |
 | `ChildrenCollectionChanged` | `event EventHandler` | Raised when `Children` changes directly. |
-| `ChildrenTreeChanged` | `event EventHandler<ChildrenTreeChangedEventArgs>` | Bubbles `DirectChildrenChanged` and `TreeChanged` notifications up ancestor groups. |
+| `ChildrenTreeChanged` | `event EventHandler<ChildrenTreeChangedEventArgs>` | Bubbles `ChildrenTreeChangedEventArgs` (`Change`: `DirectChildrenChanged` or `TreeChanged`) up ancestor groups. Note: `Add` actions raise `DirectChildrenChanged` on every ancestor group as well, whereas non-`Add` changes propagate `TreeChanged` to ancestors. |
 
 ### `LayoutPositionableGroup<T>`
 
@@ -109,17 +134,19 @@ Inherited by `LayoutPanel`, `LayoutDocumentPane`, `LayoutDocumentPaneGroup`, `La
 | `DockWidth` / `DockHeight` | `GridLength` | `1*` | Docked width and height (`Pixel`, `Star`, or `Auto`). |
 | `DockMinWidth` / `DockMinHeight` | `double` | `25.0` | Minimum docked pixel dimensions. |
 | `FixedDockWidth` / `FixedDockHeight` | `double` | — | Effective pixel size clamped to `DockMinWidth` / `DockMinHeight`. |
-| `ResizableAbsoluteDockWidth` / `ResizableAbsoluteDockHeight` | `double` | `0.0` | Runtime pixel dimensions adjusted during splitter drags. |
+| `ResizableAbsoluteDockWidth` / `ResizableAbsoluteDockHeight` | `double` | `0.0` | Runtime pixel dimensions adjusted by `LayoutGridControl<T>.AdjustFixedChildrenPanelSizes` when container space shrinks below preferred size (active only when `DockWidth` / `DockHeight` is `Pixel`/`IsAbsolute`; splitter drags update `DockWidth` / `DockHeight` directly). |
 | `CalculatedDockMinWidth()` / `CalculatedDockMinHeight()` | `double` | — | Effective minimum width/height accounting for visible children and splitter thickness. |
 | `FloatingLeft` / `FloatingTop` / `FloatingWidth` / `FloatingHeight` | `double` | `0.0` | Saved/active floating window geometry. |
 | `IsMaximized` | `bool` | `false` | Whether the floating window for this group is maximized. |
 | `AllowDuplicateContent` | `bool` | `true` | Whether duplicate content items are permitted. |
 | `CanRepositionItems` | `bool` | `true` | Whether child tabs can be reordered by dragging. |
-| `FloatingPropertiesUpdated` | `event EventHandler` | — | Raised when monitor-clamping updates floating bounds. |
+| `FloatingPropertiesUpdated` | `event EventHandler` | — | Raised when `KeepInsideNearestMonitor` clamps off-screen `RootPanel` bounds on floating-window creation, and when `LayoutFloatingWindowControl` updates bounds or `IsMaximized` on resize, move completion (`WM_EXITSIZEMOVE`), or `IsMaximized` changes. |
 
 ---
 
 ## `LayoutPanel`
+
+**Source:** `source/Components/AvalonDock/Layout/LayoutPanel.cs`
 
 Primary structural split container (`[ContentProperty(nameof(Children))]`).
 
@@ -134,82 +161,152 @@ Primary structural split container (`[ContentProperty(nameof(Children))]`).
 
 ## `LayoutContent`, `LayoutDocument` & `LayoutAnchorable`
 
+**Source:** `source/Components/AvalonDock/Layout/LayoutContent.cs`, `source/Components/AvalonDock/Layout/LayoutDocument.cs`, `source/Components/AvalonDock/Layout/LayoutAnchorable.cs`
+
 ### `LayoutContent` (Abstract Base)
 
-`[ContentProperty(nameof(Content))]` — shared by `LayoutDocument` and `LayoutAnchorable`.
+`[ContentProperty(nameof(Content))]` — shared by `LayoutDocument` and `LayoutAnchorable`. `LayoutDtoMapper` persists `Title`, `ContentId`, `IsSelected`, `IsLastFocusedDocument`, `FloatingLeft`/`Top`/`Width`/`Height`, `IsMaximized`, `CanClose`, `CanFloat`, `CanShowOnHover`, `LastActivationTimeStamp`, `PreviousContainerId`, and `PreviousContainerIndex`; runtime-only members are noted below.
 
 | Property | Type | Default | Description |
 |:---------|:-----|:--------|:------------|
-| `Title` | `string` (DP) | `null` | Display title on tabs and headers. |
-| `ContentId` | `string` (DP) | `null` | Serialization identifier (falls back to `FrameworkElement.Name` when `Content` is a named `FrameworkElement`). |
-| `Content` | `object` | `null` | Hosted `UIElement` or MVVM ViewModel. |
-| `IconSource` | `ImageSource` | `null` | Optional tab/header icon. |
-| `ToolTip` | `object` | `null` | Tab tooltip. |
-| `IsActive` | `bool` | `false` | Whether this item is the active content of `LayoutRoot`. |
-| `IsSelected` | `bool` | `false` | Whether this item is selected in its parent pane. |
-| `IsLastFocusedDocument` | `bool` | `false` | Read-only; `true` for `LayoutRoot.LastFocusedDocument`. |
-| `IsFloating` | `bool` | — | Read-only; `true` when parented inside a `LayoutFloatingWindow`. |
-| `IsEnabled` | `bool` | `true` | Whether the tab can be selected/activated. |
-| `CanClose` | `bool` | `true` (`LayoutDocument`), `false` (`LayoutAnchorable`) | Whether closing is permitted. |
-| `CanFloat` | `bool` | `true` | Whether tearing off into a floating window is permitted. |
-| `CanShowOnHover` | `bool` | `true` | Whether hovering an auto-hide tab expands the flyout. |
-| `FloatingLeft` / `FloatingTop` / `FloatingWidth` / `FloatingHeight` | `double` | `0.0` | Floating (and detached) window coordinates and size. |
-| `IsMaximized` | `bool` | `false` | Maximized state when floating or detached. |
-| `LastActivationTimeStamp` | `DateTime?` | `null` | Timestamp updated whenever `IsActive` becomes `true` (orders `Ctrl+Tab` navigation). |
-| `PreviousContainerIndex` | `int` | `-1` | Tab index inside `PreviousContainer`. |
-| `TabItem` | `LayoutDocumentTabItem` | `null` | Associated document tab visual (read-only publicly). |
+| `Title` | `string` (DP) | `null` | Display title on tabs and headers (persisted). |
+| `ContentId` | `string` (DP) | `null` | Serialization identifier (persisted; falls back to `FrameworkElement.Name` when `Content` is a named `FrameworkElement`; see [KQ-08](known-engine-quirks.md#kq-08) for MVVM bindings). |
+| `Content` | `object` | `null` | Hosted `UIElement` or MVVM ViewModel (runtime-only; re-linked via `ContentId` on restore). |
+| `IconSource` | `ImageSource` | `null` | Optional tab/header icon (runtime-only). |
+| `ToolTip` | `object` | `null` | Tab tooltip (**not serialized in v5**; bind in XAML styles or ViewModels). |
+| `IsActive` | `bool` | `false` | Whether this item is the active content of `LayoutRoot` (runtime-only; active document restore uses `IsLastFocusedDocument`). |
+| `IsSelected` | `bool` | `false` | Whether this item is selected in its parent pane (persisted). |
+| `IsLastFocusedDocument` | `bool` | `false` | Read-only (`get`); `true` for `LayoutRoot.LastFocusedDocument` (persisted). |
+| `IsFloating` | `bool` | — | Read-only (`get`); `true` when parented inside a `LayoutFloatingWindow`. |
+| `IsEnabled` | `bool` | `true` | Whether the tab can be selected/activated (runtime-only; not serialized). |
+| `CanClose` | `bool` | `true` (`LayoutDocument`), `false` (`LayoutAnchorable`) | Whether closing is permitted (persisted). |
+| `CanFloat` | `bool` | `true` | Whether tearing off into a floating window is permitted (persisted; see [KQ-09](known-engine-quirks.md#kq-09) for MVVM). |
+| `CanShowOnHover` | `bool` | `true` | Whether hovering an auto-hide tab expands the flyout (persisted). |
+| `FloatingLeft` / `FloatingTop` / `FloatingWidth` / `FloatingHeight` | `double` | `0.0` | Floating (and detached) window coordinates and size (persisted). |
+| `IsMaximized` | `bool` | `false` | Maximized state when floating or detached (persisted). |
+| `LastActivationTimeStamp` | `DateTime?` | `null` | Timestamp updated whenever `IsActive` becomes `true` (persisted; orders `Ctrl+Tab` navigation). |
+| `PreviousContainerIndex` | `int` | `-1` | Tab index inside `PreviousContainer` (persisted when `PreviousContainerId` is set). |
+| `TabItem` | `LayoutDocumentTabItem` | `null` | Associated document tab visual (`get`, `internal set`; runtime-only). |
+
+*(Note: `PreviousContainer` and `PreviousContainerId` are `protected` on `LayoutContent` and exposed publicly via explicit `ILayoutPreviousContainer` implementation.)*
 
 | Method | Signature | Description |
 |:-------|:----------|:------------|
-| `Float()` | `void` | Tears the item off into a `LayoutFloatingWindowControl` (subject to `AllowFloatingWindows` and `CanFloat`). |
-| `Dock()` | `void` | Returns a floating item to its `PreviousContainer` (or docks via `InternalDock()`), raising `DockingManager.ContentDocked`. |
-| `DockAsDocument()` | `void` | Docks the item as a tab inside a main-window `LayoutDocumentPane`, raising `ContentDocked` if previously floating. |
+| `Float()` | `void` | If `PreviousContainer` is already inside a `LayoutFloatingWindow`, swaps the item back into that container directly; otherwise starts a new floating window via `DockingManager` (gated by `AllowFloatingWindows`, `CanFloat`, and the cancellable `ContentFloating` event; see also [KQ-04](known-engine-quirks.md#kq-04)). |
+| `Dock()` | `void` | Returns a floating item to its `PreviousContainer` (or docks via `InternalDock()`), raising `DockingManager.ContentDocked` without raising `ContentDocking` ([KQ-03](known-engine-quirks.md#kq-03)). |
+| `DockAsDocument()` | `void` | Docks the item as a tab inside a main-window `LayoutDocumentPane`, raising `ContentDocked` (without `ContentDocking`, [KQ-03](known-engine-quirks.md#kq-03)) if previously floating. |
 | `Close()` | `abstract void` | Closes the item (invokes `DockingManager` close pipeline when attached to a manager). |
 | `CompareTo(LayoutContent other)` | `int` | Compares `Content` if `IComparable`, otherwise compares `Title`. |
+
+| Event | Signature | Description |
+|:------|:----------|:------------|
+| `Closing` | `event EventHandler<CancelEventArgs>` | Raised before the item closes; set `e.Cancel = true` to veto. |
+| `Closed` | `event EventHandler` | Raised after the item has closed. |
+| `IsSelectedChanged` | `event EventHandler` | Raised when `IsSelected` changes. |
+| `IsActiveChanged` | `event EventHandler` | Raised when `IsActive` changes. |
+| `FloatingPropertiesUpdated` | `event EventHandler` | Raised when floating window bounds or maximized state are updated. |
 
 ### `LayoutDocument`
 
 | Member | Type | Default | Description |
 |:-------|:-----|:--------|:------------|
-| `Description` | `string` | `null` | Extended description (persisted in DTOs and shown in `NavigatorWindow`). |
-| `CanMove` | `bool` | `true` | Whether the document tab can be dragged/reordered. |
-| `CanHide` | `bool` | `false` | Read-only `false`. |
-| `IsVisible` | `bool` | `true` | Read-only `true` while open. |
+| `Description` | `string` | `null` | Extended description (persisted in `LayoutDocumentDto` and shown in `NavigatorWindow`). |
+| `CanMove` | `bool` | `true` | Whether the document tab can be dragged/reordered (persisted). |
+| `CanHide` | `bool` | `false` | Read-only (`get`) `false`. |
+| `IsVisible` | `bool` | `true` | Publicly read-only (`get`, `internal set`); mirrors `LayoutDocumentItem.Visibility == Visibility.Visible` (default `true`, so a `Visibility` setter in `LayoutItemContainerStyle` can set it to `false` while the document remains open). |
 | `Close()` | `void` | — | Raises `DocumentClosing` / `Closing`, removes from pane, and raises `DocumentClosed` / `Closed`. |
 
 ### `LayoutAnchorable`
 
 | Member | Type | Default | Description |
 |:-------|:-----|:--------|:------------|
-| `CanHide` | `bool` | `true` | Whether hiding into `LayoutRoot.Hidden` is allowed. |
-| `CanAutoHide` | `bool` | `true` | Whether auto-hiding onto a `LayoutAnchorSide` is allowed. |
-| `CanDockAsTabbedDocument` | `bool` | `true` | Whether docking into a `LayoutDocumentPane` is allowed. |
-| `CanMove` | `bool` | `true` | Whether dragging/repositioning is allowed. |
-| `AutoHideWidth` / `AutoHideHeight` | `double` | `0.0` | Flyout size when auto-hidden. |
-| `AutoHideMinWidth` / `AutoHideMinHeight` | `double` | `100.0` | Minimum flyout dimensions (`>= 0`). |
+| `CanHide` | `bool` | `true` | Whether hiding into `LayoutRoot.Hidden` is allowed (persisted). |
+| `CanAutoHide` | `bool` | `true` | Whether auto-hiding onto a `LayoutAnchorSide` is allowed (persisted). |
+| `CanDockAsTabbedDocument` | `bool` | `true` | Whether docking into a `LayoutDocumentPane` is allowed (persisted). |
+| `CanMove` | `bool` | `true` | Whether dragging/repositioning is allowed (persisted; set on `LayoutAnchorable` rather than `LayoutAnchorableItem` due to [KQ-01](known-engine-quirks.md#kq-01)). |
+| `AutoHideWidth` / `AutoHideHeight` | `double` | `0.0` | Flyout size when auto-hidden (persisted). When `0.0`, the flyout uses `AutoHideMinWidth` / `AutoHideMinHeight`; assigning any value clamps it up to `Math.Max(value, AutoHideMin*)`. |
+| `AutoHideMinWidth` / `AutoHideMinHeight` | `double` | `100.0` | Minimum flyout dimensions (`>= 0`, persisted; negative values throw `ArgumentOutOfRangeException`). |
 | `IsVisible` | `bool` | — | `true` when parented outside `LayoutRoot.Hidden`; setter calls `Show()` or `Hide()`. |
-| `IsHidden` | `bool` | — | Read-only; `true` when parked in `LayoutRoot.Hidden`. |
-| `IsAutoHidden` | `bool` | — | Read-only; `true` when inside a `LayoutAnchorGroup`. |
-| `IsDetached` | `bool` | `false` | `true` when hosted in a standalone `DetachedAnchorableWindow` (persisted across serialization). |
+| `IsHidden` | `bool` | — | Read-only (`get`); `true` when parked in `LayoutRoot.Hidden`. |
+| `IsAutoHidden` | `bool` | — | Read-only (`get`); `true` when inside a `LayoutAnchorGroup`. |
+| `IsDetached` | `bool` | `false` | Persisted flag maintained by `DockingManager.DetachAnchorableToWindow` / `ReattachAnchorable` when hosted in a standalone `DetachedAnchorableWindow` (setting `IsDetached` manually does not open or close a window). |
 | `AddToLayout(DockingManager manager, AnchorableShowStrategy strategy)` | `void` | — | Inserts a **new unparented** anchorable (`!IsVisible && !IsHidden`) into `manager.Layout`. Throws `InvalidOperationException` if already visible or hidden. |
-| `Show()` | `void` | — | Restores a **hidden** anchorable (`IsHidden == true`) to `PreviousContainer` or an existing/new docked `LayoutAnchorablePane`. |
-| `Hide()` | `void` | — | Hides via `DockingManager` (`AnchorableHiding` / `AnchorableHidden`) or `HideAnchorable(true)`. |
-| `HideAnchorable(bool cancelable)` | `bool` | — | Moves into `LayoutRoot.Hidden`, optionally raising `LayoutAnchorable.Hiding`. |
+| `Show()` | `void` | — | Restores a **hidden** anchorable (`IsHidden == true`) via `ILayoutUpdateStrategy.BeforeInsertAnchorable` / `AfterInsertAnchorable`, `PreviousContainer`, or an existing/new docked `LayoutAnchorablePane` (no-op if already `IsVisible`; throws `InvalidOperationException` if unparented—use `AddToLayout` instead; see also [KQ-13](known-engine-quirks.md#kq-13)). |
+| `Hide()` | `void` | — | When attached to a `DockingManager`, runs `ExecuteHideCommand` (reattaches if in a `DetachedAnchorableWindow`, raises `AnchorableHiding` where `CloseInsteadOfHide = true` redirects to close and `Cancel = true` vetoes, then calls `HideAnchorable(true)` and raises `AnchorableHidden`); otherwise calls `HideAnchorable(true)`. |
+| `HideAnchorable(bool cancelable)` | `bool` | — | Moves a visible anchorable into `LayoutRoot.Hidden`, optionally raising `LayoutAnchorable.Hiding`. |
 | `RemoveFromLayout()` | `void` | — | Detaches from both visible containers and `LayoutRoot.Hidden` without raising close events or disturbing auto-hidden siblings. |
-| `ParkInHidden()` | `void` | — | Parks an unresolved anchorable in `LayoutRoot.Hidden` during deserialization (`UnresolvedContentHandling.Hide`): clears `IsDetached` and calls `HideAnchorable(false)` only when `!IsHidden`, leaving selection/activation untouched. |
+| `ParkInHidden()` | `void` | — | Deserialization helper (`UnresolvedContentHandling.Hide`) for anchorables **already in the layout tree**: clears `IsDetached` and calls `HideAnchorable(false)` when `!IsHidden`, leaving selection/activation untouched. |
 | `ToggleAutoHide()` | `void` | — | Toggles auto-hide for **all tabs** in the parent `LayoutAnchorablePane` or `LayoutAnchorGroup`. |
 | `ToggleSingleAutoHide()` | `void` | — | Toggles auto-hide for **only this anchorable**, leaving sibling tabs in place. |
+
+| Event | Signature | Description |
+|:------|:----------|:------------|
+| `Hiding` | `event EventHandler<CancelEventArgs>` | Raised by `HideAnchorable(cancelable: true)` before moving into `LayoutRoot.Hidden`; set `e.Cancel = true` to veto. |
+| `IsVisibleChanged` | `event EventHandler` | Raised on every `Parent` change (even when `IsVisible` stays `true`) and again on `Hide`/`Show`; re-read `IsVisible` in the handler. |
+
+### Minimal XAML & `AddToLayout` vs `Show()` Example
+
+```xml
+<UserControl x:Class="MyApp.Views.DockHostView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock">
+
+    <avalonDock:DockingManager x:Name="DockManager">
+        <avalonDock:LayoutRoot>
+            <avalonDock:LayoutPanel Orientation="Horizontal">
+                <avalonDock:LayoutAnchorablePane DockWidth="240">
+                    <avalonDock:LayoutAnchorable Title="Explorer" ContentId="explorer" />
+                </avalonDock:LayoutAnchorablePane>
+                <avalonDock:LayoutDocumentPane>
+                    <avalonDock:LayoutDocument Title="Welcome" ContentId="welcome" />
+                </avalonDock:LayoutDocumentPane>
+            </avalonDock:LayoutPanel>
+        </avalonDock:LayoutRoot>
+    </avalonDock:DockingManager>
+</UserControl>
+```
+
+```csharp
+using AvalonDock;
+using AvalonDock.Layout;
+
+namespace MyApp.Services;
+
+public static class AnchorableHelpers
+{
+    public static void OpenOrRestoreTool(DockingManager manager, LayoutAnchorable tool)
+    {
+        if (tool.IsVisible)
+        {
+            tool.IsActive = true;
+        }
+        else if (tool.IsHidden)
+        {
+            // Already parked in manager.Layout.Hidden -> restore it:
+            tool.Show();
+        }
+        else
+        {
+            // Brand-new unparented LayoutAnchorable -> insert into manager.Layout:
+            tool.AddToLayout(manager, AnchorableShowStrategy.Right);
+        }
+    }
+}
+```
 
 ---
 
 ## Pane, Side & Floating Window Classes
+
+**Source:** `source/Components/AvalonDock/Layout/LayoutDocumentPane.cs`, `source/Components/AvalonDock/Layout/LayoutAnchorablePane.cs`, `source/Components/AvalonDock/Layout/LayoutAnchorSide.cs`, `source/Components/AvalonDock/Layout/LayoutAnchorGroup.cs`, `source/Components/AvalonDock/Layout/LayoutFloatingWindow.cs`
 
 ### `LayoutDocumentPane` & `LayoutAnchorablePane`
 
 | Class | Key Members |
 |:------|:------------|
 | `LayoutDocumentPane` | `LayoutDocumentPane()`, `LayoutDocumentPane(LayoutContent firstChild)`, `Children` (`ObservableCollection<LayoutContent>`), `ChildrenSorted` (`IEnumerable<LayoutContent>`), `ShowHeader` (`bool`, default `true`), `SelectedContentIndex` (`int`), `SelectedContent` (`LayoutContent`), `IsHostedInFloatingWindow` (`bool`), `IsDirectlyHostedInFloatingWindow` (`bool`), `IndexOf(LayoutContent)`. |
-| `LayoutAnchorablePane` | `LayoutAnchorablePane()`, `LayoutAnchorablePane(LayoutAnchorable anchorable)`, `Children` (`ObservableCollection<LayoutAnchorable>`), `Name` (`string`), `CanHide` (`bool`), `CanClose` (`bool`), `SelectedContentIndex` (`int`), `SelectedContent` (`LayoutContent`), `IsHostedInFloatingWindow` (`bool`), `IsDirectlyHostedInFloatingWindow` (`bool`), `IndexOf(LayoutContent)`. |
+| `LayoutAnchorablePane` | `LayoutAnchorablePane()`, `LayoutAnchorablePane(LayoutAnchorable anchorable)`, `Children` (`ObservableCollection<LayoutAnchorable>`), `Name` (`string`), `CanHide` (`bool`, read-only: `Children.All(a => a.CanHide)`), `CanClose` (`bool`, read-only: `Children.All(a => a.CanClose)`), `SelectedContentIndex` (`int`), `SelectedContent` (`LayoutContent`), `IsHostedInFloatingWindow` (`bool`, read-only), `IsDirectlyHostedInFloatingWindow` (`bool`, read-only), `IndexOf(LayoutContent)`. |
 
 ### `LayoutDocumentPaneGroup` & `LayoutAnchorablePaneGroup`
 
@@ -218,8 +315,8 @@ Primary structural split container (`[ContentProperty(nameof(Children))]`).
 
 ### `LayoutAnchorSide` & `LayoutAnchorGroup`
 
-- **`LayoutAnchorSide`** — `Side` (`AnchorSide`: `Left`, `Top`, `Right`, `Bottom`), `Children` (`ObservableCollection<LayoutAnchorGroup>`).
-- **`LayoutAnchorGroup`** — `Children` (`ObservableCollection<LayoutAnchorable>`); implements `ILayoutPreviousContainer` and `ILayoutPaneSerializable` so the group remembers the `LayoutAnchorablePane` it was unpinned from across save/restore.
+- **`LayoutAnchorSide`** — `Side` (`AnchorSide`, read-only / `private set`: automatically updated from whichever `LayoutRoot` slot `LeftSide`, `TopSide`, `RightSide`, or `BottomSide` holds it), `Children` (`ObservableCollection<LayoutAnchorGroup>`).
+- **`LayoutAnchorGroup`** — `Children` (`ObservableCollection<LayoutAnchorable>`); implements `ILayoutPreviousContainer` and `ILayoutPaneSerializable` **explicitly** (cast to the interface to read/write `PreviousContainer`, `PreviousContainerId`, or `Id`) so the group remembers the `LayoutAnchorablePane` it was unpinned from across save/restore.
 
 ### `LayoutFloatingWindow`, `LayoutDocumentFloatingWindow` & `LayoutAnchorableFloatingWindow`
 
@@ -231,13 +328,15 @@ Primary structural split container (`[ContentProperty(nameof(Children))]`).
 
 ## Enums & Traversal Extensions (`AvalonDock.Layout`)
 
+**Source:** `source/Components/AvalonDock/Layout/AnchorSide.cs`, `source/Components/AvalonDock/Layout/AnchorableShowStrategy.cs`, `source/Components/AvalonDock/Layout/Extensions.cs`
+
 ### Enums
 
 | Enum | Values | Description |
 |:-----|:-------|:------------|
 | `AnchorSide` | `Left`, `Top`, `Right`, `Bottom` | Identifies which edge of `LayoutRoot` an anchor side or pane belongs to. |
 | `AnchorableShowStrategy` (`[Flags]`) | `Most = 0x01`, `Left = 0x02`, `Right = 0x04`, `Top = 0x10`, `Bottom = 0x20` | Placement flags passed to `LayoutAnchorable.AddToLayout(dockManager, strategy)`. Combine `Most` with a side flag to force a new outer pane. |
-| `ChildrenTreeChange` | `DirectChildrenChanged`, `TreeChanged` | Indicates whether `LayoutGroupBase.ChildrenTreeChanged` originated on this group or a descendant group. |
+| `ChildrenTreeChange` | `DirectChildrenChanged`, `TreeChanged` | Reported via `ChildrenTreeChangedEventArgs.Change` on `LayoutGroupBase.ChildrenTreeChanged`. Note: `Add` operations report `DirectChildrenChanged` on every ancestor group as well; non-`Add` operations report `DirectChildrenChanged` on the modified group and `TreeChanged` on ancestors. |
 
 ### `AvalonDock.Layout.Extensions`
 
@@ -254,7 +353,11 @@ Primary structural split container (`[ContentProperty(nameof(Children))]`).
 
 ## `ILayoutEngine` & Public Layout Interfaces
 
+**Source:** `source/Components/AvalonDock/ILayoutEngine.cs`, `source/Components/AvalonDock/DefaultLayoutEngine.cs`, `source/Components/AvalonDock/Layout/ILayoutUpdateStrategy.cs`
+
 ### `AvalonDock.ILayoutEngine` (Implemented by `DefaultLayoutEngine` and `ToggleLayoutEngine`)
+
+`DockingManager.LayoutEngine` (`public virtual ILayoutEngine LayoutEngine { get; }`) returns `DefaultLayoutEngine` by default, and `ToggleDockingManager` overrides it to return `ToggleLayoutEngine` (which adds 6-zone methods such as `InsertPaneForZone` and `FixSplitOrientationForZone`; see [ToggleDockingManager](toggle-docking-manager.md#togglelayoutengine--togglelayoutstrategy)). Subclass `DockingManager` or `ToggleDockingManager` and override `LayoutEngine` to supply a custom implementation.
 
 | Method | Signature | Description |
 |:-------|:----------|:------------|
@@ -281,8 +384,8 @@ Primary structural split container (`[ContentProperty(nameof(Children))]`).
 | `ILayoutContentElement` | Exposes a hosted WPF `FrameworkElement Content { get; }`. |
 | `ILayoutControl` | Implemented by visual `AvalonDock.Controls` classes (`ILayoutElement Model { get; }`). |
 | `ILayoutRoot` | Root contract (`Manager`, `RootPanel`, 4 `LayoutAnchorSide`s, `ActiveContent`, `FloatingWindows`, `Hidden`, `CollectGarbage()`). |
-| `ILayoutUpdateStrategy` | Placement hooks (`BeforeInsertAnchorable`, `AfterInsertAnchorable`, `BeforeInsertDocument`, `AfterInsertDocument`). |
-| `ILayoutPreviousContainer` | Tracks `PreviousContainer` and `PreviousContainerId` for re-docking and `Show()`. |
-| `ILayoutPaneSerializable` | Assigns a persistent `string Id { get; set; }` to panes referenced by `PreviousContainerId`. |
+| `ILayoutUpdateStrategy` | Placement hooks invoked when inserting anchorables or documents: `bool BeforeInsertAnchorable(LayoutRoot layout, LayoutAnchorable anchorableToShow, ILayoutContainer destinationContainer)`, `void AfterInsertAnchorable(LayoutRoot layout, LayoutAnchorable anchorableShown)`, `bool BeforeInsertDocument(LayoutRoot layout, LayoutDocument anchorableToShow, ILayoutContainer destinationContainer)`, and `void AfterInsertDocument(LayoutRoot layout, LayoutDocument anchorableShown)`. Returning `true` from a `BeforeInsert*` method indicates the strategy handled placement itself and skips AvalonDock's default insertion; returning `false` falls back to default placement. |
+| `ILayoutPreviousContainer` | Tracks `ILayoutContainer PreviousContainer { get; set; }` and `string PreviousContainerId { get; set; }` for re-docking and `Show()`. Implemented **explicitly** on `LayoutContent` and `LayoutAnchorGroup` (requires an `(ILayoutPreviousContainer)` cast). |
+| `ILayoutPaneSerializable` | Assigns a persistent `string Id { get; set; }` to panes/groups referenced by `PreviousContainerId`. Implemented **explicitly** on `LayoutDocumentPane`, `LayoutAnchorablePane`, and `LayoutAnchorGroup` (requires an `(ILayoutPaneSerializable)` cast). |
 | `ILayoutElementWithVisibility` | Exposes `void ComputeVisibility()`. |
 | `IAdjustableSizeLayout` | Exposes `void AdjustFixedChildrenPanelSizes(Size? parentSize = null)`. |

@@ -2,36 +2,57 @@
 title: "Tutorial: Dependency Injection App"
 layout: default
 parent: Tutorials
-nav_order: 2
-description: "Deep-dive tutorial on building scalable, testable AvalonDock v5 applications with AddDockLayoutService and Microsoft.Extensions.DependencyInjection."
+nav_order: 4
+description: "Secondary container path: build and unit-test an AvalonDock v5 application with AddDockLayoutService and Microsoft.Extensions.DependencyInjection [2.1.1]."
 ---
 
-# Tutorial: Dependency Injection Deep Dive
+# Tutorial: Secondary Path — `Microsoft.Extensions.DependencyInjection`
 
-This tutorial builds on the [MVVM IDE Application tutorial]({{ site.baseurl }}{% link tutorials/mvvm-ide.md %}) and walks through every Dependency Injection registration pattern, options object, lifecycle hook, and unit-testing technique available in `Dirkster.AvalonDock.DependencyInjection`.
+<!-- fork-guardrails:start -->
+
+{: .warning }
+> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+>
+> - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
+> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
+> - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
+> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+
+<!-- fork-guardrails:end -->
+
+{: .important }
+> **Primary vs. Secondary Container Path:** For standard **Caliburn.Micro `6.0.15-beta`+** applications in this fork, use `BootstrapperBase` + `SimpleContainer` (see [Tutorial: MVVM IDE Application](mvvm-ide.md) and [Caliburn.Micro Integration](../guides/caliburn-micro.md) — where `SimpleContainer` constructs `new DockLayoutService(toolboxes)` and sets `Layout.AllowFloatingWindows` / `AllowDetachedWindows` directly without referencing `Microsoft.Extensions.DependencyInjection`). Use this tutorial when your host application intentionally uses **`IServiceCollection`** (`AvalonDock.DependencyInjection`) with the zero-dependency `AvalonDock.Mvvm` base classes.
 
 {: .tip }
-`Dirkster.AvalonDock.DependencyInjection` targets `Microsoft.Extensions.DependencyInjection.Abstractions` `2.1.1+`, so pairing it with `Microsoft.Extensions.DependencyInjection` `2.1.1` on `.NET Framework 4.8` adds **zero Microsoft OOB BCL DLLs** and requires **zero `.exe.config` binding redirects** (while hosts using `8.0.x` or `10.0.x` unify upward automatically).
+> `AvalonDock.DependencyInjection` pins **both** `Microsoft.Extensions.DependencyInjection` and `Microsoft.Extensions.DependencyInjection.Abstractions` to **`[2.1.1]`**. Map those two IDs to the vendored `source/vendor/nuget` feed in your `NuGet.Config` (see [Installation, Step 3](../getting-started/installation.md#step-3-restore-and-build)) so your application restores them from disk with **zero Microsoft OOB BCL DLLs** and **zero `.exe.config` binding redirects** on `net48`. Never reference a newer `Microsoft.Extensions.DependencyInjection*` version (`NU1608`).
 
 ---
 
 ## What You'll Learn
 
-- How `AddDockLayoutService(dock => ...)` wires up `IDockLayoutService`, `SideToggleManager`, `DockingOptions`, `ToggleDockOptions`, and `IToolbox` singletons in one call
-- Configuring manager-wide window policies (`ConfigureDocking`) and sidebar behavior (`ConfigureToggleDock`)
-- Registering parameterized toolboxes with `AddToolbox<T>(sp => ...)`
-- Disposing unmanaged toolbox resources cleanly on application shutdown
-- Unit-testing `MainViewModel` and `DockLayoutService` in isolation with NUnit (zero WPF window required)
+- How `AddDockLayoutService(dock => ...)` wires `IDockLayoutService`, `SideToggleManager`, `DockingOptions`, `ToggleDockOptions`, and `IToolbox` singletons in one call
+- What each `AddDockLayoutService` overload registers (and omits)
+- Registering container-constructed and factory-constructed toolboxes
+- Writing idempotent `IDisposable` toolboxes ([KQ-16](../api-reference/known-engine-quirks.md#kq-16))
+- Unit-testing `MainViewModel` and `DockLayoutService` headlessly without WPF
 
 ---
 
 ## Prerequisites
 
-```bash
-dotnet add package Dirkster.AvalonDock
-dotnet add package Dirkster.AvalonDock.Mvvm
-dotnet add package Dirkster.AvalonDock.DependencyInjection
-dotnet add package Dirkster.AvalonDock.Themes.Type3New
+Start from the [Canonical Consumer Project](../getting-started/installation.md#canonical-consumer-project) (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`, `<LangVersion>12</LangVersion>`, `<Nullable>enable</Nullable>`, `<ImplicitUsings>disable</ImplicitUsings>`):
+
+```xml
+<ItemGroup>
+  <ProjectReference Include="$(AvalonDockComponents)AvalonDock\AvalonDock.csproj" />
+  <ProjectReference Include="$(AvalonDockComponents)AvalonDock.Mvvm\AvalonDock.Mvvm.csproj" />
+  <!-- Brings Microsoft.Extensions.DependencyInjection + .Abstractions [2.1.1]; do not add them yourself. -->
+  <ProjectReference Include="$(AvalonDockComponents)AvalonDock.DependencyInjection\AvalonDock.DependencyInjection.csproj" />
+  <ProjectReference Include="$(AvalonDockComponents)AvalonDock.Themes.Type3New\AvalonDock.Themes.Type3New.csproj" />
+</ItemGroup>
 ```
 
 ---
@@ -40,164 +61,154 @@ dotnet add package Dirkster.AvalonDock.Themes.Type3New
 
 ### `IServiceCollection` Extension Methods
 
-| Method | Purpose |
-|:-------|:--------|
-| `AddDockLayoutService(Action<DockLayoutBuilder>)` | Primary v5 entry point: configures toolboxes + options and registers `IDockLayoutService`, `SideToggleManager`, `ToggleDockOptions`, and `DockingOptions` |
-| `AddDockLayoutService()` | Registers `IDockLayoutService` and `SideToggleManager` without a builder callback |
-| `AddDockLayoutService<TService>()` | Registers a custom `IDockLayoutService` implementation |
-| `AddAvalonDock<TFactory>(ServiceLifetime)` | Registers a custom `IFactory` implementation (`Singleton` by default) |
-| `AddAvalonDockSerializer<TSerializer>()` | Registers an `ILayoutSerializer` (such as `XmlLayoutSerializer` or a custom `LayoutSerializerBase` implementation) |
-| `AddAvalonDockState<TState>()` | Registers an `IDockState` layout state service |
-| `AddAvalonDockThemeManager<TThemeManager>()` | Registers an `IThemeManager` service |
-| `AddDockingManager(factory)` | Registers an `IDockingManager` instance factory |
-| `AddAutoHideManager<TAutoHide>()` | Registers an `IAutoHideManager` service |
-| `AddFloatingWindowService<TFloating>()` | Registers an `IFloatingWindowService` service |
-| `AddDragDropHandler<TDragDrop>()` | Registers a custom `IDragDropHandler` rule service |
-
-### `DockLayoutBuilder` Methods
-
-| Method | Purpose |
-|:-------|:--------|
-| `ConfigureDocking(Action<DockingOptions>?)` | Sets manager-wide `AllowFloatingWindows` and `AllowDetachedWindows` policies |
-| `ConfigureToggleDock(Action<ToggleDockOptions>?)` | Sets sidebar `ButtonSize`, `DefaultDockWidth`, `DefaultDockHeight`, `LayoutPriority`, header buttons, and inherited `DockingOptions` |
-| `AddToolbox<T>()` | Registers `T` as singleton for both `T` and `IToolbox` |
-| `AddToolbox<T>(Func<IServiceProvider, T>)` | Registers `T` via factory delegate as singleton for both `T` and `IToolbox` |
+| Method | Exact Registration Behavior |
+|:-------|:----------------------------|
+| `AddDockLayoutService(Action<DockLayoutBuilder>)` | Primary `IServiceCollection` entry point: configures toolboxes + options, registers `ToggleDockOptions`, `DockingOptions`, `IDockLayoutService`, and `SideToggleManager`, and copies `DockingOptions` onto `IDockLayoutService.Layout`. |
+| `AddDockLayoutService()` | Registers `IDockLayoutService` and `SideToggleManager` without a builder callback *(does not register `DockingOptions` or `ToggleDockOptions`)*. |
+| `AddDockLayoutService<TService>()` | Registers **only** `IDockLayoutService` (`TService`) *(omits `SideToggleManager` and options; does not apply `DockingOptions`)*. |
+| `AddAvalonDock<TFactory>(ServiceLifetime)` | Registers `TFactory` and `IFactory` (`Singleton` by default). |
+| `AddAvalonDockThemeManager<TThemeManager>()` | Registers `TThemeManager` and `IThemeManager` as one shared singleton. |
+| `AddDockingManager(factory)` | Registers an `IDockingManager` singleton factory. |
+| `AddAvalonDockSerializer<TSerializer>()` | Registers an `ILayoutSerializer` singleton *(for `XmlLayoutSerializer`, also register `AddDockingManager(sp => ...)` because its constructor requires `IDockingManager`)*. |
+| `AddAvalonDockState<TState>()`, `AddAutoHideManager<TAutoHide>()`, `AddFloatingWindowService<TFloating>()`, `AddDragDropHandler<TDragDrop>()` | Contract-only application abstractions *(not consumed by shipped AvalonDock controls)*. |
 
 ---
 
-## Step 1: Registration Patterns
+## Step 1: Define Self-Contained Toolbox and Document ViewModels
 
-### Parameterless Toolboxes
-
-Toolboxes with public constructors (including constructors that inject other DI services) use `AddToolbox<T>()`:
-
-```csharp
-services.AddDockLayoutService(dock =>
-{
-    dock.AddToolbox<SearchToolbox>();
-    dock.AddToolbox<ProblemsToolbox>();
-});
-```
-
-Because `AddToolbox<T>()` registers `T` first and maps `IToolbox => sp.GetRequiredService<T>()`, resolving either `IEnumerable<IToolbox>` or `SearchToolbox` returns the **exact same singleton instance**.
-
-### Factory-Constructed Toolboxes
-
-When a toolbox needs explicit constructor arguments or delegates not registered in DI, pass a factory lambda:
-
-```csharp
-services.AddDockLayoutService(dock =>
-{
-    dock.AddToolbox<FolderExplorerToolbox>(sp =>
-        new FolderExplorerToolbox(filePath => { /* initial callback */ }));
-});
-```
-
-### Options Inheritance (`DockingOptions` & `ToggleDockOptions`)
-
-`ToggleDockOptions` inherits from `DockingOptions`, and `DockLayoutBuilder` shares a single underlying options object across both `ConfigureDocking` and `ConfigureToggleDock`:
-
-```csharp
-services.AddDockLayoutService(dock =>
-{
-    dock.ConfigureToggleDock(opts =>
-    {
-        // Inherited from DockingOptions (auto-applied to IDockLayoutService.Layout):
-        opts.AllowFloatingWindows = true;
-        opts.AllowDetachedWindows = true;
-
-        // ToggleDockingManager visual settings (injected into MainWindow):
-        opts.ButtonSize = 28;
-        opts.DefaultDockWidth = 280;
-        opts.DefaultDockHeight = 220;
-        opts.LayoutPriority = nameof(DockLayoutPriority.BottomFullWidth);
-        opts.ShowHeaderMinimizeButton = true;
-        opts.ShowHeaderOptionsButton = true;
-    });
-});
-```
-
-| `LayoutPriority` Value | Behavior | IDE Equivalent |
-|:-----------------------|:---------|:---------------|
-| `BottomFullWidth` | Bottom panel spans the full window width; left/right sidebars sit above it | JetBrains Rider |
-| `SidesFullHeight` | Left and right sidebars span the full window height; bottom panel sits between them | VS Code |
-| `Default` | No automatic panel restructuring | Classic AvalonDock |
-
----
-
-## Step 2: Build the Composition Root (`App.xaml.cs`)
-
-Remove `StartupUri` from `App.xaml` and configure the `ServiceCollection` in `App.xaml.cs`:
+Create `ViewModels/DockItems.cs` defining container-constructed toolboxes (`SearchToolbox`, `ProblemsToolbox`), a factory-constructed toolbox (`FolderExplorerToolbox`), an idempotent `IDisposable` toolbox (`TerminalToolbox`), and `EditorTabViewModel`:
 
 ```csharp
 using System;
-using System.Windows;
-using AvalonDock;
-using AvalonDock.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection;
-using MyApp.ViewModels;
+using System.Diagnostics;
+using System.IO;
+using AvalonDock.Core;
+using AvalonDock.Mvvm;
 
-namespace MyApp;
+namespace MyDiApp.ViewModels;
 
-public partial class App : Application
+public sealed class FolderExplorerToolbox : ToolboxBase
 {
-    private IServiceProvider? _serviceProvider;
+    private Action<string> _openFile;
 
-    protected override void OnStartup(StartupEventArgs e)
+    // Factory-constructed: accepts an explicit callback delegate
+    public FolderExplorerToolbox(Action<string> openFile)
     {
-        base.OnStartup(e);
-
-        var services = new ServiceCollection();
-        ConfigureServices(services);
-        _serviceProvider = services.BuildServiceProvider();
-
-        var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
-        mainWindow.Show();
+        _openFile = openFile;
+        Id = "Explorer";
+        Title = "Explorer";
+        CanClose = false; // DockableBase defaults CanClose = true; toolboxes hide rather than close
+        Zone = DockZone.LeftTop;
+        Shortcut = "Ctrl+Shift+E";
+        IsOpenByDefault = true;
     }
 
-    private static void ConfigureServices(IServiceCollection services)
+    public void SetOpenFileCallback(Action<string> callback) => _openFile = callback;
+    public void Open(string filePath) => _openFile(filePath);
+}
+
+// Container-constructed: resolved via AddSingleton<T>() (any DI-resolvable constructor works)
+public sealed class SearchToolbox : ToolboxBase
+{
+    public SearchToolbox()
     {
-        services.AddDockLayoutService(dock =>
-        {
-            dock.ConfigureToggleDock(opts =>
-            {
-                opts.ButtonSize = 28;
-                opts.DefaultDockWidth = 280;
-                opts.DefaultDockHeight = 220;
-                opts.LayoutPriority = nameof(DockLayoutPriority.BottomFullWidth);
-            });
+        Id = "Search";
+        Title = "Search";
+        CanClose = false;
+        Zone = DockZone.LeftTop;
+        Shortcut = "Ctrl+Shift+F";
+    }
+}
 
-            // Registration order controls sidebar button order within each DockZone
-            dock.AddToolbox<FolderExplorerToolbox>(sp =>
-                new FolderExplorerToolbox(_ => { }));
-            dock.AddToolbox<SearchToolbox>();
-            dock.AddToolbox<SourceControlToolbox>();
-            dock.AddToolbox<ProblemsToolbox>();
-            dock.AddToolbox<TerminalToolbox>();
-        });
+public sealed class ProblemsToolbox : ToolboxBase
+{
+    public ProblemsToolbox()
+    {
+        Id = "Problems";
+        Title = "Problems";
+        CanClose = false;
+        Zone = DockZone.BottomRight;
+        Shortcut = "Ctrl+Shift+M";
+    }
+}
 
-        // MainViewModel receives IDockLayoutService and SideToggleManager
-        services.AddSingleton<MainViewModel>();
+public sealed class TerminalToolbox : ToolboxBase, IDisposable
+{
+    private Process? _shellProcess;
+    private bool _disposed;
 
-        // MainWindow receives MainViewModel and ToggleDockOptions
-        services.AddSingleton<MainWindow>();
+    public TerminalToolbox()
+    {
+        Id = "Terminal";
+        Title = "Terminal";
+        CanClose = false;
+        Zone = DockZone.BottomLeft;
+        IsOpenByDefault = true;
     }
 
-    protected override void OnExit(ExitEventArgs e)
+    // KQ-16: AddToolbox<T>() registers both T and IToolbox -> GetRequiredService<T>(),
+    // so ServiceProvider.Dispose() calls Dispose() twice. Always make Dispose() idempotent:
+    public void Dispose()
     {
-        if (_serviceProvider is IDisposable disposable)
+        if (_disposed)
         {
-            disposable.Dispose();
+            return;
         }
 
-        base.OnExit(e);
+        _disposed = true;
+        var proc = _shellProcess;
+        _shellProcess = null;
+
+        if (proc != null)
+        {
+            try
+            {
+                if (!proc.HasExited)
+                {
+                    proc.Kill();
+                }
+            }
+            finally
+            {
+                proc.Dispose();
+            }
+        }
+    }
+}
+
+public sealed class EditorTabViewModel : Document
+{
+    private string _filePath = string.Empty;
+    private string _content = string.Empty;
+
+    public string FilePath
+    {
+        get => _filePath;
+        set => SetProperty(ref _filePath, value);
+    }
+
+    public string Content
+    {
+        get => _content;
+        set => SetProperty(ref _content, value);
+    }
+
+    public void LoadFile(string path)
+    {
+        FilePath = path;
+        Id = path;
+        Title = Path.GetFileName(path);
+        Content = File.Exists(path) ? File.ReadAllText(path) : $"// {Title}";
+        IsModified = false;
     }
 }
 ```
 
 ---
 
-## Step 3: Inject `IDockLayoutService` & `SideToggleManager` into `MainViewModel`
+## Step 2: Inject `IDockLayoutService` & `SideToggleManager` into `MainViewModel`
+
+Create `ViewModels/MainViewModel.cs`:
 
 ```csharp
 using System.ComponentModel;
@@ -205,9 +216,9 @@ using System.Runtime.CompilerServices;
 using AvalonDock.Core;
 using AvalonDock.Mvvm;
 
-namespace MyApp.ViewModels;
+namespace MyDiApp.ViewModels;
 
-public class MainViewModel : INotifyPropertyChanged
+public sealed class MainViewModel : INotifyPropertyChanged
 {
     private readonly IDockLayoutService _dockService;
     private readonly SideToggleManager _sideToggle;
@@ -245,23 +256,67 @@ public class MainViewModel : INotifyPropertyChanged
 
     public void ToggleLeftSidebar() => _sideToggle.Toggle(ToolboxSide.Left);
 
-    protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+    private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 }
 ```
 
 ---
 
-## Step 4: Apply `ToggleDockOptions` in `MainWindow.xaml.cs`
+## Step 3: Build `MainWindow.xaml` & `MainWindow.xaml.cs`
+
+Map `Model.Id` → `LayoutItem.ContentId` in `LayoutItemContainerStyle` and copy the visual `ToggleDockOptions` properties onto `dockManager` (`AllowFloatingWindows` and `AllowDetachedWindows` already flow automatically via `DockLayout`):
+
+**File: `MainWindow.xaml`**
+
+```xml
+<Window x:Class="MyDiApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"
+        xmlns:vm="clr-namespace:MyDiApp.ViewModels"
+        Title="AvalonDock DI App" Width="1000" Height="680">
+
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type vm:EditorTabViewModel}">
+            <TextBox Text="{Binding Content, UpdateSourceTrigger=PropertyChanged}"
+                     AcceptsReturn="True" FontFamily="Consolas" />
+        </DataTemplate>
+        <Style x:Key="DockItemStyle" TargetType="{x:Type avalonDock:LayoutItem}">
+            <Setter Property="Title" Value="{Binding Model.Title}" />
+            <Setter Property="ContentId" Value="{Binding Model.Id}" />
+            <Setter Property="CanClose" Value="{Binding Model.CanClose}" />
+        </Style>
+    </Window.Resources>
+
+    <avalonDock:ToggleDockingManager x:Name="dockManager"
+        DockLayout="{Binding DockLayout}"
+        LayoutItemContainerStyle="{StaticResource DockItemStyle}">
+        <avalonDock:ToggleDockingManager.Theme>
+            <avalonDock:VS2026DarkTheme />
+        </avalonDock:ToggleDockingManager.Theme>
+
+        <avalonDock:LayoutRoot>
+            <avalonDock:LayoutPanel Orientation="Horizontal">
+                <avalonDock:LayoutDocumentPaneGroup>
+                    <avalonDock:LayoutDocumentPane />
+                </avalonDock:LayoutDocumentPaneGroup>
+            </avalonDock:LayoutPanel>
+        </avalonDock:LayoutRoot>
+    </avalonDock:ToggleDockingManager>
+</Window>
+```
+
+**File: `MainWindow.xaml.cs`**
 
 ```csharp
 using System;
 using System.Windows;
 using AvalonDock;
 using AvalonDock.DependencyInjection;
-using MyApp.ViewModels;
+using MyDiApp.ViewModels;
 
-namespace MyApp;
+namespace MyDiApp;
 
 public partial class MainWindow : Window
 {
@@ -287,73 +342,100 @@ public partial class MainWindow : Window
 }
 ```
 
-In `MainWindow.xaml`, bind `DockLayout` and map `Model.Id` → `LayoutItem.ContentId` via `PanesStyleSelector`:
-
-```xml
-<avalonDock:ToggleDockingManager x:Name="dockManager"
-    DockLayout="{Binding DockLayout}"
-    LayoutItemContainerStyleSelector="{StaticResource PanesStyleSelector}">
-    <avalonDock:LayoutRoot>
-        <avalonDock:LayoutPanel Orientation="Horizontal">
-            <avalonDock:LayoutDocumentPaneGroup>
-                <avalonDock:LayoutDocumentPane />
-            </avalonDock:LayoutDocumentPaneGroup>
-        </avalonDock:LayoutPanel>
-    </avalonDock:LayoutRoot>
-</avalonDock:ToggleDockingManager>
-```
-
 ---
 
-## Step 5: Deterministic Cleanup with `IDisposable`
+## Step 4: Build the Composition Root (`App.xaml.cs`)
 
-Any singleton toolbox implementing `IDisposable` is automatically disposed when `(_serviceProvider as IDisposable)?.Dispose()` runs in `App.OnExit`:
+Remove `StartupUri` from `App.xaml` and configure `ServiceCollection` in `App.xaml.cs`:
 
 ```csharp
 using System;
-using System.Diagnostics;
-using AvalonDock.Mvvm;
+using System.Windows;
+using AvalonDock;
+using AvalonDock.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
+using MyDiApp.ViewModels;
 
-public class TerminalToolbox : ToolboxBase, IDisposable
+namespace MyDiApp;
+
+public partial class App : Application
 {
-    private Process? _shellProcess;
+    private IServiceProvider? _serviceProvider;
 
-    public void Dispose()
+    protected override void OnStartup(StartupEventArgs e)
     {
-        if (_shellProcess is { HasExited: false })
+        base.OnStartup(e);
+
+        var services = new ServiceCollection();
+        ConfigureServices(services);
+        _serviceProvider = services.BuildServiceProvider();
+
+        var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
+        mainWindow.Show();
+    }
+
+    public static void ConfigureServices(IServiceCollection services)
+    {
+        services.AddDockLayoutService(dock =>
         {
-            _shellProcess.Kill();
+            dock.ConfigureToggleDock(opts =>
+            {
+                opts.AllowFloatingWindows = true;
+                opts.AllowDetachedWindows = true;
+                opts.ButtonSize = 28;
+                opts.DefaultDockWidth = 280;
+                opts.DefaultDockHeight = 220;
+                opts.LayoutPriority = nameof(DockLayoutPriority.BottomFullWidth);
+            });
+
+            // Registration order controls sidebar button order within each DockZone:
+            dock.AddToolbox<FolderExplorerToolbox>(_ => new FolderExplorerToolbox(_ => { }));
+            dock.AddToolbox<SearchToolbox>();
+            dock.AddToolbox<ProblemsToolbox>();
+            dock.AddToolbox<TerminalToolbox>();
+        });
+
+        services.AddSingleton<MainViewModel>();
+        services.AddSingleton<MainWindow>();
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        if (_serviceProvider is IDisposable disposable)
+        {
+            disposable.Dispose();
         }
 
-        _shellProcess?.Dispose();
+        base.OnExit(e);
     }
 }
 ```
 
 ---
 
-## Step 6: Unit Testing Without WPF
+## Step 5: Headless Verification Without WPF
 
-Because `AvalonDock.Core`, `AvalonDock.Mvvm`, and `AvalonDock.DependencyInjection` target `netstandard2.0` with zero WPF coupling, you can test your entire docking ViewModel and DI setup in fast headless NUnit tests (no `[Apartment(ApartmentState.STA)]` or `Window` needed):
+Because `AvalonDock.Core`, `AvalonDock.Mvvm`, and `AvalonDock.DependencyInjection` target `netstandard2.0` with zero WPF coupling, you can verify `MainViewModel` and `DockLayoutService` in plain C# or NUnit tests with no STA thread or `Window` required:
 
 ```csharp
+using System;
 using AvalonDock.Core;
 using AvalonDock.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection;
-using MyApp.ViewModels;
-using NUnit.Framework;
+using MyDiApp.ViewModels;
 
-[TestFixture]
-public class MainViewModelDockTests
+namespace MyDiApp.Verification;
+
+public static class HeadlessDockVerification
 {
-    [Test]
-    public void OpenFile_RegistersAndActivatesDocument_WithoutDuplicates()
+    public static void VerifySingleTabAndPolicy()
     {
         var services = new ServiceCollection();
         services.AddDockLayoutService(dock =>
         {
             dock.ConfigureDocking(o => o.AllowDetachedWindows = false);
             dock.AddToolbox<SearchToolbox>();
+            dock.AddToolbox<TerminalToolbox>();
         });
         services.AddSingleton<MainViewModel>();
 
@@ -361,17 +443,16 @@ public class MainViewModelDockTests
         var dockService = provider.GetRequiredService<IDockLayoutService>();
         var vm = provider.GetRequiredService<MainViewModel>();
 
-        // Window policy configured in DI is applied directly to IRootDock
-        Assert.That(dockService.Layout.AllowDetachedWindows, Is.False);
+        if (dockService.Layout.AllowDetachedWindows)
+            throw new InvalidOperationException("AllowDetachedWindows should be false.");
 
-        // Act: open the same path twice
+        // Opening the same path twice creates one tab and keeps it active:
         vm.OpenFile("Program.cs");
         vm.OpenFile("Program.cs");
 
-        // Assert: only one tab created, and it is active
         var doc = dockService.FindDocument<EditorTabViewModel>(d => d.FilePath == "Program.cs");
-        Assert.That(doc, Is.Not.Null);
-        Assert.That(dockService.ActiveDockable, Is.SameAs(doc));
+        if (doc == null || !ReferenceEquals(dockService.ActiveDockable, doc))
+            throw new InvalidOperationException("Expected single active EditorTabViewModel.");
     }
 }
 ```
@@ -380,7 +461,7 @@ public class MainViewModelDockTests
 
 ## Next Steps
 
-- Build a complete multi-panel application from scratch in [Tutorial: MVVM IDE Application]({{ site.baseurl }}{% link tutorials/mvvm-ide.md %}).
-- Persist and restore your layout with `XmlLayoutSerializer` in [Tutorial: Layout Persistence]({{ site.baseurl }}{% link tutorials/layout-persistence.md %}).
-- Customize themes and branding in [Tutorial: Styling & Theming]({{ site.baseurl }}{% link tutorials/styling-and-theming.md %}).
-- Browse all interfaces, base classes, and builder types in [Core, MVVM & DI Reference]({{ site.baseurl }}{% link api-reference/core-and-mvvm.md %}).
+- Build the primary Caliburn.Micro `6.0.15-beta` IDE in [Tutorial: MVVM IDE Application](mvvm-ide.md).
+- Persist and restore your layout with `XmlLayoutSerializer` in [Tutorial: Layout Persistence](layout-persistence.md).
+- Customize themes and branding in [Tutorial: Styling & Theming](styling-and-theming.md).
+- Browse all interfaces, base classes, and builder types in [Core, MVVM & DI Reference](../api-reference/core-and-mvvm.md).

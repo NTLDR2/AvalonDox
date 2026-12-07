@@ -6,25 +6,50 @@ on:
     paths:
       - "documentation/**"
       - ".github/workflows/docs.yml"
+      - ".github/scripts/Test-Docs.ps1"
+  pull_request:
+    paths:
+      - "documentation/**"
+      - ".github/workflows/docs.yml"
+      - ".github/scripts/Test-Docs.ps1"
+      - "source/Components/**"
+      - "source/AvalonDock.Components.slnf"
+      - "source/Directory.Build.*"
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# Deployments share one queue and are never cancelled mid-flight. Pull request runs (lint + build
+# check only) get their own per-PR group, so they can never cancel a pending master deployment.
 concurrency:
-  group: "pages"
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('docs-pr-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
+  lint:
+    name: Lint documentation (fork guardrails, forbidden patterns, links)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Run Test-Docs.ps1 (strict)
+        shell: pwsh
+        run: ./.github/scripts/Test-Docs.ps1 -Strict
+
+  build:
+    needs: lint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
       - name: Setup Pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v6
 
       - name: Build with Jekyll
@@ -34,14 +59,19 @@ jobs:
           destination: ./_site
 
       - name: Upload artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
 
   deploy:
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
+    permissions:
+      pages: write
+      id-token: write
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
