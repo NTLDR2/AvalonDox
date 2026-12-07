@@ -4,7 +4,7 @@ description: >-
   Local-first deep-dive reference and navigation guide for Caliburn.Micro 6.0-beta
   internals (C:\SOFTDEV\Caliburn.Micro, fallback https://github.com/NTLDR2/Caliburn.Micro)
   on .NET Framework 4.8 (net48) WPF. Activate this skill whenever designing,
-  implementing, reviewing, or debugging Caliburn.Micro + AvalonDock v5 host or
+  implementing, reviewing, or debugging Caliburn.Micro + AvalonDox v5 host or
   sample applications, Screen and Conductor<T> lifecycles, IGuardClose
   (CanCloseAsync), ViewLocator / ViewModelBinder / ConventionManager / BindingScope,
   ActionMessage and Can* guards, SimpleContainer / IoC, EventAggregator, IResult
@@ -25,13 +25,13 @@ Use this skill to access verified **Caliburn.Micro `6.0-beta`** (`6.0.15-beta` N
 2. **Strictly Read-Only External Repository (`C:\SOFTDEV\Caliburn.Micro\WARNING.TXT`):**
    - **NEVER** edit any `.cs`, `.csproj`, `.sln`, or script file inside `C:\SOFTDEV\Caliburn.Micro\`. Its `src/` tree is frozen at upstream commit `718b6ced`.
 3. **Progressive Disclosure Reading Order (Do Not Bulk-Read `docs/` or `src/`):**
-   - **Step 1:** Check Sections 2–4 below first; most `net48` WPF + AvalonDock v5 lifecycle, convention, and threading invariants are already distilled here.
+   - **Step 1:** Check Sections 2–4 below first; most `net48` WPF + AvalonDox v5 lifecycle, convention, and threading invariants are already distilled here.
    - **Step 2:** If deeper detail is required, open **only** the 1–2 matching verified guides from Section 5 (`C:\SOFTDEV\Caliburn.Micro\docs\00-overview`..`07-appendix`, 47 guides total).
    - **Step 3:** When verifying exact method bodies or line numbers, read targeted line ranges in `C:\SOFTDEV\Caliburn.Micro\src\Caliburn.Micro.Core\` or `C:\SOFTDEV\Caliburn.Micro\src\Caliburn.Micro.Platform\`.
 4. **Philosophical Boundary (Framework vs. Thin Library):**
    - Caliburn.Micro is a **full, opinionated MVVM application framework** owning lifecycle (`IActivate`, `IDeactivate`, `IGuardClose`), composition (`IConductor`), conventions (`ViewLocator`, `ViewModelBinder`, `ActionMessage`), coroutines (`IResult`), pub/sub (`IEventAggregator`), and startup/IoC (`BootstrapperBase`, `SimpleContainer`, `IWindowManager`).
    - **Never** import patterns, naming, or mental models from `CommunityToolkit.Mvvm` (`ObservableObject`, `[ObservableProperty]`, `[RelayCommand]`) or upstream's removed `Dirkster.AvalonDock.Mvvm.CommunityToolkit`.
-   - **No Shipped BCIL Package (Phase 3 Cancelled):** Phase 3 (`AvalonDock.Mvvm.CaliburnMicro*` BCIL suite) in `ROADMAP.md` is officially **cancelled** (no BCIL in the upcoming release). Host applications wire a small, transparent glue layer directly over `AvalonDock.Core` and `AvalonDock.Mvvm` (see `source/ExperimentalTestApp` and `documentation/guides/caliburn-micro.md`).
+   - **No Shipped BCIL Package (Phase 3 Cancelled):** Phase 3 (`AvalonDox.Mvvm.CaliburnMicro*` BCIL suite) in `ROADMAP.md` is officially **cancelled** (no BCIL in the upcoming release). Host applications wire a small, transparent glue layer directly over `AvalonDox.Core` and `AvalonDox.Mvvm` (see `source/ExperimentalTestApp` and `documentation/guides/caliburn-micro.md`).
 
 ---
 
@@ -64,7 +64,7 @@ Use this skill to access verified **Caliburn.Micro `6.0-beta`** (`6.0.15-beta` N
 
 ---
 
-## 4. Critical Caliburn.Micro Gotchas & AvalonDock v5 Seam Invariants
+## 4. Critical Caliburn.Micro Gotchas & AvalonDox v5 Seam Invariants
 
 1. **`LogManager.GetLog` Must Be Set *Before* `Initialize()`:**
    - Every Caliburn class caches `static readonly ILog Log = LogManager.GetLog(typeof(Foo));` in its static constructor (`LogManager.cs#L15`). Assign `LogManager.GetLog` in the `Bootstrapper` constructor **before** calling `Initialize()`, or `Bootstrapper`, `AssemblySource`, and `XamlPlatformProvider` permanently cache `NullLogInstance`.
@@ -74,7 +74,7 @@ Use this skill to access verified **Caliburn.Micro `6.0-beta`** (`6.0.15-beta` N
    - `ViewLocator.GetOrCreateViewType` (`ViewLocator.cs#L317-L344`) calls `IoC.GetAllInstances(viewType)` (not `GetInstance`) and enumerates the sequence in a way that constructs a `PerRequest`-registered `Window` twice, leaving an invisible orphan `Window` in `Application.Windows` that prevents process exit. Register container-built `Window` views as **Singletons** (or leave Views unregistered so `Activator.CreateInstance` builds them once).
 4. **Two Different `IsActive` Properties (`Screen.IsActive` vs. `IDockable.IsActive`):**
    - `Screen.IsActive` (`public bool IsActive { get; private set; }`) is Caliburn's lifecycle state driven by `ActivateAsync` / `DeactivateAsync`.
-   - `AvalonDock.Core.IDockable.IsActive` (`bool IsActive { get; set; }`) represents keyboard/pane focus in AvalonDock.
+   - `AvalonDox.Core.IDockable.IsActive` (`bool IsActive { get; set; }`) represents keyboard/pane focus in AvalonDox.
    - Implement `bool IDockable.IsActive` **explicitly** on `Screen` subclasses (exposing a separate property like `IsDockActive` if needed) and **never** bind `LayoutItem.IsActive` to `{Binding Model.IsActive}` in XAML.
 5. **Unfiltered `Conductor<T>.Collection.OneActive` + Tool Focus Trap:**
    - `ConductorBase<T>.EnsureItem` (`ConductorBase.cs#L92-L98`) automatically adds any activated item to `Items` and overwrites `IChild.Parent = this`. Never bind `DockingManager.ActiveContent` directly to `Conductor.ActiveItem`, or clicking a tool pane will either fail type conversion or inject tools into document `Items`! Filter focus updates so only open documents call `ActivateItemAsync`, while keeping `ActiveItem` pointing to the active document when a tool receives focus.

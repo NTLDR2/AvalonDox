@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Threading;
-using AvalonDock;
-using AvalonDock.Core;
-using AvalonDock.Mvvm;
-using AvalonDock.Themes;
-using AvalonDock.Themes.Type1Legacy;
-using AvalonDock.Themes.Type2Hybrid;
-using AvalonDock.Themes.Type3New;
+using AvalonDox;
+using AvalonDox.Core;
+using AvalonDox.Mvvm;
+using AvalonDox.Themes;
+using AvalonDox.Themes.Type1Legacy;
+using AvalonDox.Themes.Type2Hybrid;
+using AvalonDox.Themes.Type3New;
 using Caliburn.Micro;
 using ExperimentalTestApp.Infrastructure;
 using ExperimentalTestApp.Services;
@@ -26,13 +26,13 @@ namespace ExperimentalTestApp
 	/// <para>Start-up order (Caliburn.Micro <c>BootstrapperBase.StartRuntime</c>): <see cref="Configure"/> runs inside
 	/// <see cref="BootstrapperBase.Initialize"/>, before the <c>IoC</c> delegates are assigned - so resolve from
 	/// <see cref="_container"/> directly here, never through <c>IoC.Get</c>.</para>
-	/// <para>AvalonDock window policy (<see cref="IRootDock.AllowFloatingWindows"/> / <see cref="IRootDock.AllowDetachedWindows"/>)
+	/// <para>AvalonDox window policy (<see cref="IRootDock.AllowFloatingWindows"/> / <see cref="IRootDock.AllowDetachedWindows"/>)
 	/// is configured in exactly one place - on the <see cref="IRootDock"/> - because <c>LayoutSyncBridge</c> pushes it
 	/// onto the <see cref="DockingManager"/> and overwrites any XAML value.</para>
 	/// </remarks>
 	public sealed class Bootstrapper : BootstrapperBase
 	{
-		/// <summary>The AvalonDock theme applied at start-up (<c>AvalonDock.Themes.Type1Legacy.VisualStudio2010BlueTheme</c>).</summary>
+		/// <summary>The AvalonDox theme applied at start-up (<c>AvalonDox.Themes.Type1Legacy.VisualStudio2010BlueTheme</c>).</summary>
 		public const string DefaultThemeName = "VisualStudio2010-Blue";
 
 		private readonly SimpleContainer _container = new SimpleContainer();
@@ -98,7 +98,7 @@ namespace ExperimentalTestApp
 			_container.Instance(themeManager);
 			_container.Instance<IThemeManager>(themeManager);
 
-			// AvalonDock.Mvvm builds the IRootDock tree (Documents + one ToolDock per side) from the IToolbox list.
+			// AvalonDox.Mvvm builds the IRootDock tree (Documents + one ToolDock per side) from the IToolbox list.
 			var toolboxes = _container.GetAllInstances(typeof(IToolbox)).Cast<IToolbox>();
 			var layoutService = new DockLayoutService(toolboxes);
 			layoutService.Layout.AllowFloatingWindows = true;

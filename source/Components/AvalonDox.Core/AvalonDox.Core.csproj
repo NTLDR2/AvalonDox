@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>netstandard2.0</TargetFrameworks>
+		<RootNamespace>AvalonDox.Core</RootNamespace>
+		<AssemblyName>AvalonDox.Core</AssemblyName>
+		<PackageId>AvalonDox.Core</PackageId>
+		<Description>UI-agnostic core interfaces and base classes for AvalonDox docking layout engine.</Description>
+		<LangVersion>latest</LangVersion>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>disable</ImplicitUsings>
+		<SignAssembly>true</SignAssembly>
+
+		<!-- Enable XML doc generation so StyleCop documentation rules (SA16xx) fire during build -->
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<AssemblyOriginatorKeyFile>..\AvalonDox.snk</AssemblyOriginatorKeyFile>
+	</PropertyGroup>
+
+</Project>

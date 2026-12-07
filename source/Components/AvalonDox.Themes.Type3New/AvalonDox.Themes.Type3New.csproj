@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+	<PropertyGroup>
+		<AssemblyName>AvalonDox.Themes.Type3New</AssemblyName>
+		<RootNamespace>AvalonDox.Themes.Type3New</RootNamespace>
+		<PackageId>AvalonDox.Themes.Type3New</PackageId>
+		<Description>Runtime VsTheme-based Visual Studio 2015, 2022, and 2026 themes and .vstheme/.json loaders for AvalonDox.</Description>
+		<TargetFrameworks>$(ComponentTargetFrameworks)</TargetFrameworks>
+		<UseWPF>true</UseWPF>
+		<AssemblyOriginatorKeyFile>..\AvalonDox.snk</AssemblyOriginatorKeyFile>
+		<SignAssembly>true</SignAssembly>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Resource Include="**\*.png" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<EmbeddedResource Include="Resources\*.vstheme" />
+		<EmbeddedResource Include="Resources\*.json" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\AvalonDox\AvalonDox.csproj" />
+	</ItemGroup>
+</Project>

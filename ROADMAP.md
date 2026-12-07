@@ -1,6 +1,6 @@
-# Roadmap — NTLDR2/AvalonDock Fork
+# Roadmap — NTLDR2/AvalonDox Fork
 
-This document tracks the engineering roadmap for **[NTLDR2/AvalonDock](https://github.com/NTLDR2/AvalonDock)** (forked from [Dirkster99/AvalonDock](https://github.com/Dirkster99/AvalonDock)), covering completed foundation work, `.NET Framework 4.8` transitive-dependency hardening, the **officially cancelled** Phase 3 **Caliburn.Micro** Base Class & Integration Library (BCIL) evaluation, sample application modernization, planned fork rebranding from **`AvalonDock` to `AvalonDox`** to eliminate NuGet and CLR assembly naming collisions, and final release-time vendoring into **[NTLDR2/SomaFrameQD](https://github.com/NTLDR2/SomaFrameQD)**.
+This document tracks the engineering roadmap for **[NTLDR2/AvalonDox](https://github.com/NTLDR2/AvalonDox)** (forked from [Dirkster99/AvalonDock](https://github.com/Dirkster99/AvalonDock)), covering completed foundation work, `.NET Framework 4.8` transitive-dependency hardening, the **officially cancelled** Phase 3 **Caliburn.Micro** Base Class & Integration Library (BCIL) evaluation, sample application modernization, completed fork rebranding from **`AvalonDock` to `AvalonDox`** to eliminate NuGet, CLR Fusion, and NGEN naming collisions, and final release-time vendoring into **[NTLDR2/SomaFrameQD](https://github.com/NTLDR2/SomaFrameQD)**.
 
 ---
 
@@ -11,18 +11,18 @@ flowchart LR
     M1["Phase 1: Zero System.Text.Json & v5 Docs (Completed)"] --> M2["Phase 2: net48 Hardening & Dependency Lock (Completed)"]
     M2 --> M3["Phase 3: Caliburn.Micro BCIL Suite (Cancelled)"]
     M3 --> M4["Phase 4: Sample Modernization (Completed)"]
-    M4 --> M5["Phase 5: Rebrand to AvalonDox (NuGet & Assembly Isolation)"]
+    M4 --> M5["Phase 5: Rebrand to AvalonDox (Completed)"]
     M5 --> M6["Phase 6: SomaFrameQD Vendoring (Release Time)"]
 ```
 
 | Phase | Focus Area | Status |
 |:------|:-----------|:-------|
-| **Phase 1** | Elimination of `System.Text.Json` (`Serializer.Json` removed; `Themes.VS` & `Themes.VS2013` refactored to pure zero-dependency C#), **43-page** `documentation/` site (`Test-Docs.ps1 -Strict`), `AGENTS.md`, and `avalondock-internals` AI skill | **Completed** |
-| **Phase 2** | `.NET Framework 4.8` transitive-dependency audit, zero-OOB PE manifest/csproj guardrails, and deterministic XML DTO layout persistence verification | **Completed** (`CommunityToolkit` removed; `AvalonDock.DependencyInjection` locked at `2.1.1` + `ComponentDependencyAuditTests`; deterministic DTO/XML round-trip fixes + `XmlLayoutDtoMapperRoundTripTests`) |
-| **Phase 3** | Design & implementation of the **Caliburn.Micro** Base Class & Integration Library (BCIL) suite (`AvalonDock.Mvvm.CaliburnMicro*`) | **CANCELLED** (Too complex at this time and therefore too risky to implement — **no BCIL in upcoming release**) |
-| **Phase 4** | Modernize dated sample applications—starting with `source/ExperimentalTestApp`, `ThemeSuperTestApp` *(now extracted to [NTLDR2/AvalonDox.Diagnostics](https://github.com/NTLDR2/AvalonDox.Diagnostics))*, and extending across `source/*Test*` / `AvalonDockCodeApp` | **Completed** (`ExperimentalTestApp`, `CaliburnDockTestApp`, `FrameWorklessMVVMTestApp`, `AvalonDockCodeApp`, & `ThemeSuperTestApp` → `AvalonDox.Diagnostics` — done; legacy samples pruned) |
-| **Phase 5** | Full fork rebranding (**`AvalonDock` → `AvalonDox`**) across NuGet `<PackageId>`s, assembly names, WPF `pack://` URIs, namespaces, and CI release workflows | **Planned** |
-| **Phase 6** | Post-rebrand vendored integration into [NTLDR2/SomaFrameQD](https://github.com/NTLDR2/SomaFrameQD) *(hermetic MSBuild/CPM/EditorConfig isolation & `AvalonDock.Components.slnf` pre-staged; host cutover circa release time)* | **Prep Done / Release Time** |
+| **Phase 1** | Elimination of `System.Text.Json` (`Serializer.Json` removed; `Themes.VS` & `Themes.VS2013` refactored to pure zero-dependency C#), **43-page** `documentation/` site (`Test-Docs.ps1 -Strict`), `AGENTS.md`, and `avalondox-internals` AI skill | **Completed** |
+| **Phase 2** | `.NET Framework 4.8` transitive-dependency audit, zero-OOB PE manifest/csproj guardrails, and deterministic XML DTO layout persistence verification | **Completed** (`CommunityToolkit` removed; `AvalonDox.DependencyInjection` locked at `2.1.1` + `ComponentDependencyAuditTests`; deterministic DTO/XML round-trip fixes + `XmlLayoutDtoMapperRoundTripTests`) |
+| **Phase 3** | Design & implementation of the **Caliburn.Micro** Base Class & Integration Library (BCIL) suite (`AvalonDox.Mvvm.CaliburnMicro*`) | **CANCELLED** (Too complex at this time and therefore too risky to implement — **no BCIL in upcoming release**) |
+| **Phase 4** | Modernize dated sample applications—starting with `source/ExperimentalTestApp`, `ThemeSuperTestApp` *(now extracted to [NTLDR2/AvalonDox.Diagnostics](https://github.com/NTLDR2/AvalonDox.Diagnostics))*, and extending across `source/*Test*` / `AvalonDoxCodeApp` | **Completed** (`ExperimentalTestApp`, `CaliburnDockTestApp`, `FrameWorklessMVVMTestApp`, `AvalonDoxCodeApp`, & `ThemeSuperTestApp` → `AvalonDox.Diagnostics` — done; legacy samples pruned) |
+| **Phase 5** | Full fork rebranding (**`AvalonDock` → `AvalonDox`**) across NuGet `<PackageId>`s, assembly names, RSA-2048 strong-name key, NGEN readiness, WPF `pack://` URIs, namespaces, `.snupkg`/`ATTRIBUTION.md` packaging, docs, skills, and CI workflows | **Completed** (`AvalonDox*` 1:1 identity, `AvalonDox.snk` `PublicKeyToken=8450d0a5e6bfe430`, 32/64-bit `ngen.exe` verified, exclusive `NTLDR2/AvalonDox` XAML URI, `.nupkg` + `.snupkg` + `ATTRIBUTION.md`) |
+| **Phase 6** | Post-rebrand vendored integration into [NTLDR2/SomaFrameQD](https://github.com/NTLDR2/SomaFrameQD) *(hermetic MSBuild/CPM/EditorConfig isolation & `AvalonDox.Components.slnf` pre-staged; host cutover circa release time)* | **Prep Done / Release Time** |
 
 ---
 
@@ -32,9 +32,9 @@ Every roadmap item in this fork is governed by five permanent constraints:
 
 1. **Zero `System.Text.Json` (Permanent Ban):** No library, bridge package, sample, or test project may directly or transitively reference `System.Text.Json`. Any candidate third-party NuGet dependency must have its `net48` and `netstandard2.0` dependency graph audited before adoption to prevent `System.Memory` / `System.Buffers` / `System.Runtime.CompilerServices.Unsafe` / `Microsoft.Bcl.AsyncInterfaces` DLL hell.
 2. **Strict `.NET Framework 4.8` & WPF Desktop Target:** Every WPF feature, theme dictionary, multi-window mode (`LayoutFloatingWindowControl` and `DetachedAnchorableWindow`), sample application, and STA/FlaUI regression test targets `net48` exclusively (Windows 7 SP1 64-bit through Windows 11) and must compile cleanly (`--warnaserror`), paired with `netstandard2.0` UI-agnostic libraries.
-3. **Strict `netstandard2.0` UI-Agnostic Boundary:** UI-free ViewModel and service libraries (`AvalonDock.Core`, `AvalonDock.Mvvm`, `AvalonDock.DependencyInjection`, and `AvalonDock.Serializer.Xml`) must remain pure `netstandard2.0` with zero `System.Windows.*` references.
-4. **Framework-First Caliburn.Micro Philosophy & Zero `CommunityToolkit.Mvvm` Pollution:** `Caliburn.Micro` (`6.0.15-beta`) is a full-featured, opinionated MVVM application framework owning screen lifecycles (`IActivate`, `IDeactivate`, `IGuardClose`), hierarchical composition (`Conductor<T>`), conventions (`ViewLocator`, `ViewModelBinder`, `ActionMessage`, `Can*` guards), `IViewAware`, `IResult` coroutines, `IEventAggregator`, and `BootstrapperBase`/`IoC`. By contrast, `CommunityToolkit.Mvvm` is a thin, unopinionated property/command helper library. Upstream's `AvalonDock.Mvvm.CommunityToolkit` is permanently removed for **both** architectural divergence and `net48` OOB dependency hygiene—never consult, imitate, or import `CommunityToolkit.Mvvm` concepts when designing or implementing Caliburn.Micro integrations.
-5. **Inside-Out AI-Readable Documentation & Skills:** Architectural changes must keep `documentation/`, [AGENTS.md](AGENTS.md), and the workspace skills under `.agents/skills/` ([avalondock-internals](.agents/skills/avalondock-internals/SKILL.md), [caliburn-micro-internals](.agents/skills/caliburn-micro-internals/SKILL.md), [somaframe-reference](.agents/skills/somaframe-reference/SKILL.md), and [theme-super-test-bridge](.agents/skills/theme-super-test-bridge/SKILL.md)) synchronized so AI coding agents always operate from ground-truth invariants.
+3. **Strict `netstandard2.0` UI-Agnostic Boundary:** UI-free ViewModel and service libraries (`AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, and `AvalonDox.Serializer.Xml`) must remain pure `netstandard2.0` with zero `System.Windows.*` references.
+4. **Framework-First Caliburn.Micro Philosophy & Zero `CommunityToolkit.Mvvm` Pollution:** `Caliburn.Micro` (`6.0.15-beta`) is a full-featured, opinionated MVVM application framework owning screen lifecycles (`IActivate`, `IDeactivate`, `IGuardClose`), hierarchical composition (`Conductor<T>`), conventions (`ViewLocator`, `ViewModelBinder`, `ActionMessage`, `Can*` guards), `IViewAware`, `IResult` coroutines, `IEventAggregator`, and `BootstrapperBase`/`IoC`. By contrast, `CommunityToolkit.Mvvm` is a thin, unopinionated property/command helper library. Upstream's `AvalonDox.Mvvm.CommunityToolkit` is permanently removed for **both** architectural divergence and `net48` OOB dependency hygiene—never consult, imitate, or import `CommunityToolkit.Mvvm` concepts when designing or implementing Caliburn.Micro integrations.
+5. **Inside-Out AI-Readable Documentation & Skills:** Architectural changes must keep `documentation/`, [AGENTS.md](AGENTS.md), and the workspace skills under `.agents/skills/` ([avalondox-internals](.agents/skills/avalondox-internals/SKILL.md), [caliburn-micro-internals](.agents/skills/caliburn-micro-internals/SKILL.md), [somaframe-reference](.agents/skills/somaframe-reference/SKILL.md), and [theme-super-test-bridge](.agents/skills/theme-super-test-bridge/SKILL.md)) synchronized so AI coding agents always operate from ground-truth invariants.
 
 ---
 
@@ -44,8 +44,8 @@ Hardens all shipped `source/Components/*` libraries and automated tests on `.NET
 
 ### Planned Tasks
 - **`net48` Zero-Transitive-Bloat Audit & `2.1.1` Lock *(Completed)*:**
-  - `AvalonDock`, `AvalonDock.Core`, `AvalonDock.Mvvm`, `AvalonDock.Serializer.Xml`, and all 3 `AvalonDock.Themes.*` category libraries (`Type1Legacy`, `Type2Hybrid`, `Type3New`) compile on `net48` with **zero** external NuGet runtime dependencies (only inbox `.NET Framework 4.8` BCL + WPF assemblies).
-  - Upstream's `AvalonDock.Mvvm.CommunityToolkit` has been **surgically removed**, and `AvalonDock.DependencyInjection` is strictly locked (`[2.1.1]`) on both `Microsoft.Extensions.DependencyInjection` and `Microsoft.Extensions.DependencyInjection.Abstractions` — backed by vendored immutable `.nupkg` archives in `source/vendor/nuget/`, `<packageSourceMapping>` in root `NuGet.Config`, SHA-256 verification in `ComponentDependencyAuditTests`, and `.github/dependabot.yml` — guaranteeing **zero** Microsoft out-of-band BCL packages (`System.Memory`, `System.Buffers`, `System.Runtime.CompilerServices.Unsafe`, `Microsoft.Bcl.AsyncInterfaces`) and **zero** `.exe.config` `<bindingRedirect>` entries across all 8 component packages and all sample applications on `net48`.
+  - `AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.Serializer.Xml`, and all 3 `AvalonDox.Themes.*` category libraries (`Type1Legacy`, `Type2Hybrid`, `Type3New`) compile on `net48` with **zero** external NuGet runtime dependencies (only inbox `.NET Framework 4.8` BCL + WPF assemblies).
+  - Upstream's `AvalonDox.Mvvm.CommunityToolkit` has been **surgically removed**, and `AvalonDox.DependencyInjection` is strictly locked (`[2.1.1]`) on both `Microsoft.Extensions.DependencyInjection` and `Microsoft.Extensions.DependencyInjection.Abstractions` — backed by vendored immutable `.nupkg` archives in `source/vendor/nuget/`, `<packageSourceMapping>` in root `NuGet.Config`, SHA-256 verification in `ComponentDependencyAuditTests`, and `.github/dependabot.yml` — guaranteeing **zero** Microsoft out-of-band BCL packages (`System.Memory`, `System.Buffers`, `System.Runtime.CompilerServices.Unsafe`, `Microsoft.Bcl.AsyncInterfaces`) and **zero** `.exe.config` `<bindingRedirect>` entries across all 8 component packages and all sample applications on `net48`.
 - **Deterministic Layout Persistence Verification *(Completed)*:**
   - Hardened `LayoutDtoMapper`, `LayoutDocumentPane.IndexOf`, `LayoutRoot.RestoreLastFocusedDocument`, `LayoutRoot.CollectGarbage` (empty `LayoutDocumentPaneGroup` & zombie `LayoutDocumentFloatingWindow` pruning), and `ISerializableLayoutAnchorable.ParkInHidden` (`UnresolvedContentHandling.Hide`), locked down by 3-pass XML idempotency, multi-tab selection, floating/detached window policy, culture-invariance, and `ToggleDockingManager` 6-zone round-trip suites in `XmlLayoutDtoMapperRoundTripTests`.
 
@@ -56,14 +56,14 @@ Hardens all shipped `source/Components/*` libraries and automated tests on `.NET
 > [!IMPORTANT]
 > **Status: Officially CANCELLED — No BCIL Will Be Implemented in the Upcoming Release.**
 >
-> Design and implementation of the proposed **Caliburn.Micro** Base Class & Integration Library (BCIL) suite (`AvalonDock.Mvvm.CaliburnMicro*`) is **officially cancelled**. Attempting to package a general-purpose BCIL suite across strict `netstandard2.0` / `net48` WPF / IDE boundaries proved too complicated at this time—and if an abstraction layer is too complicated to understand cleanly, it is too risky to implement and ship. Earlier spec-planning notes have been moved outside this repository.
+> Design and implementation of the proposed **Caliburn.Micro** Base Class & Integration Library (BCIL) suite (`AvalonDox.Mvvm.CaliburnMicro*`) is **officially cancelled**. Attempting to package a general-purpose BCIL suite across strict `netstandard2.0` / `net48` WPF / IDE boundaries proved too complicated at this time—and if an abstraction layer is too complicated to understand cleanly, it is too risky to implement and ship. Earlier spec-planning notes have been moved outside this repository.
 
 ### How Applications Integrate Caliburn.Micro Without a BCIL
 
-This fork continues to treat **[Caliburn.Micro](https://github.com/NTLDR2/Caliburn.Micro) (`6.0.15-beta`)** as its first-class MVVM application framework on `.NET Framework 4.8` + WPF alongside zero-dependency **`AvalonDock.Mvvm`** (`DockableBase`, `ToolboxBase`, `DockBase`, `Document`, `Tool`, `DockLayoutService`, `SideToggleManager`). Rather than depending on a complex intermediate BCIL package, host applications wire a small, transparent, application-owned glue layer directly—proven and documented in:
+This fork continues to treat **[Caliburn.Micro](https://github.com/NTLDR2/Caliburn.Micro) (`6.0.15-beta`)** as its first-class MVVM application framework on `.NET Framework 4.8` + WPF alongside zero-dependency **`AvalonDox.Mvvm`** (`DockableBase`, `ToolboxBase`, `DockBase`, `Document`, `Tool`, `DockLayoutService`, `SideToggleManager`). Rather than depending on a complex intermediate BCIL package, host applications wire a small, transparent, application-owned glue layer directly—proven and documented in:
 
 - **[Caliburn.Micro Integration Guide](documentation/guides/caliburn-micro.md)** — Step-by-step guide covering `BootstrapperBase` + `SimpleContainer`, `IDockable.Title` ↔ `Screen.DisplayName`, explicit `bool IDockable.IsActive`, tool-filtered `Conductor<T>.Collection.OneActive` focus, FIFO async `DocumentClosing` → `IConductor.CloseItemAsync` (`CanCloseAsync`), implicit `<DataTemplate>` view resolution across `DetachedAnchorableWindow`, and `XmlLayoutSerializer` persistence.
-- **Reference Sample Applications:** `source/ExperimentalTestApp` (`Boilerplate/` + `Docking/`), `source/CaliburnDockTestApp`, `source/AvalonDockCodeApp`, and standalone `ThemeSuperTestApp` ([NTLDR2/AvalonDox.Diagnostics](https://github.com/NTLDR2/AvalonDox.Diagnostics)).
+- **Reference Sample Applications:** `source/ExperimentalTestApp` (`Boilerplate/` + `Docking/`), `source/CaliburnDockTestApp`, `source/AvalonDoxCodeApp`, and standalone `ThemeSuperTestApp` ([NTLDR2/AvalonDox.Diagnostics](https://github.com/NTLDR2/AvalonDox.Diagnostics)).
 - **Workspace AI Skills:** [caliburn-micro-internals](.agents/skills/caliburn-micro-internals/SKILL.md) (`C:\SOFTDEV\Caliburn.Micro`) and [somaframe-reference](.agents/skills/somaframe-reference/SKILL.md) (`C:\SOFTDEV\SomaFrameQD-research` read-only workbench patterns).
 
 ---
@@ -71,16 +71,16 @@ This fork continues to treat **[Caliburn.Micro](https://github.com/NTLDR2/Calibu
 ## Phase 4: Sample Applications Audit & Modernization (`ExperimentalTestApp` & Sibling Samples)
 
 > [!IMPORTANT]
-> **Audit Note:** Several sample applications under `source/` predate the full AvalonDock v5 architecture and carry dated target frameworks, pre-release packages, or legacy v4 binding boilerplate. Updating them—starting with **`source/ExperimentalTestApp`**—is an explicit roadmap priority.
+> **Audit Note:** Several sample applications under `source/` predate the full AvalonDox v5 architecture and carry dated target frameworks, pre-release packages, or legacy v4 binding boilerplate. Updating them—starting with **`source/ExperimentalTestApp`**—is an explicit roadmap priority.
 
 ### 1. Add `source/ExperimentalTestApp` & Modernize `source/CaliburnDockTestApp` *(Completed — NTLDR2 Fork v5.1.0)*
-Two complementary **Caliburn.Micro 6.0.15-beta** (`SimpleContainer`, zero `System.Text.Json`) + **AvalonDock v5.1.0** (`net48`) samples now live in `source/AvalonDock.sln`:
+Two complementary **Caliburn.Micro 6.0.15-beta** (`SimpleContainer`, zero `System.Text.Json`) + **AvalonDox v5.1.0** (`net48`) samples now live in `source/AvalonDox.sln`:
 - **`source/ExperimentalTestApp` (Mode-A `DockLayout` + `IDockLayoutService` Reference):**
-  - **Stack:** classic `DockingManager` driven by `DockLayout` + `IDockLayoutService` (`AvalonDock.Mvvm`), Caliburn.Micro **6.0.15-beta** (NuGet build of upstream commit `83e93b34`, part of the [NTLDR2/Caliburn.Micro](https://github.com/NTLDR2/Caliburn.Micro) history — zero `System.Text.Json`), `SimpleContainer`, `net48`, VisualStudio2010-Blue default theme with runtime switching across all 3 theme category packages (18 built-in themes).
-  - **Patterns:** sample-internal `IDockable`/`IToolbox` boilerplate on Caliburn.Micro `Screen`s, a conductor synchronized with the layout service, every AvalonDock document close routed through `CanCloseAsync` (serialized Save/Discard/Cancel prompts), 6-zone tool placement on the classic manager, `IToolbox.IsOpen`/`Shortcut` honoured, `IEventAggregator` decoupling, Caliburn.Micro actions instead of `ICommand`, `XmlLayoutSerializer` save/load/reset with auto-save on exit.
+  - **Stack:** classic `DockingManager` driven by `DockLayout` + `IDockLayoutService` (`AvalonDox.Mvvm`), Caliburn.Micro **6.0.15-beta** (NuGet build of upstream commit `83e93b34`, part of the [NTLDR2/Caliburn.Micro](https://github.com/NTLDR2/Caliburn.Micro) history — zero `System.Text.Json`), `SimpleContainer`, `net48`, VisualStudio2010-Blue default theme with runtime switching across all 3 theme category packages (18 built-in themes).
+  - **Patterns:** sample-internal `IDockable`/`IToolbox` boilerplate on Caliburn.Micro `Screen`s, a conductor synchronized with the layout service, every AvalonDox document close routed through `CanCloseAsync` (serialized Save/Discard/Cancel prompts), 6-zone tool placement on the classic manager, `IToolbox.IsOpen`/`Shortcut` honoured, `IEventAggregator` decoupling, Caliburn.Micro actions instead of `ICommand`, `XmlLayoutSerializer` save/load/reset with auto-save on exit.
   - **Docs:** `source/ExperimentalTestApp/README.md` and `documentation/guides/caliburn-micro.md`.
 - **`source/CaliburnDockTestApp` (Mode-B `DocumentsSource` vs. `TabControl` Side-by-Side Sync Harness):**
-  - **Modernized across Iterations `1`–`10`** (tracked in `source/CaliburnDockTestApp/README.md` and `source/CaliburnDockTestApp/99_CaliburnDockTestApp-Updated-Technicals-and-Applied-Fixes.md`): singular `net48` (`Microsoft.NET.Sdk`), upgraded from `4.0.136-rc` to **Caliburn.Micro 6.0.15-beta**, `SimpleContainer` (`Singleton` shell/services + `PerRequest` ViewModels with auto-synthesized `Func<T>` factories), pure `x:Name` conventions (`*Async` suffix stripping + automatic `Window.Title` ↔ `DisplayName` binding), radio-exclusive `_Window` menu checkmark (`ActiveDocumentConverter`), `cal:View.Context="TabControl"` dual-host `ViewAware` isolation, `DocumentCloseBehavior` + system-default modal `ConfirmCloseView` (`ShowDialogAsync`, `0` `RelayCommand`/`ICommand` or `MessageBox.Show`), canonical `https://github.com/NTLDR2/AvalonDock` XAML namespace, `Model.Id` → `ContentId` + teardown-safe `{Binding Title}`, added to `source/AvalonDock.sln` and covered by `CaliburnDockTestAppTests` in `AvalonDockTest`.
+  - **Modernized across Iterations `1`–`10`** (tracked in `source/CaliburnDockTestApp/README.md` and `source/CaliburnDockTestApp/99_CaliburnDockTestApp-Updated-Technicals-and-Applied-Fixes.md`): singular `net48` (`Microsoft.NET.Sdk`), upgraded from `4.0.136-rc` to **Caliburn.Micro 6.0.15-beta**, `SimpleContainer` (`Singleton` shell/services + `PerRequest` ViewModels with auto-synthesized `Func<T>` factories), pure `x:Name` conventions (`*Async` suffix stripping + automatic `Window.Title` ↔ `DisplayName` binding), radio-exclusive `_Window` menu checkmark (`ActiveDocumentConverter`), `cal:View.Context="TabControl"` dual-host `ViewAware` isolation, `DocumentCloseBehavior` + system-default modal `ConfirmCloseView` (`ShowDialogAsync`, `0` `RelayCommand`/`ICommand` or `MessageBox.Show`), canonical `https://github.com/NTLDR2/AvalonDox` XAML namespace, `Model.Id` → `ContentId` + teardown-safe `{Binding Title}`, added to `source/AvalonDox.sln` and covered by `CaliburnDockTestAppTests` in `AvalonDoxTest`.
 
 ### 2. `ThemeSuperTestApp` — Extracted to [NTLDR2/AvalonDox.Diagnostics](https://github.com/NTLDR2/AvalonDox.Diagnostics) *(Completed — NTLDR2 Fork v5.1.0)*
 Built on the same modernized `.NET Framework 4.8` (`net48`) + **Caliburn.Micro 6.0.15-beta** (`SimpleContainer`, `Conductor`, actions, `IEventAggregator`) + classic `DockingManager` (`DockLayout` + `IDockLayoutService`) foundation with **zero `System.Text.Json`** (moved out of `source/` into the dedicated sibling repository `C:\SOFTDEV\AvalonDox.Diagnostics` / [NTLDR2/AvalonDox.Diagnostics](https://github.com/NTLDR2/AvalonDox.Diagnostics)):
@@ -89,78 +89,76 @@ Built on the same modernized `.NET Framework 4.8` (`net48`) + **Caliburn.Micro 6
 - **Dual-Mode Screenshot Stitcher & Pure-XML Antigravity `AgentBridge`:** Captures both WPF `RenderTargetBitmap` and Win32 `PrintWindow` (`PW_RENDERFULLCONTENT`) DWM frames into stitched `latest-composite.png` + `latest-context.md` on `F12` or via a file-based XML `inbox/` → `outbox/` command loop (`heartbeat.xml` + 16 allow-listed verbs, documented in `.agents/skills/theme-super-test-bridge/SKILL.md` and tested in `ThemeSuperTestApp.Tests` inside `AvalonDox.Diagnostics`).
 
 ### 3. Modernize & Rename `source/FrameWorklessMVVMTestApp` — Pure-BCL Frameworkless Mode-B Reference *(Completed — NTLDR2 Fork v5.1.0)*
-Modernized across Iterations `1`–`11.2` and renamed from `source/MVVMTestApp` to **`source/FrameWorklessMVVMTestApp`** (`AvalonDock.FrameWorklessMVVMTestApp`, singular `net48`, zero NuGet packages, zero `System.Text.Json`):
-- **100% Frameworkless Pure-BCL Mode-B Architecture:** Demonstrates `DocumentsSource` + multi-tool `AnchorablesSource` (`FileStatsViewModel` + `RecentFilesToolViewModel`), 3-way lockstep synchronization (`Open Documents` active-blue `ListBox` ↔ `AvalonDock` tabs ↔ dynamic `0..N` `_Window` single-checkmark menu), `LayoutInitializer` 2-pane routing, `ActiveDocumentConverter` tool-focus filtering, pure-WPF `DocumentCloseSynchronizer` (`DocumentClosing` + `MainWindow.Closing`), `DocumentActivationSynchronizer`, and `AnchorableVisibilitySynchronizer` (`Hide()`/`Show()`/`DetachedAnchorableWindow`), `%LOCALAPPDATA%` `XmlLayoutSerializer` `Save`/`Load`/`Reset` with `ReattachMissingOpenDocuments()`, live switching across all 18 built-in themes (`VisualStudio2010-Blue` default), and strict OS/WPF system-default modal dialogs (`SaveChangesWindow`, `AboutWindow`).
-- **Explicit Scope Gate & STA Regression Suite:** Guarded by `FrameWorklessMVVMTestAppTests` (`13` unit + off-screen STA tests in `AvalonDockTest`) and explicit `[!CAUTION]` / AI scope-gate rules in `source/FrameWorklessMVVMTestApp/{README.md,AGENTS.md}` and root `AGENTS.md` (used **only** when explicitly going frameworkless or circumventing `Caliburn.Micro` for a unique feature or peculiar edge case).
+Modernized across Iterations `1`–`11.2` and renamed from `source/MVVMTestApp` to **`source/FrameWorklessMVVMTestApp`** (`AvalonDox.FrameWorklessMVVMTestApp`, singular `net48`, zero NuGet packages, zero `System.Text.Json`):
+- **100% Frameworkless Pure-BCL Mode-B Architecture:** Demonstrates `DocumentsSource` + multi-tool `AnchorablesSource` (`FileStatsViewModel` + `RecentFilesToolViewModel`), 3-way lockstep synchronization (`Open Documents` active-blue `ListBox` ↔ `AvalonDox` tabs ↔ dynamic `0..N` `_Window` single-checkmark menu), `LayoutInitializer` 2-pane routing, `ActiveDocumentConverter` tool-focus filtering, pure-WPF `DocumentCloseSynchronizer` (`DocumentClosing` + `MainWindow.Closing`), `DocumentActivationSynchronizer`, and `AnchorableVisibilitySynchronizer` (`Hide()`/`Show()`/`DetachedAnchorableWindow`), `%LOCALAPPDATA%` `XmlLayoutSerializer` `Save`/`Load`/`Reset` with `ReattachMissingOpenDocuments()`, live switching across all 18 built-in themes (`VisualStudio2010-Blue` default), and strict OS/WPF system-default modal dialogs (`SaveChangesWindow`, `AboutWindow`).
+- **Explicit Scope Gate & STA Regression Suite:** Guarded by `FrameWorklessMVVMTestAppTests` (`13` unit + off-screen STA tests in `AvalonDoxTest`) and explicit `[!CAUTION]` / AI scope-gate rules in `source/FrameWorklessMVVMTestApp/{README.md,AGENTS.md}` and root `AGENTS.md` (used **only** when explicitly going frameworkless or circumventing `Caliburn.Micro` for a unique feature or peculiar edge case).
 
 ### 4. Audit & Refresh Remaining Sample Projects in `source/`
 
 | Sample Project | Current State Found in Audit | Planned Cleanup |
 |:---------------|:-----------------------------|:----------------|
-| **`AvalonDockCodeApp`** | Flagship v5 `ToggleDockingManager` 6-zone IDE demo migrated to **`Caliburn.Micro 6.0.15-beta`** (`SimpleContainer` + `AvalonDock.Mvvm`, zero OOB BCL packages on `net48`) *(completed)* | Keep `AvalonDockCodeAppTests` (`net48`) and `ToggleDock` FlaUI automation suite green |
+| **`AvalonDoxCodeApp`** | Flagship v5 `ToggleDockingManager` 6-zone IDE demo migrated to **`Caliburn.Micro 6.0.15-beta`** (`SimpleContainer` + `AvalonDox.Mvvm`, zero OOB BCL packages on `net48`) *(completed)* | Keep `AvalonDoxCodeAppTests` (`net48`) and `ToggleDock` FlaUI automation suite green |
 | **`FrameWorklessMVVMTestApp`** | Pure-BCL frameworkless Mode-B `DocumentsSource` / `AnchorablesSource` + 18-theme + `XmlLayoutSerializer` reference on `net48` *(completed)* | Keep `FrameWorklessMVVMTestAppTests` (`net48`) green |
 | **`WinFormsTestApp`** | Legacy WinForms `ElementHost` / `WindowsFormsHost` sample *(completely deleted)* | **Deleted** |
 | **`MLibTest`** | Legacy 2018 `Dirkster.MLib` (`net40` / `packages.config`) theming harness *(completely deleted)* | **Deleted** (superseded by `ThemeSuperTestApp` in `AvalonDox.Diagnostics` & `ExperimentalTestApp`) |
-| **`AvalonDocPanelMemoryLeaks`** | Legacy 2020 `Dirkster.AvalonDock 4.30.0` (`packages.config`) Issue `#171` repro harness *(completely deleted)* | **Deleted** (superseded by automated STA lifecycle & unload tests in `AvalonDockTest`) |
+| **`AvalonDocPanelMemoryLeaks`** | Legacy 2020 `Dirkster.AvalonDock 4.30.0` (`packages.config`) Issue `#171` repro harness *(completely deleted)* | **Deleted** (superseded by automated STA lifecycle & unload tests in `AvalonDoxTest`) |
 
 ---
 
-## Phase 5: Rebranding & Identity Isolation (`AvalonDock` → `AvalonDox`)
+## Phase 5: Rebranding & Identity Isolation (`AvalonDock` → `AvalonDox`) — Completed
 
-### Why Rebranding Is Necessary
+### Why Rebranding Was Necessary
 
-As this repository diverges architecturally from upstream [Dirkster99/AvalonDock](https://github.com/Dirkster99/AvalonDock) (permanent `System.Text.Json` and `CommunityToolkit.Mvvm` elimination, 8-package component topology with 3-tier theme categories, `https://github.com/NTLDR2/AvalonDock` XAML namespace URI, and strict `.NET Framework 4.8` prioritization), continuing to use the `AvalonDock` / `Dirkster.AvalonDock*` identity creates two concrete technical conflicts:
+As this repository diverged architecturally from upstream [Dirkster99/AvalonDock](https://github.com/Dirkster99/AvalonDock) (permanent `System.Text.Json` and `CommunityToolkit.Mvvm` elimination, 8-package component topology with 3-tier theme categories, `https://github.com/NTLDR2/AvalonDox` XAML namespace URI, and strict `.NET Framework 4.8` prioritization), retaining the legacy `AvalonDock` / `Dirkster.AvalonDock*` identity created three concrete technical conflicts:
 
-1. **NuGet Package ID Ownership Collision:** Every `.csproj` under `source/Components/*` currently retains `<PackageId>Dirkster.AvalonDock*</PackageId>` *(note: `nuget.org` publishing has already been stripped from `.github/workflows/release.yml` to prevent upstream collisions)*. Publishing standalone packages from this fork to `nuget.org` requires a distinct, non-colliding package namespace.
-2. **`.NET Framework 4.8` CLR Assembly Fusion Collision:** On `net48`, if a host application or third-party plugin loads upstream `AvalonDock.dll` in the same `AppDomain` as a diverged fork also compiled as `AvalonDock.dll`, the CLR assembly loader will collide on assembly short name / strong-name identity.
+1. **NuGet Package ID & Global Cache Collision:** Reusing `<PackageId>Dirkster.AvalonDock*</PackageId>` at `5.1.0` collided with upstream `5.1.0` in `%UserProfile%\.nuget\packages` and prevented standalone package identity isolation.
+2. **`.NET Framework 4.8` CLR Assembly Fusion, GAC & NGEN Collision:** On `net48`, loading upstream `AvalonDock.dll` (`PublicKeyToken=3e4669d2f30244f4`) in the same `AppDomain` or Native Image Cache as a diverged fork compiled under the same assembly name and strong-name key collided at runtime.
+3. **Global Default WPF XAML Namespace Ambiguity:** Mapping fork namespaces onto `http://schemas.microsoft.com/winfx/2006/xaml/presentation` caused `MC3004` / `XamlParseException` type-ambiguity crashes whenever upstream `AvalonDock.dll` was present in the same process.
 
-### Proposed Brand & Package Naming: `AvalonDox`
+### Shipped Brand & Package Identity: `AvalonDox` *(Completed)*
 
-Rebrand the diverged project to **`AvalonDox`** (preserving full open-source `Ms-PL` attribution and lineage credit to `Dirkster99/AvalonDock` and the original Xceed/AvalonDock authors):
+All 8 component libraries are rebranded to **`AvalonDox`** (with full `Ms-PL` §3(C) attribution and contributor credit in [ATTRIBUTION.md](ATTRIBUTION.md), [README.md](README.md), and every packed `.nupkg`):
 
-| Current Project / Package (`v5.1.0` Fork) | Planned Rebranded Identity (`AvalonDox`) |
-|:------------------------------------------|:-----------------------------------------|
+| Legacy Pre-Cutover Identity | Shipped `AvalonDox` Identity (`v5.1.0`) |
+|:----------------------------|:----------------------------------------|
 | `Dirkster.AvalonDock` (`AvalonDock.dll`) | **`AvalonDox`** (`AvalonDox.dll`) |
-| `Dirkster.AvalonDock.Core` | **`AvalonDox.Core`** |
-| `Dirkster.AvalonDock.Mvvm` | **`AvalonDox.Mvvm`** |
-| `Dirkster.AvalonDock.DependencyInjection` | **`AvalonDox.DependencyInjection`** |
-| `Dirkster.AvalonDock.Serializer.Xml` | **`AvalonDox.Serializer.Xml`** |
+| `Dirkster.AvalonDock.Core` | **`AvalonDox.Core`** (`AvalonDox.Core.dll`) |
+| `Dirkster.AvalonDock.Mvvm` | **`AvalonDox.Mvvm`** (`AvalonDox.Mvvm.dll`) |
+| `Dirkster.AvalonDock.DependencyInjection` | **`AvalonDox.DependencyInjection`** (`AvalonDox.DependencyInjection.dll`) |
+| `Dirkster.AvalonDock.Serializer.Xml` | **`AvalonDox.Serializer.Xml`** (`AvalonDox.Serializer.Xml.dll`) |
 | `Dirkster.AvalonDock.Themes.{Type1Legacy,Type2Hybrid,Type3New}` | **`AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`** |
 
-*(Optional NuGet prefixing such as `NTLDR2.AvalonDox*` vs. top-level `AvalonDox*` will be finalized when registering package IDs on `nuget.org`.)*
+### Completed Technical Cutover Summary (`IP-01`–`IP-04`)
 
-### Atomic Technical Checklist for the `AvalonDox` Cutover
-
-Executing a WPF control-library rename cleanly requires updating seven coupled surfaces in a single coordinated change:
-
-1. **Solution, Project Directories & MSBuild Metadata (`source/Directory.Build.props`):**
-   - Rename `source/AvalonDock.sln` → `source/AvalonDox.sln`, `source/AvalonDock.Components.slnf` → `source/AvalonDox.Components.slnf`, and `source/Components/AvalonDock*` → `source/Components/AvalonDox*`.
-   - Update `<AssemblyName>`, `<PackageId>`, `<Product>`, `<PackageProjectUrl>`, `<RepositoryUrl>`, and `<Authors>` while preserving historical copyright notices and `LICENSE` (`Ms-PL`) attribution.
-2. **WPF `pack://application:,,,` Resource URIs & Embedded Manifest Prefixes *(Critical Runtime Invariant)*:**
-   - Every `Theme.GetResourceUri()` implementation (`GenericTheme`, `VisualStudio2010BlueTheme`, `Expression*Theme`, `MetroTheme`, `AeroTheme`), runtime `DictionaryTheme` builder (`VsThemeResourceBuilder`, `VsThemePaletteFactory`, `VS2022*Theme`, `VS2026*Theme`), and XAML `<ResourceDictionary Source="/AvalonDock...;component/...">` merge embeds the exact `<AssemblyName>`, while `AvalonDock.Themes.Type3New` and `AvalonDock.Themes.Type2Hybrid` load embedded `.vstheme` / `.vstheme.gz` / `.json` streams using their `<RootNamespace>.Resources.*` manifest prefix.
-   - Update all pack URIs atomically to `/AvalonDox;component/...` and `/AvalonDox.Themes.*;component/...` (and update manifest resource prefixes to `AvalonDox.Themes.Type3New.Resources.*` / `AvalonDox.Themes.Type2Hybrid.Resources.*`), guarded by STA theme-loading regression tests on `net48`.
-3. **C# Root Namespaces & XAML `[XmlnsDefinition]` Mapping:**
-   - Transition C# namespaces from `AvalonDock.*` → `AvalonDox.*` and introduce the new primary XAML namespace URI (`https://github.com/NTLDR2/AvalonDox` with `[assembly: XmlnsPrefix(..., "avalonDox")]`) in `Properties/AssemblyInfo.cs`.
-   - Optionally retain secondary `[assembly: XmlnsDefinition("https://github.com/NTLDR2/AvalonDock", ...)]` attributes in `AssemblyInfo.cs` so existing fork XAML views migrate with minimal friction.
-4. **Strong-Name Signing & `InternalsVisibleTo`:**
-   - Audit `sn.snk` strong-name signing policy and update any `[assembly: InternalsVisibleTo(...)]` declarations referenced by `AvalonDoxTest`.
+1. **Solution, Project Directories & NuGet/Symbol Packaging (`source/Directory.Build.props`):**
+   - Renamed `source/AvalonDox.sln`, `source/AvalonDox.Components.slnf`, `source/Components/AvalonDox*`, `source/AvalonDoxCodeApp`, and `source/AutomationTest/AvalonDoxTest` via `git mv`, regenerated all 19 `.sln`/project/TypeLib `[Guid]`s, and enabled `.snupkg` symbols + embedded `LICENSE`, `README.md`, and `ATTRIBUTION.md` (with standalone-vendoring path fallbacks).
+2. **WPF `pack://application:,,,` Resource URIs & Embedded Manifest Prefixes:**
+   - Updated all pack URIs to `/AvalonDox;component/...` and `/AvalonDox.Themes.*;component/...`, resource keys to `AvalonDox_*` / `AvalonDoxTheme*`, and embedded `.vstheme` / `.vstheme.gz` / `.json` manifest stream prefixes to `AvalonDox.Themes.Type3New.Resources.*` and `AvalonDox.Themes.Type2Hybrid.Resources.*`.
+3. **C# Root Namespaces & Exclusive XAML `[XmlnsDefinition]` Isolation:**
+   - Cut over C# namespaces to `AvalonDox.*` (`AddAvalonDox*` in `AvalonDox.DependencyInjection`) and registered `[assembly: XmlnsDefinition]` **exclusively** onto `https://github.com/NTLDR2/AvalonDox` (`[assembly: XmlnsPrefix(..., "avalonDox")]`), omitting both `NTLDR2/AvalonDock` and default WPF `presentation` `xmlns` mappings for 100% side-by-side `AppDomain` isolation.
+4. **RSA-2048 Strong-Name Signing, `NeutralResourcesLanguage` & 32/64-bit NGEN Verification:**
+   - Replaced legacy RSA-1024 `sn.snk` copies with one shared RSA-2048 keypair at `source/Components/AvalonDox.snk` (`PublicKeyToken=8450d0a5e6bfe430`), added `[assembly: NeutralResourcesLanguage("en-US", UltimateResourceFallbackLocation.MainAssembly)]` on `AvalonDox`, and verified zero-warning 32-bit and 64-bit `.NET Framework 4.8` `ngen.exe` native image compilation (`AssemblyIdentityAndNgenReadinessTests` + `.github/scripts/Test-NgenReadiness.ps1`).
 5. **Zero-Breakage XML Layout Compatibility (`XmlLayoutSerializer`):**
-   - Keep `[XmlRoot("LayoutRoot")]` and existing DTO XML element/attribute names in `AvalonDox.Core.Serialization.Dto` unchanged so saved `.xml` user layouts from `AvalonDock` v4.x and v5.x deserialize seamlessly in `AvalonDox`.
+   - Retained `[XmlRoot("LayoutRoot")]` and all 17 DTO XML element/attribute names in `AvalonDox.Core.Serialization.Dto` unchanged so saved `.xml` user layouts from `AvalonDock` v4.x and v5.x deserialize seamlessly in `AvalonDox`.
 6. **CI/CD & GitHub Release Workflows (`.github/workflows/ci.yml`, `release.yml` & `docs.yml`):**
-   - Update `ci.yml` and `release.yml` solution/filter paths (`AvalonDock.sln` / `AvalonDock.Components.slnf` → `AvalonDox.sln` / `AvalonDox.Components.slnf`, keeping `nuget.org` publishing disabled unless explicitly opted into post-cutover) and update GitHub Pages site metadata in `documentation/_config.yml`.
-7. **Documentation, Strict Lint Gate & AI Agent Skills:**
-   - Update all **43** pages in `documentation/` (propagating `documentation/_snippets/fork-guardrails.md` via `.github/scripts/Test-Docs.ps1 -FixGuardrails` and verifying `Test-Docs.ps1 -Strict` including `SOURCE-PATH`), `README.md`, `AGENTS.md`, `REPO_MAP.md`, `KNOWN_ISSUES.md`, and `.agents/skills/avalondock-internals/SKILL.md` in lockstep so AI coding agents emit `AvalonDox` namespaces and package names accurately.
+   - Updated workflow paths (`source/AvalonDox.sln`, `source/AvalonDox.Components.slnf`), `.nupkg` + `.snupkg` artifact validation (keeping automatic `nuget.org` publishing disabled), and GitHub Pages metadata (`baseurl: "/AvalonDox"` in `documentation/_config.yml`).
+7. **Documentation, Strict Lint Gate, AI Skills & Zero-Residual Audit:**
+   - Updated all **43** pages in `documentation/` (`Test-Docs.ps1 -Strict` `0` errors / `0` warnings), root Markdown docs, all 4 workspace skills (`.agents/skills/avalondox-internals`), and verified zero unapproved `AvalonDock` tokens via `.github/scripts/Invoke-AvalonDoxRebrand.ps1 -Stage AuditResiduals`.
 
 ---
 
-## Phase 6: Vendoring into `NTLDR2/SomaFrameQD` (Release Time)
+## Phase 6: Downstream Consumer Cutover & Vendoring into `NTLDR2/SomaFrameQD` (Release Time)
 
-Once sample modernization (Phase 4) and the full **`AvalonDock` → `AvalonDox`** identity cutover (Phase 5) are complete, the finalized 8-package library suite will be vendored into **[NTLDR2/SomaFrameQD](https://github.com/NTLDR2/SomaFrameQD)** right around release time—avoiding double-migration of project paths, namespaces, assembly identities, and WPF `pack://` URIs in the host application.
+With sample modernization (Phase 4) and the full **`AvalonDock` → `AvalonDox`** identity cutover (Phase 5) complete, two external sibling repositories consume the finalized 8-package `AvalonDox` suite:
 
-### Planned Tasks
+### Planned External Consumer Updates
+- **1. Sibling Diagnostics Repository (`C:\SOFTDEV\AvalonDox.Diagnostics` / `ThemeSuperTestApp`):**
+  - Update its component `<ProjectReference>`s to `C:\SOFTDEV\AvalonDox\source\Components\AvalonDox*`, C# imports to `using AvalonDox*`, resource keys to `AvalonDox_*`, and XAML declarations to `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`.
+- **2. Host Workbench Vendoring (`NTLDR2/SomaFrameQD` — Release Time):**
+  - Vendor `source/Components/AvalonDox*` (`source/AvalonDox.Components.slnf`, `source/Directory.Build.*`, `source/.editorconfig`, and `source/vendor/nuget/`).
 - **Vendoring Topology & Parent-Directory MSBuild Isolation *(Completed Ahead of Release)*:**
-  - `source/Directory.Build.props` sets `<ImportDirectoryPackagesProps>false</ImportDirectoryPackagesProps>` and `<ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>` (plus optional `<EnableAvalonDockAnalyzers>` host opt-out and standalone-safe `LICENSE` fallback), paired with root-stopping `source/Directory.Build.targets`, `root = true` in `source/.editorconfig`, and project-scoped `<RestoreAdditionalProjectSources>` in `AvalonDock.DependencyInjection.csproj`, guarded by `ComponentDependencyAuditTests`.
+  - `source/Directory.Build.props` sets `<ImportDirectoryPackagesProps>false</ImportDirectoryPackagesProps>` and `<ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>` (plus optional `<EnableAvalonDoxAnalyzers>` host opt-out and standalone-safe `LICENSE`/`README.md`/`ATTRIBUTION.md` fallbacks), paired with root-stopping `source/Directory.Build.targets`, `root = true` in `source/.editorconfig`, and project-scoped `<RestoreAdditionalProjectSources>` in `AvalonDox.DependencyInjection.csproj`, guarded by `ComponentDependencyAuditTests`.
 - **Components-Only Build Surface *(Completed Ahead of Release)*:**
-  - `source/AvalonDock.Components.slnf` filters `source/AvalonDock.sln` down to the 8 shipped `source/Components/*` projects (excluding sample applications and `FlaUI`/NUnit test harnesses) and is continuously exercised by `.github/workflows/ci.yml` and `.github/workflows/release.yml` *(will rename to `AvalonDox.Components.slnf` in Phase 5)*.
+  - `source/AvalonDox.Components.slnf` filters `source/AvalonDox.sln` down to the 8 shipped `source/Components/*` projects (excluding sample applications and `FlaUI`/NUnit test harnesses) and is continuously exercised by `.github/workflows/ci.yml` and `.github/workflows/release.yml`.
 - **Host Integration & Release Verification *(Release Time)*:**
   - Verify `AvalonDox` + all 18 themes, both multi-window modes (`LayoutFloatingWindowControl` and `DetachedAnchorableWindow`), XML layout persistence, and zero-`<bindingRedirect>` startup end-to-end inside `SomaFrameQD` on `.NET Framework 4.8`.

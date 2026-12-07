@@ -8,8 +8,8 @@ using System.Threading.Tasks;
 
 namespace CaliburnDockTestApp.ViewModels
 {
-	// AvalonDock v5 supports two official MVVM binding modes:
-	//   - Mode A (DockLayout + IDockLayoutService + IDockable/IToolbox in AvalonDock.Mvvm): full IDE workspace
+	// AvalonDox v5 supports two official MVVM binding modes:
+	//   - Mode A (DockLayout + IDockLayoutService + IDockable/IToolbox in AvalonDox.Mvvm): full IDE workspace
 	//     with documents + 6-zone tool windows, demonstrated in ExperimentalTestApp and AvalonDox.Diagnostics (ThemeSuperTestApp).
 	//   - Mode B (Direct DocumentsSource + ActiveContent on DockingManager): lightweight document-only binding
 	//     where an existing collection/conductor drives DockingManager directly with zero IDockable wrappers.
@@ -36,7 +36,7 @@ namespace CaliburnDockTestApp.ViewModels
 			_testViewModelFactory = testViewModelFactory ?? throw new ArgumentNullException(nameof(testViewModelFactory));
 			_aboutViewModelFactory = aboutViewModelFactory ?? throw new ArgumentNullException(nameof(aboutViewModelFactory));
 			_log = LogManager.GetLog(GetType());
-			DisplayName = "Caliburn AvalonDock Test";
+			DisplayName = "Caliburn AvalonDox Test";
 		}
 
 		public Task OpenDocumentAsync(string displayName)

@@ -1,7 +1,7 @@
 using System.Linq;
-using AvalonDock.Layout;
+using AvalonDox.Layout;
 
-namespace AvalonDock.FrameWorklessMVVMTestApp
+namespace AvalonDox.FrameWorklessMVVMTestApp
 {
 	/// <summary>
 	/// Routes newly imported ViewModel anchorables into dedicated named XAML <see cref="LayoutAnchorablePane"/>s:
@@ -28,7 +28,7 @@ namespace AvalonDock.FrameWorklessMVVMTestApp
 				return false;
 			}
 
-			// If AvalonDock is inserting into a floating window, let the manager proceed normally.
+			// If AvalonDox is inserting into a floating window, let the manager proceed normally.
 			if (destinationContainer != null &&
 				destinationContainer.FindParent<LayoutFloatingWindow>() != null)
 			{

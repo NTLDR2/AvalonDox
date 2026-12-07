@@ -11,15 +11,15 @@ description: "Build VS Code and JetBrains Rider-style 6-zone sidebar toggle inte
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
-> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
-> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
-> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+> - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDox.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in `AvalonDox`:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is `VisualStudio2010BlueTheme`.
 
 <!-- fork-guardrails:end -->
 
@@ -28,7 +28,7 @@ description: "Build VS Code and JetBrains Rider-style 6-zone sidebar toggle inte
 
 `ToggleDockingManager` extends `DockingManager` with a modern **VS Code / JetBrains Rider-style** sidebar interface. Instead of classic slide-out auto-hide flyouts, tool windows collapse onto vertical **toggle button bars** along the left and right edges, complete with vector or `UIElement` icons, keyboard shortcuts, 6-zone drag-and-drop relocation, standalone window detachment, and Rider/VS Code layout restructuring modes.
 
-![ToggleDockingManager with Toolbox Open](../images/AvalonDockCodeApp_Dark_Toolbox.png)
+![ToggleDockingManager with Toolbox Open](../images/AvalonDoxCodeApp_Dark_Toolbox.png)
 
 {: .tip }
 > Build a complete `ToggleDockingManager` + **Caliburn.Micro `6.0.15-beta`** IDE step by step in [Tutorial: Build an MVVM IDE Application](../tutorials/mvvm-ide.md), or consult the [ToggleDockingManager API Reference](../api-reference/toggle-docking-manager.md) for full class and member tables.
@@ -39,21 +39,21 @@ description: "Build VS Code and JetBrains Rider-style 6-zone sidebar toggle inte
 
 ### XAML
 
-Declare `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"` (referencing `AvalonDock` and `AvalonDock.Themes.Type3New` from `source/Components`), bind `DockLayout` to `IDockLayoutService.Layout` (`public IRootDock DockLayout => _layoutService.Layout;`), and map `Model.Id` → `ContentId` in `LayoutItemContainerStyle`:
+Declare `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"` (referencing `AvalonDox` and `AvalonDox.Themes.Type3New` from `source/Components`), bind `DockLayout` to `IDockLayoutService.Layout` (`public IRootDock DockLayout => _layoutService.Layout;`), and map `Model.Id` → `ContentId` in `LayoutItemContainerStyle`:
 
 ```xml
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock">
+        xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox">
 
     <Window.Resources>
-        <Style x:Key="DockItemStyle" TargetType="{x:Type avalonDock:LayoutItem}">
+        <Style x:Key="DockItemStyle" TargetType="{x:Type avalonDox:LayoutItem}">
             <Setter Property="Title" Value="{Binding Model.Title}" />
             <Setter Property="ContentId" Value="{Binding Model.Id}" />
         </Style>
     </Window.Resources>
 
-    <avalonDock:ToggleDockingManager
+    <avalonDox:ToggleDockingManager
         x:Name="dockManager"
         ButtonSize="28"
         DefaultDockWidth="280"
@@ -62,29 +62,29 @@ Declare `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"` (referencing `
         DockLayout="{Binding DockLayout}"
         LayoutItemContainerStyle="{StaticResource DockItemStyle}">
 
-        <avalonDock:ToggleDockingManager.Theme>
-            <avalonDock:VS2026DarkTheme />
-        </avalonDock:ToggleDockingManager.Theme>
+        <avalonDox:ToggleDockingManager.Theme>
+            <avalonDox:VS2026DarkTheme />
+        </avalonDox:ToggleDockingManager.Theme>
 
-        <avalonDock:LayoutRoot>
-            <avalonDock:LayoutPanel Orientation="Horizontal">
-                <avalonDock:LayoutDocumentPaneGroup>
-                    <avalonDock:LayoutDocumentPane />
-                </avalonDock:LayoutDocumentPaneGroup>
-            </avalonDock:LayoutPanel>
-        </avalonDock:LayoutRoot>
-    </avalonDock:ToggleDockingManager>
+        <avalonDox:LayoutRoot>
+            <avalonDox:LayoutPanel Orientation="Horizontal">
+                <avalonDox:LayoutDocumentPaneGroup>
+                    <avalonDox:LayoutDocumentPane />
+                </avalonDox:LayoutDocumentPaneGroup>
+            </avalonDox:LayoutPanel>
+        </avalonDox:LayoutRoot>
+    </avalonDox:ToggleDockingManager>
 </Window>
 ```
 
 ### Applying `ToggleDockOptions` in Code-Behind
 
-When using the secondary `AvalonDock.DependencyInjection` package (`ConfigureToggleDock`), note that `AddDockLayoutService` automatically copies **only** `AllowFloatingWindows` and `AllowDetachedWindows` onto `IRootDock`. Visual `ToggleDockOptions` properties (`ButtonSize`, `DefaultDockWidth`, `DefaultDockHeight`, `ShowHeader*`, and `string LayoutPriority`) are registered as a singleton that your view must copy onto `ToggleDockingManager` manually:
+When using the secondary `AvalonDox.DependencyInjection` package (`ConfigureToggleDock`), note that `AddDockLayoutService` automatically copies **only** `AllowFloatingWindows` and `AllowDetachedWindows` onto `IRootDock`. Visual `ToggleDockOptions` properties (`ButtonSize`, `DefaultDockWidth`, `DefaultDockHeight`, `ShowHeader*`, and `string LayoutPriority`) are registered as a singleton that your view must copy onto `ToggleDockingManager` manually:
 
 ```csharp
 using System;
-using AvalonDock;
-using AvalonDock.DependencyInjection;
+using AvalonDox;
+using AvalonDox.DependencyInjection;
 
 namespace MyToggleApp
 {
@@ -109,19 +109,19 @@ namespace MyToggleApp
 
 ### Theme Support
 
-`ToggleDockingManager` works out of the box with **every** AvalonDock theme category package:
-- `Dirkster.AvalonDock.Themes.Type3New` (`VS2015*`, `VS2022*`, `VS2026*`) and `Dirkster.AvalonDock.Themes.Type2Hybrid` (`Vs2013*`)
-- `Dirkster.AvalonDock.Themes.Type1Legacy` (`VisualStudio2010-Blue`, `Expression*`, `Metro`, `Aero`) and built-in `GenericTheme`
+`ToggleDockingManager` works out of the box with **every** AvalonDox theme category package:
+- `AvalonDox.Themes.Type3New` (`VS2015*`, `VS2022*`, `VS2026*`) and `AvalonDox.Themes.Type2Hybrid` (`Vs2013*`)
+- `AvalonDox.Themes.Type1Legacy` (`VisualStudio2010-Blue`, `Expression*`, `Metro`, `Aero`) and built-in `GenericTheme`
 
 | Dark Theme | Light Theme |
 |:-----------|:------------|
-| ![ToggleDockingManager Dark](../images/AvalonDockCodeApp_Dark_Toolbox.png) | ![ToggleDockingManager Light](../images/AvalonDockCodeApp_Light_Toolbox.png) |
+| ![ToggleDockingManager Dark](../images/AvalonDoxCodeApp_Dark_Toolbox.png) | ![ToggleDockingManager Light](../images/AvalonDoxCodeApp_Light_Toolbox.png) |
 
 ---
 
 ## Six-Zone Layout & Sidebar Architecture
 
-**Source:** `source/Components/AvalonDock/ToggleDockingManager.cs`, `source/Components/AvalonDock/Controls/ToggleDockButtonBar.cs`
+**Source:** `source/Components/AvalonDox/ToggleDockingManager.cs`, `source/Components/AvalonDox/Controls/ToggleDockButtonBar.cs`
 
 `ToggleDockingManager` organizes tool windows into **six `DockZone` regions** (two per left, right, and bottom workspace edge). Following the JetBrains Rider convention, all six `ToggleDockButtonBar` strips live along the **left and right vertical sidebars**, keeping the bottom edge of your window clean when bottom tools are collapsed:
 
@@ -156,7 +156,7 @@ namespace MyToggleApp
 
 ## Configuration Properties
 
-**Source:** `source/Components/AvalonDock/ToggleDockingManager.cs`
+**Source:** `source/Components/AvalonDox/ToggleDockingManager.cs`
 
 | Property | Type | Default | Description |
 |:---------|:-----|:--------|:------------|
@@ -171,7 +171,7 @@ namespace MyToggleApp
 
 ## Layout Priority Modes
 
-**Source:** `source/Components/AvalonDock/ToggleLayoutEngine.cs`, `source/Components/AvalonDock/ToggleDockingManager.cs`
+**Source:** `source/Components/AvalonDox/ToggleLayoutEngine.cs`, `source/Components/AvalonDox/ToggleDockingManager.cs`
 
 `LayoutPriority` controls how `ToggleLayoutEngine` restructures the panel tree when panels are toggled open (set `LayoutPriority` before load; changing it at runtime takes effect on the next panel open/toggle):
 
@@ -185,9 +185,9 @@ namespace MyToggleApp
 
 ## MVVM Integration with `IToolbox` and Caliburn.Micro `6.0.15-beta`+
 
-**Source:** `source/Components/AvalonDock.Core/Interfaces/IToolbox.cs`, `source/Components/AvalonDock/ToggleLayoutStrategy.cs`, `source/Components/AvalonDock/ToggleDockingManager.cs`
+**Source:** `source/Components/AvalonDox.Core/Interfaces/IToolbox.cs`, `source/Components/AvalonDox/ToggleLayoutStrategy.cs`, `source/Components/AvalonDox/ToggleDockingManager.cs`
 
-In a **Caliburn.Micro `6.0.15-beta`+** application, derive tool-window ViewModels from `ToolboxScreen` (`: Screen, IToolbox` with explicit `bool IDockable.IsActive` and shared `Title` ↔ `DisplayName`; see [Caliburn.Micro Integration, Section 4](caliburn-micro.md#4-seam-1-dockablescreen-documentscreen-and-toolboxscreen))—or from `ToolboxBase` (`AvalonDock.Mvvm`) in a UI-agnostic ViewModels assembly—and register them as singletons in `SimpleContainer`:
+In a **Caliburn.Micro `6.0.15-beta`+** application, derive tool-window ViewModels from `ToolboxScreen` (`: Screen, IToolbox` with explicit `bool IDockable.IsActive` and shared `Title` ↔ `DisplayName`; see [Caliburn.Micro Integration, Section 4](caliburn-micro.md#4-seam-1-dockablescreen-documentscreen-and-toolboxscreen))—or from `ToolboxBase` (`AvalonDox.Mvvm`) in a UI-agnostic ViewModels assembly—and register them as singletons in `SimpleContainer`:
 
 ```csharp
 using System.Collections.Generic;
@@ -195,8 +195,8 @@ using System.Linq;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using AvalonDock.Core;
-using AvalonDock.Mvvm;
+using AvalonDox.Core;
+using AvalonDox.Mvvm;
 using Caliburn.Micro;
 
 namespace MyToggleApp
@@ -259,42 +259,42 @@ Setting `IToolbox.Shortcut` (before the host `Window` loads or before the toolbo
 
 ## Customizing Sidebar Buttons in Pure XAML
 
-**Source:** `source/Components/AvalonDock/Controls/ToggleDock.cs`
+**Source:** `source/Components/AvalonDox/Controls/ToggleDock.cs`
 
-When defining `LayoutAnchorable` elements directly in XAML without `IToolbox`, use the `ToggleDock` attached properties mapped directly onto `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`:
+When defining `LayoutAnchorable` elements directly in XAML without `IToolbox`, use the `ToggleDock` attached properties mapped directly onto `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`:
 
 ```xml
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock">
+        xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox">
 
     <Window.Resources>
         <PathGeometry x:Key="ExplorerGeometry" Figures="M2,2 L8,2 L10,4 L14,4 L14,13 L2,13 Z" />
     </Window.Resources>
 
-    <avalonDock:ToggleDockingManager>
-        <avalonDock:LayoutRoot>
-            <avalonDock:LayoutRoot.LeftSide>
-                <avalonDock:LayoutAnchorSide>
-                    <avalonDock:LayoutAnchorGroup>
-                        <avalonDock:LayoutAnchorable
+    <avalonDox:ToggleDockingManager>
+        <avalonDox:LayoutRoot>
+            <avalonDox:LayoutRoot.LeftSide>
+                <avalonDox:LayoutAnchorSide>
+                    <avalonDox:LayoutAnchorGroup>
+                        <avalonDox:LayoutAnchorable
                             Title="Explorer"
                             ContentId="explorer"
-                            avalonDock:ToggleDock.ToolTip="File Explorer">
-                            <avalonDock:ToggleDock.Icon>
+                            avalonDox:ToggleDock.ToolTip="File Explorer">
+                            <avalonDox:ToggleDock.Icon>
                                 <Path Data="{StaticResource ExplorerGeometry}"
                                       Fill="LightGray" Stretch="Uniform" Width="14" Height="14" />
-                            </avalonDock:ToggleDock.Icon>
+                            </avalonDox:ToggleDock.Icon>
                             <TextBlock Text="Explorer Content" Margin="8" />
-                        </avalonDock:LayoutAnchorable>
-                    </avalonDock:LayoutAnchorGroup>
-                </avalonDock:LayoutAnchorSide>
-            </avalonDock:LayoutRoot.LeftSide>
-            <avalonDock:LayoutPanel>
-                <avalonDock:LayoutDocumentPane />
-            </avalonDock:LayoutPanel>
-        </avalonDock:LayoutRoot>
-    </avalonDock:ToggleDockingManager>
+                        </avalonDox:LayoutAnchorable>
+                    </avalonDox:LayoutAnchorGroup>
+                </avalonDox:LayoutAnchorSide>
+            </avalonDox:LayoutRoot.LeftSide>
+            <avalonDox:LayoutPanel>
+                <avalonDox:LayoutDocumentPane />
+            </avalonDox:LayoutPanel>
+        </avalonDox:LayoutRoot>
+    </avalonDox:ToggleDockingManager>
 </Window>
 ```
 
@@ -312,13 +312,13 @@ Each `ToggleDockButton` displays **either** an icon **or** its rotated title—n
 - **With an icon** (`ToggleDock.Icon`, `IToolbox.Icon`, or `LayoutAnchorable.IconSource`): renders as a `ButtonSize × ButtonSize` square displaying the icon upright. Because `ToggleDock.Icon` and `IToolbox.Icon` bind to `ToggleDockButton.IconContent` (`ContentPresenter`), pass a `UIElement` (`Path`, `Viewbox`, `Image`, with `x:Shared="False"` if defined as a shared resource)—or supply `ToggleDock.IconTemplate` if you pass an `ImageSource` / `DrawingImage` (passing a raw `ImageSource` without `IconTemplate` renders its `.ToString()` text; `LayoutAnchorable.IconSource` binds directly to an `<Image>` part).
 - **Without an icon:** renders the title rotated 90° vertically through `DockingManager.AnchorableHeaderTemplate`, growing along the bar axis so longer titles are never clipped.
 
-To recolor the sidebar button text in `GenericTheme`, `Type2Hybrid` (`VS2013`), and `Type3New` (`VS2015`/`VS2022`/`VS2026`)—and the `Hidden Panels` (`⋯`) glyph across all themes—place a brush keyed by `ToggleDockButton.ForegroundBrushKey` (`AvalonDock.Controls.ToggleDockButton.ForegroundBrushKey`) in `ToggleDockingManager.Resources` when `Theme` is set *(the 5 `Type1Legacy` themes bind `ToggleDockButton.Foreground` to their own theme/system text keys such as `BaseColor2` or `ControlTextBrushKey`)*.
+To recolor the sidebar button text in `GenericTheme`, `Type2Hybrid` (`VS2013`), and `Type3New` (`VS2015`/`VS2022`/`VS2026`)—and the `Hidden Panels` (`⋯`) glyph across all themes—place a brush keyed by `ToggleDockButton.ForegroundBrushKey` (`AvalonDox.Controls.ToggleDockButton.ForegroundBrushKey`) in `ToggleDockingManager.Resources` when `Theme` is set *(the 5 `Type1Legacy` themes bind `ToggleDockButton.Foreground` to their own theme/system text keys such as `BaseColor2` or `ControlTextBrushKey`)*.
 
 ---
 
 ## Context Menus & View Modes
 
-**Source:** `source/Components/AvalonDock/ToggleDockingManager.cs`, `source/Components/AvalonDock/Controls/DetachedAnchorableWindow.cs`
+**Source:** `source/Components/AvalonDox/ToggleDockingManager.cs`, `source/Components/AvalonDox/Controls/DetachedAnchorableWindow.cs`
 
 Right-clicking a sidebar `ToggleDockButton` (or clicking the `⋯` options button in a tool pane header) opens a built-in menu:
 
@@ -334,25 +334,25 @@ Right-clicking a sidebar `ToggleDockButton` (or clicking the `⋯` options butto
 
 ## Drag-and-Drop Zone Overlay
 
-**Source:** `source/Components/AvalonDock/Controls/ToggleDockButtonBar.cs`
+**Source:** `source/Components/AvalonDox/Controls/ToggleDockButtonBar.cs`
 
 Dragging either a sidebar `ToggleDockButton` or a docked tool pane header intercepts tear-off floating and displays a semi-transparent **6-zone drop overlay** (`Left Top`, `Left Bottom`, `Right Top`, `Right Bottom`, `Bottom Left`, `Bottom Right`) plus sidebar insertion indicators (to float or detach a tool window in `ToggleDockingManager`, use **View Mode → Float** or **View Mode → Window**). Document tab drags continue to use the standard 5-arrow `OverlayWindow`. Press `Esc` while dragging to cancel.
 
 | Dragging a Tool Window | Dragging a Document Tab |
 |:-----------------------|:------------------------|
-| ![6-Zone Tool Drag Overlay](../images/AvalonDockCodeApp_Dark_Drag.png) | ![Document Tab Drag Overlay](../images/AvalonDockCodeApp_Dark_Drag_Document.png) |
+| ![6-Zone Tool Drag Overlay](../images/AvalonDoxCodeApp_Dark_Drag.png) | ![Document Tab Drag Overlay](../images/AvalonDoxCodeApp_Dark_Drag_Document.png) |
 
 ---
 
 ## Programmatic API
 
-**Source:** `source/Components/AvalonDock/ToggleDockingManager.cs`
+**Source:** `source/Components/AvalonDox/ToggleDockingManager.cs`
 
 ```csharp
-using AvalonDock;
-using AvalonDock.Core;
-using AvalonDock.Layout;
-using AvalonDock.Mvvm;
+using AvalonDox;
+using AvalonDox.Core;
+using AvalonDox.Layout;
+using AvalonDox.Mvvm;
 
 namespace MyToggleApp
 {
@@ -409,4 +409,4 @@ namespace MyToggleApp
 - [Tutorial: Build an MVVM IDE Application](../tutorials/mvvm-ide.md) — Step-by-step `ToggleDockingManager` + Caliburn.Micro `6.0.15-beta` IDE walkthrough.
 - [Caliburn.Micro Integration](caliburn-micro.md) — Async screen lifecycles, `DockLayoutConductor<T>`, and `CanCloseAsync`.
 - [ToggleDockingManager API Reference](../api-reference/toggle-docking-manager.md).
-- Companion repository sample *(optional)*: `source/AvalonDockCodeApp`.
+- Companion repository sample *(optional)*: `source/AvalonDoxCodeApp`.

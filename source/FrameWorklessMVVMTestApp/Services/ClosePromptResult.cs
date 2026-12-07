@@ -1,4 +1,4 @@
-namespace AvalonDock.FrameWorklessMVVMTestApp.Services
+namespace AvalonDox.FrameWorklessMVVMTestApp.Services
 {
 	/// <summary>
 	/// User choice returned when prompting to save unsaved changes before closing a dirty document.

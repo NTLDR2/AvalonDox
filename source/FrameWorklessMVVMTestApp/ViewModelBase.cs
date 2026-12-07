@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace AvalonDock.FrameWorklessMVVMTestApp
+namespace AvalonDox.FrameWorklessMVVMTestApp
 {
 	/// <summary>
 	/// Minimal framework-neutral base class implementing <see cref="INotifyPropertyChanged"/> using pure .NET BCL types.

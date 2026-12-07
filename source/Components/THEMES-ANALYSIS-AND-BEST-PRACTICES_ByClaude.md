@@ -26,7 +26,7 @@ So about **two-thirds of the claims are exactly right and ~85% are right in dire
 ### How this audit was done
 
 - **Static review:** every claim was checked against the source. This included `grep` and line counts, diffs between XAML files, decompressing the embedded `.vstheme.gz` palettes, and checking every cited commit hash with `git cat-file`.
-- **Live verification:** a small `net48` WPF console harness that references the real `AvalonDock`, `Type1Legacy`, `Type2Hybrid`, and `Type3New` projects. It runs 17 experiments (constructor cost, `IsFrozen` census, overlay dictionary growth, hit-testing, cross-thread use, freeze benchmarks, and more). The harness lives outside the repo, in the agent scratch folder (`scratch/ThemeAuditHarness`), and can be turned into NUnit tests on request. All numbers below come from a Release build on this machine. Treat them as relative magnitudes, not absolute benchmarks.
+- **Live verification:** a small `net48` WPF console harness that references the real `AvalonDox`, `Type1Legacy`, `Type2Hybrid`, and `Type3New` projects. It runs 17 experiments (constructor cost, `IsFrozen` census, overlay dictionary growth, hit-testing, cross-thread use, freeze benchmarks, and more). The harness lives outside the repo, in the agent scratch folder (`scratch/ThemeAuditHarness`), and can be turned into NUnit tests on request. All numbers below come from a Release build on this machine. Treat them as relative magnitudes, not absolute benchmarks.
 
 ---
 
@@ -84,10 +84,10 @@ After a real layout rendered (4 documents and 2 tool windows, T15), WPF had alre
 
 ### 1.4 So why freeze explicitly at all? (It is still the right call.)
 
-1. **Freezing does not depend on how a resource is consumed.** AvalonDock itself uses an unfrozen path: [`ToggleDockingManager.cs:1680`](AvalonDock/ToggleDockingManager.cs) calls `_showHiddenButton.SetResourceReference(Control.ForegroundProperty, ToggleDockButton.ForegroundBrushKey)`. Under every `Type1Legacy` theme, that brush stays unfrozen. Host applications that reference theme keys with `{StaticResource}` or in code get the same unfrozen instance.
+1. **Freezing does not depend on how a resource is consumed.** AvalonDox itself uses an unfrozen path: [`ToggleDockingManager.cs:1680`](AvalonDox/ToggleDockingManager.cs) calls `_showHiddenButton.SetResourceReference(Control.ForegroundProperty, ToggleDockButton.ForegroundBrushKey)`. Under every `Type1Legacy` theme, that brush stays unfrozen. Host applications that reference theme keys with `{StaticResource}` or in code get the same unfrozen instance.
 2. **It is deterministic.** The resource is frozen from load, not "eventually, if consumed through a template". Audit tools then report the truth.
 3. **It makes cross-thread construction safe**, for example when a theme is built on a background thread.
-4. **It is free and safe.** No AvalonDock theme animates a brush; there are 0 `Storyboard`/`ColorAnimation` uses in theme XAML. Storyboards also clone frozen targets automatically.
+4. **It is free and safe.** No AvalonDox theme animates a brush; there are 0 `Storyboard`/`ColorAnimation` uses in theme XAML. Storyboards also clone frozen targets automatically.
 
 ### 1.5 "All brushes" — not literally
 
@@ -106,7 +106,7 @@ In XAML:
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
 	mc:Ignorable="po">
-	<SolidColorBrush x:Key="AvalonDock_Expression_BaseColor1" Color="#444444" po:Freeze="True" />
+	<SolidColorBrush x:Key="AvalonDox_Expression_BaseColor1" Color="#444444" po:Freeze="True" />
 	<PathGeometry x:Key="PinClose" Figures="…" po:Freeze="True" />
 </ResourceDictionary>
 ```
@@ -124,7 +124,7 @@ Legend: ✅ correct · ⚠️ correct but overstated or imprecise · ❌ wrong �
 | Report claim | Verdict | Evidence |
 | :--- | :---: | :--- |
 | `Theme`/`DictionaryTheme` hierarchy and the 1:1 category ↔ namespace ↔ assembly mapping | ✅ | Source |
-| `Type2Hybrid.csproj` references `Type3New` | ✅ | [csproj line 26](AvalonDock.Themes.Type2Hybrid/AvalonDock.Themes.Type2Hybrid.csproj) |
+| `Type2Hybrid.csproj` references `Type3New` | ✅ | [csproj line 26](AvalonDox.Themes.Type2Hybrid/AvalonDox.Themes.Type2Hybrid.csproj) |
 | All 10 cited commit hashes and their milestones | ✅ | `git cat-file`: dates and subjects match |
 | Five theme attachment sites, branching on `is DictionaryTheme` | ✅ | `DockingManager`, `DetachedAnchorableWindow`, `LayoutFloatingWindowControl`, `NavigatorWindow`, `OverlayWindow` |
 | URI themes "re-parse ~95 KB of BAML per window" | ⚠️ | A new dictionary instance is created per window (6 floating windows → 6 instances, T16). But `ResourceDictionary` loads BAML *lazily*: only the key table plus the values actually used are built. 95 KB is the XAML size, not the BAML size. See §3.2. |
@@ -134,7 +134,7 @@ Legend: ✅ correct · ⚠️ correct but overstated or imprecise · ❌ wrong �
 | Row | Verdict | Correction |
 | :--- | :---: | :--- |
 | 1 Templates in BAML · 2 `[XmlnsDefinition]` | ✅ | |
-| 3 "Zero NuGet" — Type2Hybrid "Partial" | ⚠️ | This is an inter-package dependency (`Dirkster.AvalonDock.Themes.Type2Hybrid` → `…Type3New`), not a third-party NuGet issue. The coupling itself is real. |
+| 3 "Zero NuGet" — Type2Hybrid "Partial" | ⚠️ | This is an inter-package dependency (`AvalonDox.Themes.Type2Hybrid` → `…Type3New`), not a third-party NuGet issue. The coupling itself is real. |
 | 4 Freezable — Type1 "Fail (0% frozen in XAML)" | ⚠️ | True at load time. After render, WPF has frozen 26–42% of the keyed brushes, and the rest are mostly unused (§1.3). |
 | 4 Freezable — Type2/3 "13 BAML geometries/drawings unfrozen" | ❌ | The real counts are **10** `PathGeometry` (Type2Hybrid) and **11** (Type3New), T2. The 2 `DrawingBrush`es are inline in templates and contain a `{Binding}`, so they cannot be frozen at all. |
 | 5 Multi-window sharing — Type1 "Fail" | ⚠️ | The direction is right (6 instances vs 1). The measured cost per floating window is small (§3.2). |
@@ -147,13 +147,13 @@ Legend: ✅ correct · ⚠️ correct but overstated or imprecise · ❌ wrong �
 
 | Claim | Verdict | Evidence / correction |
 | :--- | :---: | :--- |
-| No `po:Freeze` in any AvalonDock theme XAML | ✅ | The only `presentation/options` namespace in `source/` is in the `MLibTest` sample |
+| No `po:Freeze` in any AvalonDox theme XAML | ✅ | The only `presentation/options` namespace in `source/` is in the `MLibTest` sample |
 | Spline borders inherit `Control`; `Focusable`/`IsTabStop` default to `true` | ✅ | T8: both `True` for `AeroSplineBorder` and `ExpressionSplineBorder` |
 | Unfrozen `PathGeometry`/`Pen` allocated on every `OnRender` | ✅ | Unfrozen geometry passed to `DrawingContext` is also change-tracked |
 | `ExpressionSplineBorder.cs:125` appends to `pfFill` after it was drawn | ✅ | Dead line with no visual effect, because the point duplicates the previous segment |
-| Numbered `AeroColors` keys vs string keys | ✅ | Nuance: `BaseColor29Key` is *declared* in [`AeroColors.cs`](AvalonDock.Themes.Type1Legacy/AeroColors.cs) but defined in no XAML and used nowhere; 18–23 are commented out |
-| "146 + 22 = 168 raster PNGs" | ❌ | `AvalonDock/Themes/Generic/Images` has **24** PNGs, so the total is **170** |
-| `Expression` `LayoutDocumentPaneControl` lacks the `Model.ShowHeader` binding | ✅ | [`Expression/Theme.xaml:70`](AvalonDock.Themes.Type1Legacy/Themes/Expression/Theme.xaml); `ShowHeader` appears 0 times in that file |
+| Numbered `AeroColors` keys vs string keys | ✅ | Nuance: `BaseColor29Key` is *declared* in [`AeroColors.cs`](AvalonDox.Themes.Type1Legacy/AeroColors.cs) but defined in no XAML and used nowhere; 18–23 are commented out |
+| "146 + 22 = 168 raster PNGs" | ❌ | `AvalonDox/Themes/Generic/Images` has **24** PNGs, so the total is **170** |
+| `Expression` `LayoutDocumentPaneControl` lacks the `Model.ShowHeader` binding | ✅ | [`Expression/Theme.xaml:70`](AvalonDox.Themes.Type1Legacy/Themes/Expression/Theme.xaml); `ShowHeader` appears 0 times in that file |
 | `Expression/Theme.xaml:1501` "binds `Model` instead of `LayoutItem`" | ❌ misdiagnosed | See §3.3. The real bug: the auto-hide flyout header has **no context menu at all** |
 | `Type1Legacy` does not restyle `MenuItemEx`, so dark themes get light system menus | ✅ | `MenuItemEx` style is `BasedOn="{StaticResource {x:Type MenuItem}}"` |
 | `Type1Legacy` does not style `ToggleAnchorablePaneTitle` | ✅ | It is only *used* (4 references), never styled |
@@ -187,7 +187,7 @@ Legend: ✅ correct · ⚠️ correct but overstated or imprecise · ❌ wrong �
 | Claim | Verdict | Evidence / correction |
 | :--- | :---: | :--- |
 | `OnThemeChanged` calls `_overlayWindow?.UpdateThemeResources()` without `oldTheme`, so the overlay leaks dictionaries | ✅ **confirmed live** | T6: overlay `MergedDictionaries` grew **1 → 2 → 3 → 4 → 5** over four switches and **stayed at 5 after `Theme = null`**. The colours stay correct only because the last-added dictionary wins lookup. |
-| …same for `_navigatorWindow` | ⚠️ practically moot | `ShowNavigatorWindow()` creates the window, calls `ShowDialog()`, and then sets it to `null` ([`DockingManager.cs`](AvalonDock/DockingManager.cs) `ShowNavigatorWindow`). A theme change while that modal dialog is open is essentially impossible. |
+| …same for `_navigatorWindow` | ⚠️ practically moot | `ShowNavigatorWindow()` creates the window, calls `ShowDialog()`, and then sets it to `null` ([`DockingManager.cs`](AvalonDox/DockingManager.cs) `ShowNavigatorWindow`). A theme change while that modal dialog is open is essentially impossible. |
 | `LayoutDocumentFloatingWindowControl` never updates its own `_overlayWindow` | ✅, **worse than stated** | T6: after switching `VS2022Dark → VS2022Light`, the floating document's overlay still held **only the old `VS2022Dark` dictionary**. Drop targets dragged over a floating document window show the *previous* theme's colours. |
 | `Theme : DependencyObject` binds instances to a dispatcher | ✅ (harmless) | `Theme` has no dependency properties and never calls `VerifyAccess`. In T13, a `VS2022DarkTheme` built on a worker thread rendered fine on the UI thread. |
 | Public `DictionaryTheme()` leaves `ThemeResourceDictionary == null` | ✅, **worse than stated** | T11: assigning such a theme to `DockingManager.Theme` throws **`ArgumentNullException`** from `MergedDictionaries.Add(null)` |
@@ -265,7 +265,7 @@ Every other theme builds that header with `AnchorablePaneTitle`, which has its o
 | M10 | **The existing test missed the overlay leak.** `DockingManager_RuntimeThemeSwitching_AcrossDictionaryAndUriThemes_DoesNotLeakDictionaries` only checks `DockingManager.Resources`. `Theme_ProvidesToggleDockingManagerStylesAndFrozenBrushes` only checks `SolidColorBrush`, so the unfrozen `PathGeometry` icons are not covered. | Medium (tests) | `VsThemeToggleDockingManagerTests.cs` |
 | M11 | **`Type3New` defines `DockingButtonWidthKey`/`HeightKey` twice**: in `OverlayButtons.xaml` *and* in `VsThemeResourceBuilder` (the C# value wins). This is redundant. | Low | `grep` |
 | M12 | **`Type1Legacy` declares `[ThemeInfo(…, SourceAssembly)]` but ships no `Themes/Generic.xaml`.** Harmless, but misleading. | Low | `AssemblyInfo.cs`, file check |
-| M13 | **AvalonDock itself consumes a theme brush through an unfrozen path**: `ToggleDockingManager.cs:1680` uses `SetResourceReference`. Under `Type1Legacy` themes that brush stays unfrozen; this is the concrete argument for `po:Freeze`. | Low | `grep`, T14 |
+| M13 | **AvalonDox itself consumes a theme brush through an unfrozen path**: `ToggleDockingManager.cs:1680` uses `SetResourceReference`. Under `Type1Legacy` themes that brush stays unfrozen; this is the concrete argument for `po:Freeze`. | Low | `grep`, T14 |
 | M14 | **Positive:** `DictionaryTheme` themes can be built on a worker thread and applied on the UI thread. Their C# brushes are frozen, and BAML values are created lazily on the thread that first reads them. | Info | T13 |
 | M15 | **`Type2Hybrid` constructor parses about 200 KB of XML each time**, which accounts for most of its 1.4–1.6 MB allocation. | Low–Medium (perf) | §2.4, T1 |
 
@@ -282,7 +282,7 @@ Every other theme builds that header with `AnchorablePaneTitle`, which has its o
 | Lazy construction | Pass | **Fail** (5–6 ms, 1.4–1.6 MB per instance) | Partial (1.2–2.4 ms, 0.5 MB per instance) |
 | Semantic resource keys | Fail | Pass (some dead keys) | Pass |
 | High-DPI icons | Fail (170 PNGs incl. generic) | Pass | Pass |
-| XAML tooling / `App.xaml` merge | Pass | Partial | Partial (`{avalonDock:VsTheme}` breaks when there is no entry assembly) |
+| XAML tooling / `App.xaml` merge | Pass | Partial | Partial (`{avalonDox:VsTheme}` breaks when there is no entry assembly) |
 | Template parity / correctness | **Partial** (Expression: no `ShowHeader`, no auto-hide header menu; light menus on dark themes) | Pass | Pass |
 | Template duplication | **High** (4 files, ~87% shared) | **Very high** (~99% copy of Type3New VS2015) | Medium (flat vs VS2022 ~96% shared) |
 | High-contrast support | Partial (`SystemColors` used in places) | Fail | Fail |
@@ -346,7 +346,7 @@ See `documentation/migration/breaking-changes.md` for the API notes.
 
 ## Appendix A — Freezable census per theme dictionary (T2)
 
-Measured as AvalonDock attaches the dictionary, before any rendering.
+Measured as AvalonDox attaches the dictionary, before any rendering.
 
 | Theme | Freezables | Frozen | Unfrozen (by type) |
 | :--- | ---: | ---: | :--- |

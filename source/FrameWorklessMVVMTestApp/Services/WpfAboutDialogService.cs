@@ -1,8 +1,8 @@
 using System.Linq;
 using System.Windows;
-using AvalonDock.FrameWorklessMVVMTestApp.Dialogs;
+using AvalonDox.FrameWorklessMVVMTestApp.Dialogs;
 
-namespace AvalonDock.FrameWorklessMVVMTestApp.Services
+namespace AvalonDox.FrameWorklessMVVMTestApp.Services
 {
 	/// <summary>
 	/// WPF implementation of <see cref="IAboutDialogService"/> that centers <see cref="AboutWindow"/>

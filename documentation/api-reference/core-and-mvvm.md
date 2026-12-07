@@ -3,7 +3,7 @@ title: Core, MVVM & DI
 layout: default
 parent: API Reference
 nav_order: 6
-description: "API reference for AvalonDock.Core, AvalonDock.Mvvm, and AvalonDock.DependencyInjection."
+description: "API reference for AvalonDox.Core, AvalonDox.Mvvm, and AvalonDox.DependencyInjection."
 ---
 
 # Core, MVVM & Dependency Injection Reference
@@ -11,40 +11,40 @@ description: "API reference for AvalonDock.Core, AvalonDock.Mvvm, and AvalonDock
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
-> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
-> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
-> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+> - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDox.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in `AvalonDox`:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is `VisualStudio2010BlueTheme`.
 
 <!-- fork-guardrails:end -->
 
 {: .new }
 > New in v5
 
-This page documents the UI-agnostic `netstandard2.0` packages in AvalonDock v5:
+This page documents the UI-agnostic `netstandard2.0` packages in AvalonDox v5:
 
-- **`Dirkster.AvalonDock.Core`** — Core interfaces, enums, event args, drop-zone geometry rules, and `FactoryBase`
-- **`Dirkster.AvalonDock.Mvvm`** — Zero-dependency view-model base classes, `DockLayoutService`, `SideToggleManager`, and `Factory`
-- **`Dirkster.AvalonDock.DependencyInjection`** — `IServiceCollection` extensions (pins `Microsoft.Extensions.DependencyInjection` and `.Abstractions` to exactly `[2.1.1]`, zero OOB dependencies), `DockLayoutBuilder`, `DockingOptions`, and `ToggleDockOptions`
+- **`AvalonDox.Core`** — Core interfaces, enums, event args, drop-zone geometry rules, and `FactoryBase`
+- **`AvalonDox.Mvvm`** — Zero-dependency view-model base classes, `DockLayoutService`, `SideToggleManager`, and `Factory`
+- **`AvalonDox.DependencyInjection`** — `IServiceCollection` extensions (pins `Microsoft.Extensions.DependencyInjection` and `.Abstractions` to exactly `[2.1.1]`, zero OOB dependencies), `DockLayoutBuilder`, `DockingOptions`, and `ToggleDockOptions`
 
 These libraries are not published on nuget.org. Reference the projects under `source/Components/` as described in [Installation](../getting-started/installation.md).
 
-*(For `AvalonDock.Core.Serialization` and DTO types, see [Layout Serialization](../guides/serialization.md).)*
+*(For `AvalonDox.Core.Serialization` and DTO types, see [Layout Serialization](../guides/serialization.md).)*
 
 ---
 
-## 1. `AvalonDock.Core` Interfaces
+## 1. `AvalonDox.Core` Interfaces
 
-**Source:** `source/Components/AvalonDock.Core/Interfaces/IDockable.cs`, `source/Components/AvalonDock.Core/Interfaces/IToolbox.cs`, `source/Components/AvalonDock.Core/Interfaces/IRootDock.cs`, `source/Components/AvalonDock.Core/Interfaces/IDockLayoutService.cs`, `source/Components/AvalonDock.Core/Interfaces/IThemeManager.cs`
+**Source:** `source/Components/AvalonDox.Core/Interfaces/IDockable.cs`, `source/Components/AvalonDox.Core/Interfaces/IToolbox.cs`, `source/Components/AvalonDox.Core/Interfaces/IRootDock.cs`, `source/Components/AvalonDox.Core/Interfaces/IDockLayoutService.cs`, `source/Components/AvalonDox.Core/Interfaces/IThemeManager.cs`
 
 ### `IDockable`
 
-Fundamental unit of dockable content or containers (`namespace AvalonDock.Core`). All properties are read/write.
+Fundamental unit of dockable content or containers (`namespace AvalonDox.Core`). All properties are read/write.
 
 | Member | Type | Description |
 |:-------|:-----|:------------|
@@ -71,7 +71,7 @@ Fundamental unit of dockable content or containers (`namespace AvalonDock.Core`)
 
 ### `IDock`, `IRootDock`, `IDocumentDock` & `IToolDock`
 
-Container interfaces extending `IDockable` (`namespace AvalonDock.Core`).
+Container interfaces extending `IDockable` (`namespace AvalonDox.Core`).
 
 #### `IDock : IDockable`
 
@@ -114,7 +114,7 @@ Container interfaces extending `IDockable` (`namespace AvalonDock.Core`).
 
 ### `IToolbox : IDockable`
 
-Contract for tool-window view models participating in `ToggleDockingManager` and `IDockLayoutService` (`namespace AvalonDock.Core`).
+Contract for tool-window view models participating in `ToggleDockingManager` and `IDockLayoutService` (`namespace AvalonDox.Core`).
 
 {: .important }
 > `IsOpen`, `IsOpenByDefault`, `Shortcut`, `Icon`, and `ToolTipText` are honored only by `ToggleDockingManager`. On the classic `DockingManager` they have no visual effect ([KQ-10](known-engine-quirks.md#kq-10)).
@@ -132,7 +132,7 @@ Contract for tool-window view models participating in `ToggleDockingManager` and
 
 ### `IDockLayoutService` & `DockLayoutServiceExtensions`
 
-Central MVVM layout orchestration service (`namespace AvalonDock.Core`). The behavior notes describe the default `AvalonDock.Mvvm.DockLayoutService` implementation.
+Central MVVM layout orchestration service (`namespace AvalonDox.Core`). The behavior notes describe the default `AvalonDox.Mvvm.DockLayoutService` implementation.
 
 | Member | Source | Signature & Description |
 |:-------|:-------|:------------------------|
@@ -155,7 +155,7 @@ Central MVVM layout orchestration service (`namespace AvalonDock.Core`). The beh
 
 ### `IFactory` & `FactoryBase`
 
-Abstract factory and base orchestration class for creating and manipulating MVVM dock trees (`namespace AvalonDock.Core`). `FactoryBase` is abstract; `AvalonDock.Mvvm.Factory` is the shipped concrete subclass.
+Abstract factory and base orchestration class for creating and manipulating MVVM dock trees (`namespace AvalonDox.Core`). `FactoryBase` is abstract; `AvalonDox.Mvvm.Factory` is the shipped concrete subclass.
 
 | Member | Signature | Description |
 |:-------|:----------|:------------|
@@ -180,33 +180,33 @@ Abstract factory and base orchestration class for creating and manipulating MVVM
 
 | Interface | Key Members | Shipped implementation / consumer |
 |:----------|:------------|:----------------------------------|
-| `IDockingManager` | `DockLayout`, `ActiveContent`, `DocumentsSource`, `AnchorablesSource`, `AutoHideDelay`, `SupportsAutoHideFlyout`, `AllowMixedOrientation`, `AllowFloatingWindows`, `AllowDetachedWindows`, plus UI-agnostic `DocumentClosing`/`Closed`, `AnchorableClosing`/`Closed`/`Hiding`/`Hidden`, `ContentFloating`/`Floated`/`Docking`/`Docked`, `ActiveContentChanged`, `LayoutChanging`, and `LayoutChanged` events. Inherits `ISerializableDockingManager` (`AvalonDock.Core.Serialization`): `Layout` (`ISerializableLayoutRoot`), `SuspendDocumentsSourceBinding` and `SuspendAnchorablesSourceBinding` (`bool` properties), and `DtoMapper` (`ILayoutDtoMapper`, read-only). | `DockingManager` and `ToggleDockingManager`. |
+| `IDockingManager` | `DockLayout`, `ActiveContent`, `DocumentsSource`, `AnchorablesSource`, `AutoHideDelay`, `SupportsAutoHideFlyout`, `AllowMixedOrientation`, `AllowFloatingWindows`, `AllowDetachedWindows`, plus UI-agnostic `DocumentClosing`/`Closed`, `AnchorableClosing`/`Closed`/`Hiding`/`Hidden`, `ContentFloating`/`Floated`/`Docking`/`Docked`, `ActiveContentChanged`, `LayoutChanging`, and `LayoutChanged` events. Inherits `ISerializableDockingManager` (`AvalonDox.Core.Serialization`): `Layout` (`ISerializableLayoutRoot`), `SuspendDocumentsSourceBinding` and `SuspendAnchorablesSourceBinding` (`bool` properties), and `DtoMapper` (`ILayoutDtoMapper`, read-only). | `DockingManager` and `ToggleDockingManager`. |
 | `ILayoutSerializer` | `LayoutSerializationCallback`, `Serialize(Stream)`, `Deserialize(Stream)`, `Serialize(string filepath)`, `Deserialize(string filepath)`, plus `LayoutSerializerExtensions.Serialize(TextWriter)` and `Deserialize(TextReader)`. | `LayoutSerializerBase` (abstract) and `XmlLayoutSerializer`; see [Layout Serialization](../guides/serialization.md). |
 | `IDockState` | `void Save(IRootDock rootDock)`, `void Restore(IRootDock rootDock)`. | Contract only: no shipped implementation, and `DockingManager` never resolves or calls it. |
 | `IAutoHideManager` | `int AutoHideDelayMs { get; set; }`, `void ShowAutoHide(string contentId)`, `void HideAutoHide()`, `bool IsAutoHideVisible { get; }`, `string CurrentAutoHideContentId { get; }`. | Contract only: no shipped implementation, and `DockingManager` never resolves or calls it. |
 | `IFloatingWindowService` | `bool Float(string contentId)`, `int FloatingWindowCount { get; }`, `void CloseAllFloatingWindows()`, `FloatingWindowCreated`, `FloatingWindowClosed`. | Contract only: no shipped implementation, and `DockingManager` never resolves or calls it. |
 | `IDragDropHandler` | `bool CanDrop(string contentId, string targetContentId, DockPosition position)`, `bool IsDragDropEnabled { get; set; }`. | Contract only: no shipped implementation, and `DockingManager` never resolves or calls it. |
-| `IThemeInfo` / `IThemeManager` | `IThemeInfo` (`Name`, `ResourceUri`); `IThemeManager` (`CurrentThemeName`, `IReadOnlyList<IThemeInfo> AvailableThemes`, `bool ApplyTheme(string themeName)`, `ThemeChanged`). | `AvalonDock.Themes.Theme` implements `IThemeInfo`. `AvalonDock.ThemeManager` implements `IThemeManager`: `ThemeManager(IEnumerable<Theme> themes = null)`, `RegisterTheme(Theme)` (first registration of a name wins, case-insensitive), `Attach(DockingManager)`, and `ApplyTheme(name)`, which sets `DockingManager.Theme` on the attached manager. Register it with `AddAvalonDockThemeManager<ThemeManager>()`, then call `Attach` from the view. |
+| `IThemeInfo` / `IThemeManager` | `IThemeInfo` (`Name`, `ResourceUri`); `IThemeManager` (`CurrentThemeName`, `IReadOnlyList<IThemeInfo> AvailableThemes`, `bool ApplyTheme(string themeName)`, `ThemeChanged`). | `AvalonDox.Themes.Theme` implements `IThemeInfo`. `AvalonDox.ThemeManager` implements `IThemeManager`: `ThemeManager(IEnumerable<Theme> themes = null)`, `RegisterTheme(Theme)` (first registration of a name wins, case-insensitive), `Attach(DockingManager)`, and `ApplyTheme(name)`, which sets `DockingManager.Theme` on the attached manager. Register it with `AddAvalonDoxThemeManager<ThemeManager>()`, then call `Attach` from the view. |
 
 ---
 
-## 2. `AvalonDock.Core` Enums, Events & Geometry Helpers
+## 2. `AvalonDox.Core` Enums, Events & Geometry Helpers
 
-**Source:** `source/Components/AvalonDock.Core/Enums.cs`, `source/Components/AvalonDock.Core/DockZoneExtensions.cs`, `source/Components/AvalonDock.Core/DockLayoutServiceExtensions.cs`, `source/Components/AvalonDock.Core/Controls/OverlayPreviewRules.cs`
+**Source:** `source/Components/AvalonDox.Core/Enums.cs`, `source/Components/AvalonDox.Core/DockZoneExtensions.cs`, `source/Components/AvalonDox.Core/DockLayoutServiceExtensions.cs`, `source/Components/AvalonDox.Core/Controls/OverlayPreviewRules.cs`
 
 ### Enumerations
 
 | Enum | Namespace | Values |
 |:-----|:----------|:-------|
-| `DockState` | `AvalonDock.Core` | `Docked`, `AutoHidden`, `Float`, `Hidden` |
-| `DockAlignment` | `AvalonDock.Core` | `Left`, `Right`, `Top`, `Bottom` |
-| `DockZone` | `AvalonDock.Core` | `LeftTop`, `LeftBottom`, `RightTop`, `RightBottom`, `BottomLeft`, `BottomRight` *(convert to `ToolboxSide` with the `DockZoneExtensions.ToSide()` extension: `zone.ToSide()`)* |
-| `ToolboxSide` | `AvalonDock.Core` | `Left`, `Right`, `Bottom` |
-| `DockPosition` | `AvalonDock.Core` | `None`, `Left`, `Right`, `Top`, `Bottom`, `Center`, `Float` |
-| `UnresolvedContentHandling` | `AvalonDock.Core` | `Remove`, `Hide` |
-| `DropTargetType` | `AvalonDock.Controls` *(in `AvalonDock.Core`)* | `DockingManagerDockLeft`/`Top`/`Right`/`Bottom`, `DocumentPaneDockLeft`/`Top`/`Right`/`Bottom`/`Inside`, `DocumentPaneGroupDockInside`, `AnchorablePaneDockLeft`/`Top`/`Right`/`Bottom`/`Inside`, `DocumentPaneDockAsAnchorableLeft`/`Top`/`Right`/`Bottom` |
+| `DockState` | `AvalonDox.Core` | `Docked`, `AutoHidden`, `Float`, `Hidden` |
+| `DockAlignment` | `AvalonDox.Core` | `Left`, `Right`, `Top`, `Bottom` |
+| `DockZone` | `AvalonDox.Core` | `LeftTop`, `LeftBottom`, `RightTop`, `RightBottom`, `BottomLeft`, `BottomRight` *(convert to `ToolboxSide` with the `DockZoneExtensions.ToSide()` extension: `zone.ToSide()`)* |
+| `ToolboxSide` | `AvalonDox.Core` | `Left`, `Right`, `Bottom` |
+| `DockPosition` | `AvalonDox.Core` | `None`, `Left`, `Right`, `Top`, `Bottom`, `Center`, `Float` |
+| `UnresolvedContentHandling` | `AvalonDox.Core` | `Remove`, `Hide` |
+| `DropTargetType` | `AvalonDox.Controls` *(in `AvalonDox.Core`)* | `DockingManagerDockLeft`/`Top`/`Right`/`Bottom`, `DocumentPaneDockLeft`/`Top`/`Right`/`Bottom`/`Inside`, `DocumentPaneGroupDockInside`, `AnchorablePaneDockLeft`/`Top`/`Right`/`Bottom`/`Inside`, `DocumentPaneDockAsAnchorableLeft`/`Top`/`Right`/`Bottom` |
 
-### UI-Agnostic Event Args (`AvalonDock.Core.Events`)
+### UI-Agnostic Event Args (`AvalonDox.Core.Events`)
 
 | Class | Base Type | Key Properties |
 |:------|:----------|:---------------|
@@ -217,18 +217,18 @@ Abstract factory and base orchestration class for creating and manipulating MVVM
 | `ContentEventArgs` | `EventArgs` | `ISerializableLayoutContent Content` |
 | `ContentCancelEventArgs` | `CancelEventArgs` | `ISerializableLayoutContent Content`, `bool Cancel` |
 
-### Shared Overlay Geometry Helpers (`AvalonDock.Controls` in `AvalonDock.Core`)
+### Shared Overlay Geometry Helpers (`AvalonDox.Controls` in `AvalonDox.Core`)
 
 - **`OverlayPreviewRules`:** `TryComputePanePreviewRect(...)` and `TryComputeManagerPreviewRect(...)` — pure logical-pixel drop preview rectangle calculations shared without WPF dependencies.
 - **`OverlayTabTargetRules`:** `ShouldUseAsTrailingTabCandidate(...)` and `TryComputeTrailingTabDropArea(...)` — tab strip trailing drop-zone calculations.
 
 ---
 
-## 3. `AvalonDock.Mvvm` Classes
+## 3. `AvalonDox.Mvvm` Classes
 
-**Source:** `source/Components/AvalonDock.Mvvm/DockableBase.cs`, `source/Components/AvalonDock.Mvvm/ToolboxBase.cs`, `source/Components/AvalonDock.Mvvm/DockLayoutService.cs`, `source/Components/AvalonDock.Mvvm/SideToggleManager.cs`, `source/Components/AvalonDock.Mvvm/Factory.cs`
+**Source:** `source/Components/AvalonDox.Mvvm/DockableBase.cs`, `source/Components/AvalonDox.Mvvm/ToolboxBase.cs`, `source/Components/AvalonDox.Mvvm/DockLayoutService.cs`, `source/Components/AvalonDox.Mvvm/SideToggleManager.cs`, `source/Components/AvalonDox.Mvvm/Factory.cs`
 
-Zero-dependency `INotifyPropertyChanged` implementations (`namespace AvalonDock.Mvvm`, decorated with `[DataContract]` / `[DataMember]` attributes for ViewModel state persistence):
+Zero-dependency `INotifyPropertyChanged` implementations (`namespace AvalonDox.Mvvm`, decorated with `[DataContract]` / `[DataMember]` attributes for ViewModel state persistence):
 
 | Type | Inherits / Implements | Purpose |
 |:-----|:----------------------|:--------|
@@ -249,8 +249,8 @@ Zero-dependency `INotifyPropertyChanged` implementations (`namespace AvalonDock.
 `AddDockLayoutService` is a thin wrapper. With Caliburn.Micro's `SimpleContainer` (or any other container), construct the services yourself and apply the window policy that `DockingOptions` would set:
 
 ```csharp
-using AvalonDock.Core;
-using AvalonDock.Mvvm;
+using AvalonDox.Core;
+using AvalonDox.Mvvm;
 using Caliburn.Micro;
 
 public sealed class ExplorerViewModel : ToolboxBase // app-defined
@@ -287,18 +287,18 @@ See [Caliburn.Micro Integration](../guides/caliburn-micro.md) for the bootstrapp
 
 ---
 
-## 4. `AvalonDock.DependencyInjection` Classes
+## 4. `AvalonDox.DependencyInjection` Classes
 
-**Source:** `source/Components/AvalonDock.DependencyInjection/ServiceCollectionExtensions.cs`, `source/Components/AvalonDock.DependencyInjection/DockLayoutBuilder.cs`, `source/Components/AvalonDock.DependencyInjection/DockingOptions.cs`, `source/Components/AvalonDock.DependencyInjection/ToggleDockOptions.cs`
+**Source:** `source/Components/AvalonDox.DependencyInjection/ServiceCollectionExtensions.cs`, `source/Components/AvalonDox.DependencyInjection/DockLayoutBuilder.cs`, `source/Components/AvalonDox.DependencyInjection/DockingOptions.cs`, `source/Components/AvalonDox.DependencyInjection/ToggleDockOptions.cs`
 
-DI registration types (`namespace AvalonDock.DependencyInjection`):
+DI registration types (`namespace AvalonDox.DependencyInjection`):
 
 | Type | Key Members |
 |:-----|:------------|
-| `ServiceCollectionExtensions` | `AddDockLayoutService(Action<DockLayoutBuilder> configure)`, `AddDockLayoutService()`, `AddDockLayoutService<TService>()`, `AddAvalonDock<TFactory>(ServiceLifetime lifetime = ServiceLifetime.Singleton)` (registers `TFactory` and `IFactory`), `AddAvalonDockSerializer<TSerializer>()`, `AddAvalonDockState<TState>()`, `AddAvalonDockThemeManager<TThemeManager>()` (registers `TThemeManager` and `IThemeManager`), `AddDockingManager(Func<IServiceProvider, IDockingManager> factory)`, `AddAutoHideManager<TAutoHide>()`, `AddFloatingWindowService<TFloating>()`, `AddDragDropHandler<TDragDrop>()`. All registrations are singletons except `AddAvalonDock`, which uses `lifetime`. The `IDockState`, `IAutoHideManager`, `IFloatingWindowService`, and `IDragDropHandler` helpers only register your own implementation; nothing in AvalonDock resolves those services. |
+| `ServiceCollectionExtensions` | `AddDockLayoutService(Action<DockLayoutBuilder> configure)`, `AddDockLayoutService()`, `AddDockLayoutService<TService>()`, `AddAvalonDox<TFactory>(ServiceLifetime lifetime = ServiceLifetime.Singleton)` (registers `TFactory` and `IFactory`), `AddAvalonDoxSerializer<TSerializer>()`, `AddAvalonDoxState<TState>()`, `AddAvalonDoxThemeManager<TThemeManager>()` (registers `TThemeManager` and `IThemeManager`), `AddDockingManager(Func<IServiceProvider, IDockingManager> factory)`, `AddAutoHideManager<TAutoHide>()`, `AddFloatingWindowService<TFloating>()`, `AddDragDropHandler<TDragDrop>()`. All registrations are singletons except `AddAvalonDox`, which uses `lifetime`. The `IDockState`, `IAutoHideManager`, `IFloatingWindowService`, and `IDragDropHandler` helpers only register your own implementation; nothing in AvalonDox resolves those services. |
 | `DockLayoutBuilder` | `ConfigureDocking(Action<DockingOptions>? configure = null)`, `ConfigureToggleDock(Action<ToggleDockOptions>? configure = null)`, `AddToolbox<T>()`, `AddToolbox<T>(Func<IServiceProvider, T> factory)`. Both `Configure*` methods mutate one shared `ToggleDockOptions` instance, registered as both `ToggleDockOptions` and `DockingOptions`. `AddToolbox<T>` registers singleton `T` and forwards `IToolbox` to it ([KQ-16](known-engine-quirks.md#kq-16)). |
 | `DockingOptions` | `AllowFloatingWindows` (`true`), `AllowDetachedWindows` (`true`). |
-| `ToggleDockOptions : DockingOptions` | `ButtonSize` (`25`), `DefaultDockWidth` (`250`), `DefaultDockHeight` (`200`), `LayoutPriority` (`string`, default `"BottomFullWidth"`; a name of the `AvalonDock.DockLayoutPriority` enum for `ToggleDockingManager.LayoutPriority`), `ShowHeaderMinimizeButton` (`true`), `ShowHeaderOptionsButton` (`true`). |
+| `ToggleDockOptions : DockingOptions` | `ButtonSize` (`25`), `DefaultDockWidth` (`250`), `DefaultDockHeight` (`200`), `LayoutPriority` (`string`, default `"BottomFullWidth"`; a name of the `AvalonDox.DockLayoutPriority` enum for `ToggleDockingManager.LayoutPriority`), `ShowHeaderMinimizeButton` (`true`), `ShowHeaderOptionsButton` (`true`). |
 
 What each `AddDockLayoutService` overload registers:
 
@@ -309,4 +309,4 @@ What each `AddDockLayoutService` overload registers:
 | `AddDockLayoutService<TService>()` | Only `IDockLayoutService` → `TService` (singleton). No `SideToggleManager`, no options. |
 
 {: .note }
-> `DockingOptions` reach the docking manager automatically (through `Layout` and the `DockLayout` binding). Nothing in AvalonDock reads `ToggleDockOptions`: resolve it and copy its values onto your `ToggleDockingManager` yourself, parsing `LayoutPriority` with `Enum.TryParse<DockLayoutPriority>`. See the [Dependency Injection guide](../guides/dependency-injection.md).
+> `DockingOptions` reach the docking manager automatically (through `Layout` and the `DockLayout` binding). Nothing in AvalonDox reads `ToggleDockOptions`: resolve it and copy its values onto your `ToggleDockingManager` yourself, parsing `LayoutPriority` with `Enum.TryParse<DockLayoutPriority>`. See the [Dependency Injection guide](../guides/dependency-injection.md).

@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using AvalonDock.Core;
-using AvalonDock.Layout;
-using AvalonDock.Serializer.Xml;
+using AvalonDox.Core;
+using AvalonDox.Layout;
+using AvalonDox.Serializer.Xml;
 
-namespace AvalonDock.FrameWorklessMVVMTestApp.Services
+namespace AvalonDox.FrameWorklessMVVMTestApp.Services
 {
 	/// <summary>
 	/// Persists, restores, and resets <see cref="DockingManager"/> XML layouts via <see cref="XmlLayoutSerializer"/>,
@@ -38,7 +38,7 @@ namespace AvalonDock.FrameWorklessMVVMTestApp.Services
 		/// <param name="workspace">The bound <see cref="Workspace"/> ViewModel.</param>
 		/// <param name="storageDirectory">
 		/// Optional directory path for layout XML files; defaults to
-		/// <c>%LOCALAPPDATA%\AvalonDock\FrameWorklessMVVMTestApp</c> when <see langword="null"/>.
+		/// <c>%LOCALAPPDATA%\AvalonDox\FrameWorklessMVVMTestApp</c> when <see langword="null"/>.
 		/// </param>
 		public WpfLayoutPersistenceService(
 			DockingManager dockingManager,
@@ -75,7 +75,7 @@ namespace AvalonDock.FrameWorklessMVVMTestApp.Services
 		public bool CanResetLayout => _defaultLayoutSnapshot != null && _defaultLayoutSnapshot.Length > 0;
 
 		/// <summary>
-		/// Returns the default per-user storage directory (<c>%LOCALAPPDATA%\AvalonDock\FrameWorklessMVVMTestApp</c>).
+		/// Returns the default per-user storage directory (<c>%LOCALAPPDATA%\AvalonDox\FrameWorklessMVVMTestApp</c>).
 		/// </summary>
 		/// <returns>The default storage directory path.</returns>
 		public static string GetDefaultStorageDirectory()
@@ -86,7 +86,7 @@ namespace AvalonDock.FrameWorklessMVVMTestApp.Services
 				localAppData = Path.GetTempPath();
 			}
 
-			return Path.Combine(localAppData, "AvalonDock", "FrameWorklessMVVMTestApp");
+			return Path.Combine(localAppData, "AvalonDox", "FrameWorklessMVVMTestApp");
 		}
 
 		/// <summary>

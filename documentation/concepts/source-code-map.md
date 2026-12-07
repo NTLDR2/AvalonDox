@@ -3,7 +3,7 @@ title: Source Code Map
 layout: default
 parent: Concepts
 nav_order: 5
-description: "Engine Source Atlas mapping AvalonDock v5's 9 subsystems across the 8 component libraries in source/Components/."
+description: "Engine Source Atlas mapping AvalonDox v5's 9 subsystems across the 8 component libraries in source/Components/."
 ---
 
 # Source Code Map
@@ -12,15 +12,15 @@ description: "Engine Source Atlas mapping AvalonDock v5's 9 subsystems across th
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
-> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
-> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
-> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+> - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDox.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in `AvalonDox`:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is `VisualStudio2010BlueTheme`.
 
 <!-- fork-guardrails:end -->
 
@@ -37,19 +37,19 @@ This **Engine Source Atlas** maps every subsystem of the 8 shipped component lib
 
 ## Subsystem Overview
 
-**Source:** `source/AvalonDock.Components.slnf`
+**Source:** `source/AvalonDox.Components.slnf`
 
 ```mermaid
 flowchart LR
     subgraph Agnostic["netstandard2.0 (Zero WPF)"]
-        Core["AvalonDock.Core (Interfaces, Enums, 17 DTOs)"]
-        Mvvm["AvalonDock.Mvvm (DockableBase, DockLayoutService)"]
-        DI["AvalonDock.DependencyInjection (M.E.DI [2.1.1])"]
-        Xml["AvalonDock.Serializer.Xml (XmlLayoutSerializer)"]
+        Core["AvalonDox.Core (Interfaces, Enums, 17 DTOs)"]
+        Mvvm["AvalonDox.Mvvm (DockableBase, DockLayoutService)"]
+        DI["AvalonDox.DependencyInjection (M.E.DI [2.1.1])"]
+        Xml["AvalonDox.Serializer.Xml (XmlLayoutSerializer)"]
     end
 
     subgraph Wpf["net48 WPF"]
-        Engine["AvalonDock (Managers, Layout, Controls, GenericTheme)"]
+        Engine["AvalonDox (Managers, Layout, Controls, GenericTheme)"]
         T1["Themes.Type1Legacy (Aero, Expression, Metro, VS2010-Blue)"]
         T3["Themes.Type3New (VsTheme, VS2015/2022/2026)"]
         T2["Themes.Type2Hybrid (Vs2013Blue/Dark/Light)"]
@@ -70,15 +70,15 @@ flowchart LR
 
 ## 1. Root Docking Controls (`DockingManager` & `ToggleDockingManager`)
 
-**Source:** `source/Components/AvalonDock/DockingManager.cs`, `source/Components/AvalonDock/ToggleDockingManager.cs`
+**Source:** `source/Components/AvalonDox/DockingManager.cs`, `source/Components/AvalonDox/ToggleDockingManager.cs`
 
 | File | Responsibility |
 |:-----|:---------------|
-| `source/Components/AvalonDock/DockingManager.cs` | Classic Visual Studio-style root `Control` (`IDockingManager`, `ISerializableDockingManager`, `IOverlayWindowHost`): dependency properties (`Layout`, `DockLayout`, `DocumentsSource`, `AnchorablesSource`, `ActiveContent`, `Theme`, `AllowFloatingWindows`, `AllowDetachedWindows`), visual factory (`CreateUIElementForModel`), depth-sorted `LogicalChildren`, and lifecycle events. |
-| `source/Components/AvalonDock/ToggleDockingManager.cs` | Subclasses `DockingManager` (`SupportsAutoHideFlyout = false`) for VS Code / JetBrains Rider 6-zone click-to-toggle sidebars (`LayoutPriority`, `ButtonSize`, `DefaultDockWidth`, `DefaultDockHeight`, `IToolbox.IsOpen` two-way sync, `IToolbox.Shortcut` `KeyBinding`s, standalone window sidebar tracking). |
-| `source/Components/AvalonDock/Controls/ToggleDock.cs` | Attached properties (`ToggleDock.Icon`, `IconTemplate`, `ToolTip`) for declarative XAML `LayoutAnchorable` configuration on `ToggleDockingManager`. |
-| `source/Components/AvalonDock/Controls/ToggleDockButtonBar.cs` | `ToggleDockButtonBar` (with custom `net48` UI Automation peers), `ToggleDockButton`, and `ToggleDockDragOverlay` (6-zone drag drop overlay). |
-| `source/Components/AvalonDock/Themes/generic.xaml` | Default control templates for `DockingManager`, `ToggleDockingManager`, `ToggleDockButtonBar`, `ToggleDockButton`, `ToggleAnchorablePaneTitle`, panes, tabs, and floating chrome. |
+| `source/Components/AvalonDox/DockingManager.cs` | Classic Visual Studio-style root `Control` (`IDockingManager`, `ISerializableDockingManager`, `IOverlayWindowHost`): dependency properties (`Layout`, `DockLayout`, `DocumentsSource`, `AnchorablesSource`, `ActiveContent`, `Theme`, `AllowFloatingWindows`, `AllowDetachedWindows`), visual factory (`CreateUIElementForModel`), depth-sorted `LogicalChildren`, and lifecycle events. |
+| `source/Components/AvalonDox/ToggleDockingManager.cs` | Subclasses `DockingManager` (`SupportsAutoHideFlyout = false`) for VS Code / JetBrains Rider 6-zone click-to-toggle sidebars (`LayoutPriority`, `ButtonSize`, `DefaultDockWidth`, `DefaultDockHeight`, `IToolbox.IsOpen` two-way sync, `IToolbox.Shortcut` `KeyBinding`s, standalone window sidebar tracking). |
+| `source/Components/AvalonDox/Controls/ToggleDock.cs` | Attached properties (`ToggleDock.Icon`, `IconTemplate`, `ToolTip`) for declarative XAML `LayoutAnchorable` configuration on `ToggleDockingManager`. |
+| `source/Components/AvalonDox/Controls/ToggleDockButtonBar.cs` | `ToggleDockButtonBar` (with custom `net48` UI Automation peers), `ToggleDockButton`, and `ToggleDockDragOverlay` (6-zone drag drop overlay). |
+| `source/Components/AvalonDox/Themes/generic.xaml` | Default control templates for `DockingManager`, `ToggleDockingManager`, `ToggleDockButtonBar`, `ToggleDockButton`, `ToggleAnchorablePaneTitle`, panes, tabs, and floating chrome. |
 
 - **Entry points:** `DockingManager.OnApplyTemplate()`, `DockingManager.DockingManager_Loaded`, `DockingManager.OnLayoutChanged(LayoutRoot, LayoutRoot)`, `DockingManager.CreateUIElementForModel(ILayoutElement)`, `ToggleDockingManager.ToggleAnchorable(LayoutAnchorable, DockZone)`, `ToggleDockingManager.MoveAnchorableToZone(LayoutAnchorable, DockZone)`.
 - **Call-flow (XAML / Model → Visual Tree):**
@@ -89,24 +89,24 @@ flowchart LR
 
 ---
 
-## 2. Layout Model Tree (`AvalonDock.Layout`)
+## 2. Layout Model Tree (`AvalonDox.Layout`)
 
-**Source:** `source/Components/AvalonDock/Layout/LayoutRoot.cs`, `source/Components/AvalonDock/Layout/LayoutContent.cs`, `source/Components/AvalonDock/Layout/LayoutAnchorable.cs`, `source/Components/AvalonDock/Layout/LayoutDocument.cs`
+**Source:** `source/Components/AvalonDox/Layout/LayoutRoot.cs`, `source/Components/AvalonDox/Layout/LayoutContent.cs`, `source/Components/AvalonDox/Layout/LayoutAnchorable.cs`, `source/Components/AvalonDox/Layout/LayoutDocument.cs`
 
 | File | Responsibility |
 |:-----|:---------------|
-| `source/Components/AvalonDock/Layout/LayoutElement.cs` | Base `DependencyObject` node (`Parent`, `Root`, `INotifyPropertyChanged`, `INotifyPropertyChanging`). |
-| `source/Components/AvalonDock/Layout/LayoutRoot.cs` | Root container (`ILayoutRoot`, `ISerializableLayoutRoot`; inherits `LayoutElement`, **not** `LayoutGroup<T>`) owning 7 child branches (`RootPanel`, `TopSide`, `BottomSide`, `LeftSide`, `RightSide`, `FloatingWindows`, `Hidden`), `ActiveContent`, `LastFocusedDocument`, and `CollectGarbage()`. |
-| `source/Components/AvalonDock/Layout/LayoutGroup.cs` | Generic `LayoutGroup<T>` container with automatic child reparenting (`ChildrenCollectionChanged` → `ChildrenTreeChanged` bubbling). |
-| `source/Components/AvalonDock/Layout/LayoutPositionableGroup.cs` | Base group carrying proportional/pixel sizing (`DockWidth`, `DockHeight`, `DockMinWidth`, `DockMinHeight`, `ResizableAbsoluteDockWidth/Height`, `Floating*`). |
-| `source/Components/AvalonDock/Layout/LayoutPanel.cs` | Nested `Horizontal` / `Vertical` split container (`RootPanel` and inner split panels). |
-| `source/Components/AvalonDock/Layout/LayoutDocumentPaneGroup.cs`, `source/Components/AvalonDock/Layout/LayoutDocumentPane.cs` | Document split groups and tabbed document panes (`SelectedContentIndex`, `ShowHeader`). |
-| `source/Components/AvalonDock/Layout/LayoutAnchorablePaneGroup.cs`, `source/Components/AvalonDock/Layout/LayoutAnchorablePane.cs` | Tool window split groups (`Orientation`) and tabbed/single tool panes (`SelectedContentIndex`, `CanHide`, `CanClose`, `IsDirectlyHostedInFloatingWindow`, `IndexOf(LayoutContent)`). |
-| `source/Components/AvalonDock/Layout/LayoutAnchorSide.cs`, `source/Components/AvalonDock/Layout/LayoutAnchorGroup.cs` | Edge auto-hide containers (`AnchorSide` → `LayoutAnchorGroup` with `PreviousContainer`). |
-| `source/Components/AvalonDock/Layout/LayoutContent.cs` | Abstract base for `LayoutDocument` and `LayoutAnchorable` (`Title`, `Content`, `ContentId`, `IsSelected`, `IsActive`, `Float()`, `Dock()`, `DockAsDocument()`, `Close()`). |
-| `source/Components/AvalonDock/Layout/LayoutDocument.cs` | Document tab model (`CanClose` defaults `true`, `CloseDocument()`, `Description`). |
-| `source/Components/AvalonDock/Layout/LayoutAnchorable.cs` | Tool window model (`CanClose` defaults `false`, `CanHide`, `CanAutoHide`, `IsHidden`, `IsAutoHidden`, `IsDetached`, `AddToLayout`, `Show()`, `Hide()`, `ParkInHidden()`, `ToggleAutoHide()`, `ToggleSingleAutoHide()`, `RemoveFromLayout()`). |
-| `source/Components/AvalonDock/Layout/Extensions.cs` | Tree traversal helpers (`Descendents()`, `FindParent<T>()`, `ContainsChildOfType<T>()`). |
+| `source/Components/AvalonDox/Layout/LayoutElement.cs` | Base `DependencyObject` node (`Parent`, `Root`, `INotifyPropertyChanged`, `INotifyPropertyChanging`). |
+| `source/Components/AvalonDox/Layout/LayoutRoot.cs` | Root container (`ILayoutRoot`, `ISerializableLayoutRoot`; inherits `LayoutElement`, **not** `LayoutGroup<T>`) owning 7 child branches (`RootPanel`, `TopSide`, `BottomSide`, `LeftSide`, `RightSide`, `FloatingWindows`, `Hidden`), `ActiveContent`, `LastFocusedDocument`, and `CollectGarbage()`. |
+| `source/Components/AvalonDox/Layout/LayoutGroup.cs` | Generic `LayoutGroup<T>` container with automatic child reparenting (`ChildrenCollectionChanged` → `ChildrenTreeChanged` bubbling). |
+| `source/Components/AvalonDox/Layout/LayoutPositionableGroup.cs` | Base group carrying proportional/pixel sizing (`DockWidth`, `DockHeight`, `DockMinWidth`, `DockMinHeight`, `ResizableAbsoluteDockWidth/Height`, `Floating*`). |
+| `source/Components/AvalonDox/Layout/LayoutPanel.cs` | Nested `Horizontal` / `Vertical` split container (`RootPanel` and inner split panels). |
+| `source/Components/AvalonDox/Layout/LayoutDocumentPaneGroup.cs`, `source/Components/AvalonDox/Layout/LayoutDocumentPane.cs` | Document split groups and tabbed document panes (`SelectedContentIndex`, `ShowHeader`). |
+| `source/Components/AvalonDox/Layout/LayoutAnchorablePaneGroup.cs`, `source/Components/AvalonDox/Layout/LayoutAnchorablePane.cs` | Tool window split groups (`Orientation`) and tabbed/single tool panes (`SelectedContentIndex`, `CanHide`, `CanClose`, `IsDirectlyHostedInFloatingWindow`, `IndexOf(LayoutContent)`). |
+| `source/Components/AvalonDox/Layout/LayoutAnchorSide.cs`, `source/Components/AvalonDox/Layout/LayoutAnchorGroup.cs` | Edge auto-hide containers (`AnchorSide` → `LayoutAnchorGroup` with `PreviousContainer`). |
+| `source/Components/AvalonDox/Layout/LayoutContent.cs` | Abstract base for `LayoutDocument` and `LayoutAnchorable` (`Title`, `Content`, `ContentId`, `IsSelected`, `IsActive`, `Float()`, `Dock()`, `DockAsDocument()`, `Close()`). |
+| `source/Components/AvalonDox/Layout/LayoutDocument.cs` | Document tab model (`CanClose` defaults `true`, `CloseDocument()`, `Description`). |
+| `source/Components/AvalonDox/Layout/LayoutAnchorable.cs` | Tool window model (`CanClose` defaults `false`, `CanHide`, `CanAutoHide`, `IsHidden`, `IsAutoHidden`, `IsDetached`, `AddToLayout`, `Show()`, `Hide()`, `ParkInHidden()`, `ToggleAutoHide()`, `ToggleSingleAutoHide()`, `RemoveFromLayout()`). |
+| `source/Components/AvalonDox/Layout/Extensions.cs` | Tree traversal helpers (`Descendents()`, `FindParent<T>()`, `ContainsChildOfType<T>()`). |
 
 - **Entry points:** `LayoutAnchorable.AddToLayout(DockingManager, AnchorableShowStrategy)`, `LayoutAnchorable.Show()`, `LayoutAnchorable.Hide()`, `LayoutDocument.Close()`, `LayoutRoot.CollectGarbage()`.
 - **Call-flow (Mutating & Pruning the Layout Tree):**
@@ -118,18 +118,18 @@ flowchart LR
 
 ## 3. Visual Controls, Grid Splitters, Virtualized Tabs & `LayoutItem` Wrappers
 
-**Source:** `source/Components/AvalonDock/Controls/LayoutItem.cs`, `source/Components/AvalonDock/Controls/LayoutGridControl.cs`, `source/Components/AvalonDock/Controls/TabControlEx.cs`
+**Source:** `source/Components/AvalonDox/Controls/LayoutItem.cs`, `source/Components/AvalonDox/Controls/LayoutGridControl.cs`, `source/Components/AvalonDox/Controls/TabControlEx.cs`
 
 | File | Responsibility |
 |:-----|:---------------|
-| `source/Components/AvalonDock/Controls/LayoutItem.cs` | Base wrapper (`DataContext = this`, `LayoutElement`, `Model = LayoutElement.Content`, single lazily created `View` `ContentPresenter`, `CanClose` `SetCurrentValue` seeding in `_SetDefaultBindings()`, `CloseCommand`, `FloatCommand`, `DockAsDocumentCommand`). |
-| `source/Components/AvalonDock/Controls/LayoutDocumentItem.cs`, `source/Components/AvalonDock/Controls/LayoutAnchorableItem.cs` | Concrete wrappers: `LayoutDocumentItem` adds `Description`, while `LayoutAnchorableItem` adds `HideCommand`, `AutoHideCommand`, `DetachToWindowCommand`, `CanHide`, `CanMove`, and local `Visibility` sync. |
-| `source/Components/AvalonDock/Controls/LayoutGridControl.cs`, `source/Components/AvalonDock/Controls/LayoutGridResizerControl.cs` | Generic `Grid` base (`LayoutPanelControl`, `LayoutDocumentPaneGroupControl`, `LayoutAnchorablePaneGroupControl`) that interleaves `LayoutGridResizerControl` (`Thumb`) splitters, renders `_resizerGhost` during drag, and scales neighbor `Star` / `Pixel` `DockWidth`/`DockHeight` on `DragCompleted`. |
-| `source/Components/AvalonDock/Controls/TabControlEx.cs` | Tab host used by `LayoutDocumentPaneControl` and `LayoutAnchorablePaneControl`: when `IsVirtualizingDocument` / `IsVirtualizingAnchorable` is `true` (default), behaves like a stock WPF `TabControl` with no presenter caching; setting **`false`** builds a hidden `ItemsHolderPanel` `Grid` and toggles `Visibility` to keep visited tab views alive (see [KQ-02](../api-reference/known-engine-quirks.md#kq-02)). Also honors `IgnoreTabControlKeyBindings`. |
-| `source/Components/AvalonDock/Controls/LayoutDocumentPaneControl.cs`, `source/Components/AvalonDock/Controls/LayoutAnchorablePaneControl.cs` | Tabbed pane controls (`DocumentPaneTabPanel`, `AnchorablePaneTabPanel`, `LayoutDocumentTabItem`, `LayoutAnchorableTabItem`). |
-| `source/Components/AvalonDock/Controls/AnchorablePaneTitle.cs`, `source/Components/AvalonDock/Controls/ToggleAnchorablePaneTitle.cs` | Docked tool window title bars (drag-to-float/move initiation, pin/hide/close buttons, options dropdown). |
-| `source/Components/AvalonDock/Controls/NavigatorWindow.cs` | `Ctrl+Tab` document/tool switcher window (`Themes` updated via `ThemeResourceAttacher`). |
-| `source/Components/AvalonDock/Controls/ContextMenuEx.cs`, `source/Components/AvalonDock/Controls/MenuItemEx.cs`, `source/Components/AvalonDock/Controls/DropDownButton.cs`, `source/Components/AvalonDock/Controls/DropDownControlArea.cs` | Context menu and overflow menu controls used by tab headers and pane title bars. |
+| `source/Components/AvalonDox/Controls/LayoutItem.cs` | Base wrapper (`DataContext = this`, `LayoutElement`, `Model = LayoutElement.Content`, single lazily created `View` `ContentPresenter`, `CanClose` `SetCurrentValue` seeding in `_SetDefaultBindings()`, `CloseCommand`, `FloatCommand`, `DockAsDocumentCommand`). |
+| `source/Components/AvalonDox/Controls/LayoutDocumentItem.cs`, `source/Components/AvalonDox/Controls/LayoutAnchorableItem.cs` | Concrete wrappers: `LayoutDocumentItem` adds `Description`, while `LayoutAnchorableItem` adds `HideCommand`, `AutoHideCommand`, `DetachToWindowCommand`, `CanHide`, `CanMove`, and local `Visibility` sync. |
+| `source/Components/AvalonDox/Controls/LayoutGridControl.cs`, `source/Components/AvalonDox/Controls/LayoutGridResizerControl.cs` | Generic `Grid` base (`LayoutPanelControl`, `LayoutDocumentPaneGroupControl`, `LayoutAnchorablePaneGroupControl`) that interleaves `LayoutGridResizerControl` (`Thumb`) splitters, renders `_resizerGhost` during drag, and scales neighbor `Star` / `Pixel` `DockWidth`/`DockHeight` on `DragCompleted`. |
+| `source/Components/AvalonDox/Controls/TabControlEx.cs` | Tab host used by `LayoutDocumentPaneControl` and `LayoutAnchorablePaneControl`: when `IsVirtualizingDocument` / `IsVirtualizingAnchorable` is `true` (default), behaves like a stock WPF `TabControl` with no presenter caching; setting **`false`** builds a hidden `ItemsHolderPanel` `Grid` and toggles `Visibility` to keep visited tab views alive (see [KQ-02](../api-reference/known-engine-quirks.md#kq-02)). Also honors `IgnoreTabControlKeyBindings`. |
+| `source/Components/AvalonDox/Controls/LayoutDocumentPaneControl.cs`, `source/Components/AvalonDox/Controls/LayoutAnchorablePaneControl.cs` | Tabbed pane controls (`DocumentPaneTabPanel`, `AnchorablePaneTabPanel`, `LayoutDocumentTabItem`, `LayoutAnchorableTabItem`). |
+| `source/Components/AvalonDox/Controls/AnchorablePaneTitle.cs`, `source/Components/AvalonDox/Controls/ToggleAnchorablePaneTitle.cs` | Docked tool window title bars (drag-to-float/move initiation, pin/hide/close buttons, options dropdown). |
+| `source/Components/AvalonDox/Controls/NavigatorWindow.cs` | `Ctrl+Tab` document/tool switcher window (`Themes` updated via `ThemeResourceAttacher`). |
+| `source/Components/AvalonDox/Controls/ContextMenuEx.cs`, `source/Components/AvalonDox/Controls/MenuItemEx.cs`, `source/Components/AvalonDox/Controls/DropDownButton.cs`, `source/Components/AvalonDox/Controls/DropDownControlArea.cs` | Context menu and overflow menu controls used by tab headers and pane title bars. |
 
 - **Entry points:** `LayoutItem.Attach(LayoutContent)`, `LayoutGridControl<T>.UpdateChildren()`, `TabControlEx.UpdateSelectedItem()`.
 - **Call-flow (`Model` → `LayoutItem` → Hosted View):**
@@ -141,14 +141,14 @@ flowchart LR
 
 ## 4. Drag-and-Drop, Drop Targets & `OverlayWindow`
 
-**Source:** `source/Components/AvalonDock/Controls/DragService.cs`, `source/Components/AvalonDock/Controls/OverlayWindow.cs`, `source/Components/AvalonDock.Core/Controls/OverlayPreviewRules.cs`
+**Source:** `source/Components/AvalonDox/Controls/DragService.cs`, `source/Components/AvalonDox/Controls/OverlayWindow.cs`, `source/Components/AvalonDox.Core/Controls/OverlayPreviewRules.cs`
 
 | File | Responsibility |
 |:-----|:---------------|
-| `source/Components/AvalonDock/Controls/DragService.cs` | Coordinates live window drag hit-testing across z-ordered `IOverlayWindowHost` instances (`DockingManager` and `LayoutDocumentFloatingWindowControl`), preview ghosts, drop execution, and DPI/abort cleanup (`HideAllOverlayWindows()`). |
-| `source/Components/AvalonDock/Controls/OverlayWindow.cs`, `source/Components/AvalonDock/Controls/IOverlayWindowHost.cs` | Transparent docking compass overlay window (one reused instance per host via `HideOverlay()`, never recreated per drag). |
-| `source/Components/AvalonDock/Controls/DropTarget.cs`, `source/Components/AvalonDock/Controls/DockingManagerDropTarget.cs`, `source/Components/AvalonDock/Controls/DocumentPaneDropTarget.cs`, `source/Components/AvalonDock/Controls/DocumentPaneGroupDropTarget.cs`, `source/Components/AvalonDock/Controls/DocumentPaneDropAsAnchorableTarget.cs`, `source/Components/AvalonDock/Controls/AnchorablePaneDropTarget.cs` | Concrete compass and tab-strip `IDropTarget` implementations computing preview geometries and performing layout tree insertion on drop. |
-| `source/Components/AvalonDock.Core/Controls/DropTargetType.cs`, `source/Components/AvalonDock.Core/Controls/OverlayPreviewRules.cs`, `source/Components/AvalonDock.Core/Controls/OverlayTabTargetRules.cs` | UI-agnostic preview/tab drop geometry rules in `AvalonDock.Core`. |
+| `source/Components/AvalonDox/Controls/DragService.cs` | Coordinates live window drag hit-testing across z-ordered `IOverlayWindowHost` instances (`DockingManager` and `LayoutDocumentFloatingWindowControl`), preview ghosts, drop execution, and DPI/abort cleanup (`HideAllOverlayWindows()`). |
+| `source/Components/AvalonDox/Controls/OverlayWindow.cs`, `source/Components/AvalonDox/Controls/IOverlayWindowHost.cs` | Transparent docking compass overlay window (one reused instance per host via `HideOverlay()`, never recreated per drag). |
+| `source/Components/AvalonDox/Controls/DropTarget.cs`, `source/Components/AvalonDox/Controls/DockingManagerDropTarget.cs`, `source/Components/AvalonDox/Controls/DocumentPaneDropTarget.cs`, `source/Components/AvalonDox/Controls/DocumentPaneGroupDropTarget.cs`, `source/Components/AvalonDox/Controls/DocumentPaneDropAsAnchorableTarget.cs`, `source/Components/AvalonDox/Controls/AnchorablePaneDropTarget.cs` | Concrete compass and tab-strip `IDropTarget` implementations computing preview geometries and performing layout tree insertion on drop. |
+| `source/Components/AvalonDox.Core/Controls/DropTargetType.cs`, `source/Components/AvalonDox.Core/Controls/OverlayPreviewRules.cs`, `source/Components/AvalonDox.Core/Controls/OverlayTabTargetRules.cs` | UI-agnostic preview/tab drop geometry rules in `AvalonDox.Core`. |
 
 - **Entry points:** `DockingManager.StartDraggingFloatingWindowForContent(LayoutContent, bool)`, `DockingManager.StartDraggingFloatingWindowForPane(LayoutAnchorablePane)`, `DragService.UpdateMouseLocation(Point)`, `DragService.Drop(Point, out bool)`.
 - **Call-flow (Interactive Tear-Off & Compass Drop):**
@@ -160,16 +160,16 @@ flowchart LR
 
 ## 5. Dual Multi-Windowing & Focus / Win32 Airspace
 
-**Source:** `source/Components/AvalonDock/Controls/LayoutFloatingWindowControl.cs`, `source/Components/AvalonDock/Controls/DetachedAnchorableWindow.cs`, `source/Components/AvalonDock/Controls/FocusElementManager.cs`, `source/Components/AvalonDock/Controls/AutoHideWindowManager.cs`
+**Source:** `source/Components/AvalonDox/Controls/LayoutFloatingWindowControl.cs`, `source/Components/AvalonDox/Controls/DetachedAnchorableWindow.cs`, `source/Components/AvalonDox/Controls/FocusElementManager.cs`, `source/Components/AvalonDox/Controls/AutoHideWindowManager.cs`
 
 | File | Responsibility |
 |:-----|:---------------|
-| `source/Components/AvalonDock/Controls/LayoutFloatingWindowControl.cs` | Base borderless `WindowChrome` tear-off window (`FloatingWindowContentHost : HwndHost`, pre-HWND deferred ownership, `ResizeBorderThickness` [KQ-17](../api-reference/known-engine-quirks.md#kq-17), `Alt+F4`/`WM_CLOSE` routing). |
-| `source/Components/AvalonDock/Controls/LayoutDocumentFloatingWindowControl.cs`, `source/Components/AvalonDock/Controls/LayoutAnchorableFloatingWindowControl.cs` | Concrete document and anchorable tear-off window controls (`LayoutDocumentFloatingWindow`, `LayoutAnchorableFloatingWindow` in `Layout/`). |
-| `source/Components/AvalonDock/Controls/DetachedAnchorableWindow.cs` | Unowned top-level OS `SingleBorderWindow` (**Window** mode, `ShowInTaskbar = true`, `AllowDetachedWindows`), single-presenter `LayoutItem.View` transfer, `80 × 80` DIP off-screen display clamping, host-close shutdown hook, and live `UpdateThemeResources`. |
-| `source/Components/AvalonDock/Controls/AutoHideWindowManager.cs`, `source/Components/AvalonDock/Controls/LayoutAutoHideWindowControl.cs` | Classic slide-out auto-hide flyout hosted inside `HwndHost` (rendering cleanly above Win32/DirectX/WinForms airspace) with `AutoHideDelay` collapse timer. |
-| `source/Components/AvalonDock/Controls/FocusElementManager.cs`, `source/Components/AvalonDock/Controls/WindowHookHandler.cs` | Per-`LayoutContent` focus memory across both WPF `IInputElement`s and child Win32 `HWND`s (`SetFocusOnLastElement`). |
-| `source/Components/AvalonDock/Controls/Shell/WindowChrome.cs`, `source/Components/AvalonDock/Controls/Shell/WindowChromeWorker.cs` | Built-in Win32 custom non-client chrome worker for floating windows. |
+| `source/Components/AvalonDox/Controls/LayoutFloatingWindowControl.cs` | Base borderless `WindowChrome` tear-off window (`FloatingWindowContentHost : HwndHost`, pre-HWND deferred ownership, `ResizeBorderThickness` [KQ-17](../api-reference/known-engine-quirks.md#kq-17), `Alt+F4`/`WM_CLOSE` routing). |
+| `source/Components/AvalonDox/Controls/LayoutDocumentFloatingWindowControl.cs`, `source/Components/AvalonDox/Controls/LayoutAnchorableFloatingWindowControl.cs` | Concrete document and anchorable tear-off window controls (`LayoutDocumentFloatingWindow`, `LayoutAnchorableFloatingWindow` in `Layout/`). |
+| `source/Components/AvalonDox/Controls/DetachedAnchorableWindow.cs` | Unowned top-level OS `SingleBorderWindow` (**Window** mode, `ShowInTaskbar = true`, `AllowDetachedWindows`), single-presenter `LayoutItem.View` transfer, `80 × 80` DIP off-screen display clamping, host-close shutdown hook, and live `UpdateThemeResources`. |
+| `source/Components/AvalonDox/Controls/AutoHideWindowManager.cs`, `source/Components/AvalonDox/Controls/LayoutAutoHideWindowControl.cs` | Classic slide-out auto-hide flyout hosted inside `HwndHost` (rendering cleanly above Win32/DirectX/WinForms airspace) with `AutoHideDelay` collapse timer. |
+| `source/Components/AvalonDox/Controls/FocusElementManager.cs`, `source/Components/AvalonDox/Controls/WindowHookHandler.cs` | Per-`LayoutContent` focus memory across both WPF `IInputElement`s and child Win32 `HWND`s (`SetFocusOnLastElement`). |
+| `source/Components/AvalonDox/Controls/Shell/WindowChrome.cs`, `source/Components/AvalonDox/Controls/Shell/WindowChromeWorker.cs` | Built-in Win32 custom non-client chrome worker for floating windows. |
 
 - **Entry points:** `LayoutContent.Float()`, `DockingManager.DetachAnchorableToWindow(LayoutAnchorable)`, `DockingManager.ReattachAnchorable(LayoutAnchorable)`, `AutoHideWindowManager.ShowAutoHideWindow(LayoutAnchorControl)`.
 - **Call-flow (Standalone Detached Window Lifecycle):**
@@ -182,16 +182,16 @@ flowchart LR
 
 ## 6. MVVM Synchronization, Placement Strategies & Layout Engines
 
-**Source:** `source/Components/AvalonDock/LayoutSyncBridge.cs`, `source/Components/AvalonDock/DockAlignmentStrategy.cs`, `source/Components/AvalonDock/ToggleLayoutStrategy.cs`, `source/Components/AvalonDock/DefaultLayoutEngine.cs`, `source/Components/AvalonDock/ToggleLayoutEngine.cs`
+**Source:** `source/Components/AvalonDox/LayoutSyncBridge.cs`, `source/Components/AvalonDox/DockAlignmentStrategy.cs`, `source/Components/AvalonDox/ToggleLayoutStrategy.cs`, `source/Components/AvalonDox/DefaultLayoutEngine.cs`, `source/Components/AvalonDox/ToggleLayoutEngine.cs`
 
 | File | Responsibility |
 |:-----|:---------------|
-| `source/Components/AvalonDock/LayoutSyncBridge.cs` | Bridges `IRootDock` (`DockingManager.DockLayout`) to internal `_documentModels` / `_anchorableModels` collections assigned to `DocumentsSource` / `AnchorablesSource`, syncs `AllowFloatingWindows`/`AllowDetachedWindows` one-way to WPF, syncs `ActiveContent` ↔ `IRootDock.ActiveDockable`, and removes closed documents from `IDocumentDock.VisibleDockables`. |
-| `source/Components/AvalonDock/Layout/ILayoutUpdateStrategy.cs` | Item-insertion routing contract (`BeforeInsertAnchorable`, `AfterInsertAnchorable`, `BeforeInsertDocument`, `AfterInsertDocument`). |
-| `source/Components/AvalonDock/DockAlignmentStrategy.cs` | Default `ILayoutUpdateStrategy` auto-installed by `DockingManager` when `DockLayout` is bound and `LayoutUpdateStrategy == null` (routes `IToolDock.Alignment` to a visible side pane or auto-hide `LayoutAnchorGroup`). |
-| `source/Components/AvalonDock/ToggleLayoutStrategy.cs` | Default `ILayoutUpdateStrategy` installed by `ToggleDockingManager` (maps `IToolbox.Title`, `Id` → `ContentId`, `Icon` → `ToggleDock.Icon`, `ToolTipText` → `ToggleDock.ToolTip`, and `Zone` → side `LayoutAnchorGroup`). |
-| `source/Components/AvalonDock/ILayoutEngine.cs`, `source/Components/AvalonDock/DefaultLayoutEngine.cs` | Structural layout-tree placement engine on `DockingManager` (`InsertPane`, `FindOrCreateContentPanel`, `FixSplitOrientation`, `EnsureBottomFullWidth`, `EnsureSidesFullHeight`). |
-| `source/Components/AvalonDock/ToggleLayoutEngine.cs` | 6-zone structural engine on `ToggleDockingManager` (`InsertPaneForZone`, `FixSplitOrientationForZone`, `DockLayoutPriority` corner restructuring). |
+| `source/Components/AvalonDox/LayoutSyncBridge.cs` | Bridges `IRootDock` (`DockingManager.DockLayout`) to internal `_documentModels` / `_anchorableModels` collections assigned to `DocumentsSource` / `AnchorablesSource`, syncs `AllowFloatingWindows`/`AllowDetachedWindows` one-way to WPF, syncs `ActiveContent` ↔ `IRootDock.ActiveDockable`, and removes closed documents from `IDocumentDock.VisibleDockables`. |
+| `source/Components/AvalonDox/Layout/ILayoutUpdateStrategy.cs` | Item-insertion routing contract (`BeforeInsertAnchorable`, `AfterInsertAnchorable`, `BeforeInsertDocument`, `AfterInsertDocument`). |
+| `source/Components/AvalonDox/DockAlignmentStrategy.cs` | Default `ILayoutUpdateStrategy` auto-installed by `DockingManager` when `DockLayout` is bound and `LayoutUpdateStrategy == null` (routes `IToolDock.Alignment` to a visible side pane or auto-hide `LayoutAnchorGroup`). |
+| `source/Components/AvalonDox/ToggleLayoutStrategy.cs` | Default `ILayoutUpdateStrategy` installed by `ToggleDockingManager` (maps `IToolbox.Title`, `Id` → `ContentId`, `Icon` → `ToggleDock.Icon`, `ToolTipText` → `ToggleDock.ToolTip`, and `Zone` → side `LayoutAnchorGroup`). |
+| `source/Components/AvalonDox/ILayoutEngine.cs`, `source/Components/AvalonDox/DefaultLayoutEngine.cs` | Structural layout-tree placement engine on `DockingManager` (`InsertPane`, `FindOrCreateContentPanel`, `FixSplitOrientation`, `EnsureBottomFullWidth`, `EnsureSidesFullHeight`). |
+| `source/Components/AvalonDox/ToggleLayoutEngine.cs` | 6-zone structural engine on `ToggleDockingManager` (`InsertPaneForZone`, `FixSplitOrientationForZone`, `DockLayoutPriority` corner restructuring). |
 
 - **Entry points:** `DockingManager.OnDockLayoutChanged`, `LayoutSyncBridge.Attach()`, `DockingManager.AttachDocumentsSource`, `DockingManager.AttachAnchorablesSource`, `ILayoutUpdateStrategy.BeforeInsertAnchorable`, `ToggleLayoutEngine.InsertPaneForZone`.
 - **Call-flow (`DockLayout` Attachment & Runtime Item Insertion):**
@@ -203,15 +203,15 @@ flowchart LR
 
 ## 7. UI-Agnostic DTO & XML Serialization
 
-**Source:** `source/Components/AvalonDock.Core/Serialization/LayoutSerializerBase.cs`, `source/Components/AvalonDock/Serialization/LayoutDtoMapper.cs`, `source/Components/AvalonDock.Serializer.Xml/XmlLayoutSerializer.cs`
+**Source:** `source/Components/AvalonDox.Core/Serialization/LayoutSerializerBase.cs`, `source/Components/AvalonDox/Serialization/LayoutDtoMapper.cs`, `source/Components/AvalonDox.Serializer.Xml/XmlLayoutSerializer.cs`
 
 | File | Responsibility |
 |:-----|:---------------|
-| `source/Components/AvalonDock.Core/Interfaces/ILayoutSerializer.cs`, `source/Components/AvalonDock.Core/Serialization/LayoutSerializerBase.cs`, `source/Components/AvalonDock.Core/Serialization/LayoutSerializerExtensions.cs` | Format-agnostic serialization base (`Serialize`, `Deserialize`, `CaptureCurrentState`, `FixupLayout`, `LayoutSerializationCallback`, `UnresolvedContentHandling`). |
-| `source/Components/AvalonDock.Core/Serialization/ISerializableLayout.cs`, `source/Components/AvalonDock.Core/Serialization/ILayoutDtoMapper.cs` | UI-agnostic layout element and mapper abstractions (`ISerializableDockingManager`, `ISerializableLayoutRoot`, `ISerializableLayoutAnchorable.ParkInHidden()`, `ISerializableLayoutDocument`). |
-| `source/Components/AvalonDock.Core/Serialization/Dto/LayoutRootDto.cs` *(+ 13 sibling files in `Dto/`)* | 14 `.cs` files defining all **17** plain serialization DTO classes (`LayoutElementDto`, `LayoutGroupDto`, `LayoutPositionableGroupDto`, `LayoutContentDto`, `LayoutFloatingWindowDto`, `LayoutDocumentFloatingWindowDto`, `LayoutAnchorableFloatingWindowDto`, `LayoutRootDto`, `LayoutPanelDto`, `LayoutDocumentPaneGroupDto`, `LayoutDocumentPaneDto`, `LayoutAnchorablePaneGroupDto`, `LayoutAnchorablePaneDto`, `LayoutDocumentDto`, `LayoutAnchorableDto`, `LayoutAnchorSideDto`, `LayoutAnchorGroupDto`). |
-| `source/Components/AvalonDock/Serialization/LayoutDtoMapper.cs` | Bidirectional `LayoutRoot` ↔ `LayoutRootDto` mapper (`ToDto`, `FromDto`, `ReconcileSelectedContent`, `RestoreLastFocusedDocument`). |
-| `source/Components/AvalonDock.Serializer.Xml/XmlLayoutSerializer.cs` | Zero-dependency `System.Xml.Serialization.XmlSerializer` implementation with legacy v4 BOM/encoding tolerance and 12-attribute `"True"`/`"False"` boolean normalization. |
+| `source/Components/AvalonDox.Core/Interfaces/ILayoutSerializer.cs`, `source/Components/AvalonDox.Core/Serialization/LayoutSerializerBase.cs`, `source/Components/AvalonDox.Core/Serialization/LayoutSerializerExtensions.cs` | Format-agnostic serialization base (`Serialize`, `Deserialize`, `CaptureCurrentState`, `FixupLayout`, `LayoutSerializationCallback`, `UnresolvedContentHandling`). |
+| `source/Components/AvalonDox.Core/Serialization/ISerializableLayout.cs`, `source/Components/AvalonDox.Core/Serialization/ILayoutDtoMapper.cs` | UI-agnostic layout element and mapper abstractions (`ISerializableDockingManager`, `ISerializableLayoutRoot`, `ISerializableLayoutAnchorable.ParkInHidden()`, `ISerializableLayoutDocument`). |
+| `source/Components/AvalonDox.Core/Serialization/Dto/LayoutRootDto.cs` *(+ 13 sibling files in `Dto/`)* | 14 `.cs` files defining all **17** plain serialization DTO classes (`LayoutElementDto`, `LayoutGroupDto`, `LayoutPositionableGroupDto`, `LayoutContentDto`, `LayoutFloatingWindowDto`, `LayoutDocumentFloatingWindowDto`, `LayoutAnchorableFloatingWindowDto`, `LayoutRootDto`, `LayoutPanelDto`, `LayoutDocumentPaneGroupDto`, `LayoutDocumentPaneDto`, `LayoutAnchorablePaneGroupDto`, `LayoutAnchorablePaneDto`, `LayoutDocumentDto`, `LayoutAnchorableDto`, `LayoutAnchorSideDto`, `LayoutAnchorGroupDto`). |
+| `source/Components/AvalonDox/Serialization/LayoutDtoMapper.cs` | Bidirectional `LayoutRoot` ↔ `LayoutRootDto` mapper (`ToDto`, `FromDto`, `ReconcileSelectedContent`, `RestoreLastFocusedDocument`). |
+| `source/Components/AvalonDox.Serializer.Xml/XmlLayoutSerializer.cs` | Zero-dependency `System.Xml.Serialization.XmlSerializer` implementation with legacy v4 BOM/encoding tolerance and 12-attribute `"True"`/`"False"` boolean normalization. |
 
 - **Entry points:** `XmlLayoutSerializer.Serialize(Stream/TextWriter/string)`, `XmlLayoutSerializer.Deserialize(Stream/TextReader/string)`, `LayoutSerializerBase.SerializeCore`, `LayoutSerializerBase.DeserializeCore`, `LayoutSerializerBase.FixupLayout`.
 - **Call-flow (`Deserialize` Fixup Pipeline):**
@@ -224,15 +224,15 @@ flowchart LR
 
 ## 8. 3-Tier Theme Engine (`Type1Legacy`, `Type2Hybrid`, `Type3New`)
 
-**Source:** `source/Components/AvalonDock/Themes/Theme.cs`, `source/Components/AvalonDock/Themes/DictionaryTheme.cs`, `source/Components/AvalonDock/Themes/ThemeResourceAttacher.cs`, `source/Components/AvalonDock/ThemeManager.cs`
+**Source:** `source/Components/AvalonDox/Themes/Theme.cs`, `source/Components/AvalonDox/Themes/DictionaryTheme.cs`, `source/Components/AvalonDox/Themes/ThemeResourceAttacher.cs`, `source/Components/AvalonDox/ThemeManager.cs`
 
 | Folder / File | Responsibility |
 |:--------------|:---------------|
-| `source/Components/AvalonDock/Themes/Theme.cs`, `source/Components/AvalonDock/Themes/DictionaryTheme.cs`, `source/Components/AvalonDock/Themes/GenericTheme.cs` | Abstract `Theme` (`GetResourceUri()`, settable `Name` with `DefaultName`), abstract `DictionaryTheme` (`protected` constructors, lazy cached `CreateResourceDictionary()`), and built-in `GenericTheme` (in namespace `AvalonDock.Themes.Type1Legacy` inside `AvalonDock.dll`). |
-| `source/Components/AvalonDock/Themes/ThemeResourceAttacher.cs`, `source/Components/AvalonDock/ThemeManager.cs` | Exact reference-tracked `ResourceDictionary` swapping across all 5 visual hosts (`DockingManager`, floating windows, `DetachedAnchorableWindow`, `NavigatorWindow`, `OverlayWindow`) and `ThemeManager : IThemeManager` (case-insensitive `Name` deduplication). |
-| `source/Components/AvalonDock.Themes.Type1Legacy/` | Pack-URI XAML themes (`AeroTheme`, `ExpressionDarkTheme`, `ExpressionLightTheme`, `MetroTheme`, `VisualStudio2010BlueTheme` [`"VisualStudio2010-Blue"`]), `AeroColors`, and `AeroSplineBorder` / `ExpressionSplineBorder` controls with frozen `po:Freeze="True"` resources. |
-| `source/Components/AvalonDock.Themes.Type2Hybrid/` | Flat VS2013 `DictionaryTheme` subclasses (`Vs2013BlueTheme`, `Vs2013DarkTheme`, `Vs2013LightTheme`), `VsThemePaletteFactory` (decompressing embedded `.vstheme.gz`), `Type2Hybrid.Themes.ResourceKeys` (`92` keys), and `MenuKeys` (depends on `Type3New`). |
-| `source/Components/AvalonDock.Themes.Type3New/` | `VsTheme`, `VsThemeExtension` (`{avalonDock:VsTheme ...}`), `VS2015*`, `VS2022*`, and `VS2026*` themes, `EmbeddedVsThemeFactory`, `Vs2026ThemeFactory`, `VsThemeParser` (`.vstheme`/`.vstheme.gz`), pure-C# zero-dependency `VsJsonThemeParser` (VS2026 JSON), `VsThemeResourceBuilder`, `Type3New.Themes.ResourceKeys` (`88` keys), and `MenuKeys` (`14` keys / `13` populated menu brushes). |
+| `source/Components/AvalonDox/Themes/Theme.cs`, `source/Components/AvalonDox/Themes/DictionaryTheme.cs`, `source/Components/AvalonDox/Themes/GenericTheme.cs` | Abstract `Theme` (`GetResourceUri()`, settable `Name` with `DefaultName`), abstract `DictionaryTheme` (`protected` constructors, lazy cached `CreateResourceDictionary()`), and built-in `GenericTheme` (in namespace `AvalonDox.Themes.Type1Legacy` inside `AvalonDox.dll`). |
+| `source/Components/AvalonDox/Themes/ThemeResourceAttacher.cs`, `source/Components/AvalonDox/ThemeManager.cs` | Exact reference-tracked `ResourceDictionary` swapping across all 5 visual hosts (`DockingManager`, floating windows, `DetachedAnchorableWindow`, `NavigatorWindow`, `OverlayWindow`) and `ThemeManager : IThemeManager` (case-insensitive `Name` deduplication). |
+| `source/Components/AvalonDox.Themes.Type1Legacy/` | Pack-URI XAML themes (`AeroTheme`, `ExpressionDarkTheme`, `ExpressionLightTheme`, `MetroTheme`, `VisualStudio2010BlueTheme` [`"VisualStudio2010-Blue"`]), `AeroColors`, and `AeroSplineBorder` / `ExpressionSplineBorder` controls with frozen `po:Freeze="True"` resources. |
+| `source/Components/AvalonDox.Themes.Type2Hybrid/` | Flat VS2013 `DictionaryTheme` subclasses (`Vs2013BlueTheme`, `Vs2013DarkTheme`, `Vs2013LightTheme`), `VsThemePaletteFactory` (decompressing embedded `.vstheme.gz`), `Type2Hybrid.Themes.ResourceKeys` (`92` keys), and `MenuKeys` (depends on `Type3New`). |
+| `source/Components/AvalonDox.Themes.Type3New/` | `VsTheme`, `VsThemeExtension` (`{avalonDox:VsTheme ...}`), `VS2015*`, `VS2022*`, and `VS2026*` themes, `EmbeddedVsThemeFactory`, `Vs2026ThemeFactory`, `VsThemeParser` (`.vstheme`/`.vstheme.gz`), pure-C# zero-dependency `VsJsonThemeParser` (VS2026 JSON), `VsThemeResourceBuilder`, `Type3New.Themes.ResourceKeys` (`88` keys), and `MenuKeys` (`14` keys / `13` populated menu brushes). |
 
 - **Entry points:** `DockingManager.OnThemeChanged`, `ThemeResourceAttacher.Apply`, `DictionaryTheme.CreateResourceDictionary()`, `VsTheme.FromJson`, `ThemeManager.ApplyTheme(string)`.
 - **Call-flow (Live Runtime Theme Switch):**
@@ -244,21 +244,21 @@ flowchart LR
 
 ## 9. UI-Agnostic MVVM Primitives & `IServiceCollection` DI
 
-**Source:** `source/Components/AvalonDock.Core/Interfaces/IDockLayoutService.cs`, `source/Components/AvalonDock.Mvvm/DockLayoutService.cs`, `source/Components/AvalonDock.Mvvm/SideToggleManager.cs`, `source/Components/AvalonDock.DependencyInjection/ServiceCollectionExtensions.cs`
+**Source:** `source/Components/AvalonDox.Core/Interfaces/IDockLayoutService.cs`, `source/Components/AvalonDox.Mvvm/DockLayoutService.cs`, `source/Components/AvalonDox.Mvvm/SideToggleManager.cs`, `source/Components/AvalonDox.DependencyInjection/ServiceCollectionExtensions.cs`
 
 | File | Responsibility |
 |:-----|:---------------|
-| `source/Components/AvalonDock.Core/Interfaces/IDockable.cs`, `source/Components/AvalonDock.Core/Interfaces/IToolbox.cs`, `source/Components/AvalonDock.Core/Interfaces/IDock.cs`, `source/Components/AvalonDock.Core/Interfaces/IRootDock.cs`, `source/Components/AvalonDock.Core/Interfaces/IDocumentDock.cs` | Core ViewModel contracts (`IDockable`, `IToolbox`, `IRootDock`, `IDocumentDock`, `IToolDock`). *(Note: `IDockState`, `IAutoHideManager`, `IFloatingWindowService`, and `IDragDropHandler` are contract-only interfaces with no shipped implementation.)* |
-| `source/Components/AvalonDock.Core/Interfaces/IDockLayoutService.cs`, `source/Components/AvalonDock.Core/DockLayoutServiceExtensions.cs`, `source/Components/AvalonDock.Core/DockZoneExtensions.cs` | `IDockLayoutService` contract, generic `OpenOrActivateDocument<T>` / `GetAnchorable<T>` helpers, and `DockZone.ToSide()` (`DockZone` → `ToolboxSide`) mapping. |
-| `source/Components/AvalonDock.Mvvm/DockableBase.cs`, `source/Components/AvalonDock.Mvvm/ToolboxBase.cs`, `source/Components/AvalonDock.Mvvm/DockBase.cs`, `source/Components/AvalonDock.Mvvm/DockViewModels.cs` | Zero-dependency `netstandard2.0` base ViewModels (`DockableBase`, `ToolboxBase`, `Document`, `Tool`, `RootDock`, `DocumentDock`, `ToolDock`). |
-| `source/Components/AvalonDock.Mvvm/Factory.cs`, `source/Components/AvalonDock.Mvvm/DockLayoutService.cs`, `source/Components/AvalonDock.Mvvm/SideToggleManager.cs` | Default `IRootDock` tree builder (`Factory`), `DockLayoutService`, and workspace sidebar group toggle coordinator (`SideToggleManager` with focus/restore memory). |
-| `source/Components/AvalonDock.DependencyInjection/ServiceCollectionExtensions.cs`, `source/Components/AvalonDock.DependencyInjection/DockLayoutBuilder.cs`, `source/Components/AvalonDock.DependencyInjection/DockingOptions.cs`, `source/Components/AvalonDock.DependencyInjection/ToggleDockOptions.cs` | Secondary `Microsoft.Extensions.DependencyInjection` (`[2.1.1]`) registration extensions (`AddDockLayoutService`, `AddToolbox<T>`, `ConfigureDocking`, `ConfigureToggleDock`, `AddAvalonDockThemeManager<T>`, `AddAvalonDockSerializer<T>`). |
+| `source/Components/AvalonDox.Core/Interfaces/IDockable.cs`, `source/Components/AvalonDox.Core/Interfaces/IToolbox.cs`, `source/Components/AvalonDox.Core/Interfaces/IDock.cs`, `source/Components/AvalonDox.Core/Interfaces/IRootDock.cs`, `source/Components/AvalonDox.Core/Interfaces/IDocumentDock.cs` | Core ViewModel contracts (`IDockable`, `IToolbox`, `IRootDock`, `IDocumentDock`, `IToolDock`). *(Note: `IDockState`, `IAutoHideManager`, `IFloatingWindowService`, and `IDragDropHandler` are contract-only interfaces with no shipped implementation.)* |
+| `source/Components/AvalonDox.Core/Interfaces/IDockLayoutService.cs`, `source/Components/AvalonDox.Core/DockLayoutServiceExtensions.cs`, `source/Components/AvalonDox.Core/DockZoneExtensions.cs` | `IDockLayoutService` contract, generic `OpenOrActivateDocument<T>` / `GetAnchorable<T>` helpers, and `DockZone.ToSide()` (`DockZone` → `ToolboxSide`) mapping. |
+| `source/Components/AvalonDox.Mvvm/DockableBase.cs`, `source/Components/AvalonDox.Mvvm/ToolboxBase.cs`, `source/Components/AvalonDox.Mvvm/DockBase.cs`, `source/Components/AvalonDox.Mvvm/DockViewModels.cs` | Zero-dependency `netstandard2.0` base ViewModels (`DockableBase`, `ToolboxBase`, `Document`, `Tool`, `RootDock`, `DocumentDock`, `ToolDock`). |
+| `source/Components/AvalonDox.Mvvm/Factory.cs`, `source/Components/AvalonDox.Mvvm/DockLayoutService.cs`, `source/Components/AvalonDox.Mvvm/SideToggleManager.cs` | Default `IRootDock` tree builder (`Factory`), `DockLayoutService`, and workspace sidebar group toggle coordinator (`SideToggleManager` with focus/restore memory). |
+| `source/Components/AvalonDox.DependencyInjection/ServiceCollectionExtensions.cs`, `source/Components/AvalonDox.DependencyInjection/DockLayoutBuilder.cs`, `source/Components/AvalonDox.DependencyInjection/DockingOptions.cs`, `source/Components/AvalonDox.DependencyInjection/ToggleDockOptions.cs` | Secondary `Microsoft.Extensions.DependencyInjection` (`[2.1.1]`) registration extensions (`AddDockLayoutService`, `AddToolbox<T>`, `ConfigureDocking`, `ConfigureToggleDock`, `AddAvalonDoxThemeManager<T>`, `AddAvalonDoxSerializer<T>`). |
 
 - **Entry points:** `new DockLayoutService(IEnumerable<IToolbox>)` *(Caliburn.Micro `SimpleContainer` primary path)*, `new SideToggleManager(IDockLayoutService)`, `services.AddDockLayoutService(Action<DockLayoutBuilder>)` *(secondary `IServiceCollection` path)*.
 - **Call-flow (Service Construction → Workspace Binding):**
   1. In Caliburn.Micro's `SimpleContainer` (or `AddDockLayoutService`), singleton `IToolbox` instances are passed to `new DockLayoutService(toolboxes)`, which directly constructs `RootDock` (`DocumentDock` + `Left`/`Right`/`Bottom` `ToolDock`s grouped by `IToolbox.Zone`; `Factory` provides a separate customizable `IFactory` base).
   2. Non-default window policy (`AllowFloatingWindows`, `AllowDetachedWindows`) is set on `IDockLayoutService.Layout`.
-  3. The shell ViewModel exposes `public IRootDock DockLayout => DockService.Layout;` (synchronized with `Conductor<T>.Collection.OneActive` via app-owned `DockLayoutConductor<T>`), which binds to `<avalonDock:DockingManager DockLayout="{Binding DockLayout}" />` or `<avalonDock:ToggleDockingManager DockLayout="{Binding DockLayout}" />`.
+  3. The shell ViewModel exposes `public IRootDock DockLayout => DockService.Layout;` (synchronized with `Conductor<T>.Collection.OneActive` via app-owned `DockLayoutConductor<T>`), which binds to `<avalonDox:DockingManager DockLayout="{Binding DockLayout}" />` or `<avalonDox:ToggleDockingManager DockLayout="{Binding DockLayout}" />`.
 
 ---
 
@@ -267,4 +267,4 @@ flowchart LR
 - [Architecture](architecture.md) — Layering, dependency rules, and `LayoutSyncBridge` channel directions.
 - [Layout Model](layout-model.md) — `LayoutRoot` hierarchy, proportional sizing, and `CollectGarbage()` invariants.
 - [Known Engine Quirks](../api-reference/known-engine-quirks.md) — Line-referenced runtime edge cases (`KQ-01`–`KQ-17`) and verified workarounds.
-- [Fork Differences](../fork-differences.md) — Consumer summary of `NTLDR2/AvalonDock` (`v5.1.0`) vs. upstream `Dirkster99/AvalonDock`.
+- [Fork Differences](../fork-differences.md) — Consumer summary of `NTLDR2/AvalonDox` (`v5.1.0`) vs. upstream `Dirkster99/AvalonDock`.

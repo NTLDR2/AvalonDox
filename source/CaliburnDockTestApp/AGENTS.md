@@ -1,6 +1,6 @@
 # AGENTS.md — `CaliburnDockTestApp` AI Coding Guide
 
-Scoped architectural rules and anti-hallucination guardrails for **`source/CaliburnDockTestApp/`** (`net48` WPF, **AvalonDock 5.1.0** + **Caliburn.Micro 6.0.15-beta**, `SimpleContainer`, **zero `System.Text.Json`**).
+Scoped architectural rules and anti-hallucination guardrails for **`source/CaliburnDockTestApp/`** (`net48` WPF, **AvalonDox 5.1.0** + **Caliburn.Micro 6.0.15-beta**, `SimpleContainer`, **zero `System.Text.Json`**).
 
 > [!IMPORTANT]
 > **Role of This Sample (Mode B — Document-Only Side-by-Side Harness):**  
@@ -14,8 +14,8 @@ Scoped architectural rules and anti-hallucination guardrails for **`source/Calib
 | Area | DO NOT Emit (Anti-Pattern / Regression) | ALWAYS Use (Idiomatic v5 + Caliburn.Micro v6) |
 |:-----|:----------------------------------------|:----------------------------------------------|
 | **Docking Binding Mode** | Replacing `DocumentsSource` with `DockLayout` here, *or* adding `AnchorablesSource` tools while keeping unfiltered `ActiveContent` TwoWay bound to `ActiveItem` | Keep `DocumentsSource="{Binding Items}"` + `ActiveContent="{Binding ActiveItem, Mode=TwoWay}"` for document-only symmetry with `TabControl`. *(If tools are added in another app, filter `ActiveContent` or graduate to Mode A `DockLayout`.)* |
-| **Dual-Host View Caching** | Sharing the default `ViewAware` context across both panes, or setting `DockingManager.LayoutItemTemplate` | Keep `LayoutItemTemplate` unset; use the implicit `<DataTemplate DataType="{x:Type vm:ViewModelBase}">` (`null` context) in `<avalonDock:DockingManager.Resources>` and `cal:View.Context="TabControl"` on `TabManager` (backed by `Bootstrapper`'s `ViewLocator.LocateTypeForModelType` fallback). |
-| **XAML Namespaces** | `https://github.com/Dirkster99/AvalonDock`, unprefixed `<DockingManager>`/`<LayoutItem>`, or `clr-namespace:Caliburn.Micro` | `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"` and `xmlns:cal="http://caliburnmicro.com"`. |
+| **Dual-Host View Caching** | Sharing the default `ViewAware` context across both panes, or setting `DockingManager.LayoutItemTemplate` | Keep `LayoutItemTemplate` unset; use the implicit `<DataTemplate DataType="{x:Type vm:ViewModelBase}">` (`null` context) in `<avalonDox:DockingManager.Resources>` and `cal:View.Context="TabControl"` on `TabManager` (backed by `Bootstrapper`'s `ViewLocator.LocateTypeForModelType` fallback). |
+| **XAML Namespaces** | `https://github.com/Dirkster99/AvalonDock`, unprefixed `<DockingManager>`/`<LayoutItem>`, or `clr-namespace:Caliburn.Micro` | `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"` and `xmlns:cal="http://caliburnmicro.com"`. |
 | **DI & ViewModel Purity** | `using System.Windows`, `System.Diagnostics.Trace`, `RelayCommand`/`ICommand`, `MessageBox.Show`, `Activator.CreateInstance`, or `new WindowManager()` in `ViewModels/` | Inject `IWindowManager` and zero-arg `Func<TestViewModel>` / `Func<AboutViewModel>` via `SimpleContainer` (`Singleton` shell/services, `PerRequest` child/dialog VMs); log via `LogManager.GetLog(...)` (`ILog`); construct parameterized `new ConfirmCloseViewModel(DisplayName)` at the prompt site. |
 | **View Registration in `SimpleContainer`** | Registering WPF `Window` / `UserControl` views as `PerRequest` in `SimpleContainer` | Leave Views unregistered so `ViewLocator` instantiates each view once (`SimpleContainer.GetAllInstances` enumerates its lazy projection twice, which orphans extra `Window`s in `Application.Windows`). |
 | **Conventions vs. `cal:Message.Attach`** | Manual `{Binding}` or verbose `[Event Click] = [Action ...]` where `x:Name` works, or naming a `Button` `x:Name="Close"` on a `Window` (`CS0108`) | Use pure `x:Name` conventions on top-level views (`IsDirty`, `CustomText`, `Message`, `Confirm` → `ConfirmAsync`, `Cancel` → `CancelAsync`, `AboutTitle`, `AboutText`, `Ok` → `OkAsync`; omit `Window.Title` so `WindowManager` binds `DisplayName`). Reserve `cal:Message.Attach` shorthand for literal args (`OpenDocumentAsync('Test A')`) and item `DataTemplate`s (`CloseDocumentAsync($dataContext)`). |
@@ -28,12 +28,12 @@ Scoped architectural rules and anti-hallucination guardrails for **`source/Calib
 ## 2. Build, Formatting & STA Test Verification
 
 - **Formatting (`../.editorconfig`):** Tabs (`indent_style = tab`) in `.cs`, UTF-8 without BOM, `LF` line endings, no final newline, `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`, `<TargetFramework>net48</TargetFramework>` (singular).
-- **Critical STA Test Rule:** `CaliburnDockTestAppTests` (`../AutomationTest/AvalonDockTest/CaliburnDockTestAppTests.cs`) inherits `AutomationTestBase` and runs on `await TestHost.SwitchToAppThread()`. **Never** call `Application.Current.Shutdown()` in tests, and always pass **`-m:1`**.
+- **Critical STA Test Rule:** `CaliburnDockTestAppTests` (`../AutomationTest/AvalonDoxTest/CaliburnDockTestAppTests.cs`) inherits `AutomationTestBase` and runs on `await TestHost.SwitchToAppThread()`. **Never** call `Application.Current.Shutdown()` in tests, and always pass **`-m:1`**.
 
 ```powershell
 dotnet build source/CaliburnDockTestApp/CaliburnDockTestApp.csproj --configuration Debug --warnaserror
 dotnet build source/CaliburnDockTestApp/CaliburnDockTestApp.csproj --configuration Release --warnaserror
-dotnet test source/AutomationTest/AvalonDockTest/AvalonDockTest.csproj --configuration Release --framework net48 --filter "FullyQualifiedName~CaliburnDockTestAppTests" -m:1
+dotnet test source/AutomationTest/AvalonDoxTest/AvalonDoxTest.csproj --configuration Release --framework net48 --filter "FullyQualifiedName~CaliburnDockTestAppTests" -m:1
 ```
 
 ---

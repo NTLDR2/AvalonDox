@@ -3,7 +3,7 @@ title: DockingManager
 layout: default
 parent: API Reference
 nav_order: 1
-description: "API reference for AvalonDock.DockingManager: dependency and CLR properties, public methods, protected extension points, and events."
+description: "API reference for AvalonDox.DockingManager: dependency and CLR properties, public methods, protected extension points, and events."
 ---
 
 # DockingManager
@@ -12,19 +12,19 @@ description: "API reference for AvalonDock.DockingManager: dependency and CLR pr
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
-> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
-> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
-> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+> - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDox.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in `AvalonDox`:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is `VisualStudio2010BlueTheme`.
 
 <!-- fork-guardrails:end -->
 
-`AvalonDock.DockingManager` (`Dirkster.AvalonDock`) is the root WPF control that renders a `LayoutRoot` tree, synchronizes MVVM bindings (`DockLayout` or `DocumentsSource`/`AnchorablesSource`), manages tear-off floating windows and standalone detached windows, coordinates drag-and-drop overlays, and applies themes.
+`AvalonDox.DockingManager` (`AvalonDox`) is the root WPF control that renders a `LayoutRoot` tree, synchronizes MVVM bindings (`DockLayout` or `DocumentsSource`/`AnchorablesSource`), manages tear-off floating windows and standalone detached windows, coordinates drag-and-drop overlays, and applies themes.
 {: .fs-6 .fw-300 }
 
 ## Table of Contents
@@ -37,34 +37,34 @@ description: "API reference for AvalonDock.DockingManager: dependency and CLR pr
 
 ## Declaration & Inheritance
 
-**Source:** `source/Components/AvalonDock/DockingManager.cs`
+**Source:** `source/Components/AvalonDox/DockingManager.cs`
 
 ```text
 System.Windows.Controls.Control
-  └── AvalonDock.DockingManager
-        └── AvalonDock.ToggleDockingManager
+  └── AvalonDox.DockingManager
+        └── AvalonDox.ToggleDockingManager
 ```
 
-- **Namespace:** `AvalonDock`
-- **Assembly / Package:** `AvalonDock.dll` (`Dirkster.AvalonDock`; reference it as described in [Installation](../getting-started/installation.md))
+- **Namespace:** `AvalonDox`
+- **Assembly / Package:** `AvalonDox.dll` (`AvalonDox`; reference it as described in [Installation](../getting-started/installation.md))
 - **Attributes:** `[ContentProperty(nameof(Layout))]`, `[TemplatePart(Name = "PART_AutoHideArea")]`
-- **Implements:** `AvalonDock.Core.IDockingManager` (which extends `AvalonDock.Core.Serialization.ISerializableDockingManager`), plus the internal `AvalonDock.Controls.IOverlayWindowHost`
+- **Implements:** `AvalonDox.Core.IDockingManager` (which extends `AvalonDox.Core.Serialization.ISerializableDockingManager`), plus the internal `AvalonDox.Controls.IOverlayWindowHost`
 
 {: .note }
-Some interface members are implemented **explicitly** and are reachable only through an interface-typed reference: `ISerializableDockingManager.DtoMapper` (the interface's `Layout`, `SuspendDocumentsSourceBinding`, and `SuspendAnchorablesSourceBinding` forward to the public members), and the ten `IDockingManager` lifecycle events that use `AvalonDock.Core.Events` argument types. See [Events Overview](#events-overview).
+Some interface members are implemented **explicitly** and are reachable only through an interface-typed reference: `ISerializableDockingManager.DtoMapper` (the interface's `Layout`, `SuspendDocumentsSourceBinding`, and `SuspendAnchorablesSourceBinding` forward to the public members), and the ten `IDockingManager` lifecycle events that use `AvalonDox.Core.Events` argument types. See [Events Overview](#events-overview).
 
 ---
 
 ## Properties
 
-**Source:** `source/Components/AvalonDock/DockingManager.cs`
+**Source:** `source/Components/AvalonDox/DockingManager.cs`
 
 ### Layout, Theme & Strategy
 
 | Property | Type | Kind / Default | Description |
 |:---------|:-----|:---------------|:------------|
 | `Layout` | `LayoutRoot` | DP (coerced non-null) | Root of the WPF layout model tree (`[ContentProperty]`). The constructor and the `null` coercion both create `new LayoutRoot { RootPanel = new LayoutPanel(new LayoutDocumentPaneGroup(new LayoutDocumentPane())) }`. |
-| `DockLayout` | `IRootDock` | DP (`null`) | UI-agnostic v5 MVVM layout tree (`AvalonDock.Core.IRootDock`). When non-null, attaches `LayoutSyncBridge` and installs `DockAlignmentStrategy` if `LayoutUpdateStrategy` is unset. The bridge overwrites any `DocumentsSource` / `AnchorablesSource` binding with its own collections ([KQ-11](known-engine-quirks.md#kq-11)). |
+| `DockLayout` | `IRootDock` | DP (`null`) | UI-agnostic v5 MVVM layout tree (`AvalonDox.Core.IRootDock`). When non-null, attaches `LayoutSyncBridge` and installs `DockAlignmentStrategy` if `LayoutUpdateStrategy` is unset. The bridge overwrites any `DocumentsSource` / `AnchorablesSource` binding with its own collections ([KQ-11](known-engine-quirks.md#kq-11)). |
 | `Theme` | `Theme` | DP (`null`) | Active theme (`VS2026DarkTheme`, `ExpressionDarkTheme`, `VisualStudio2010BlueTheme`, etc.). Changing at runtime updates `DockingManager`, all `FloatingWindows`, all `DetachedAnchorables` windows, `NavigatorWindow`, and `OverlayWindow`. |
 | `ActiveContent` | `object` | DP (`null`) | On UI/layout focus changes, updated to `Layout.ActiveContent?.Content` (your ViewModel when items come from `DockLayout` / `DocumentsSource` / `AnchorablesSource`, or whatever is in `LayoutContent.Content`). The setter accepts either a `LayoutContent` or its `Content` (note: assigning a `LayoutContent` or unmatched object directly via the setter retains that assigned object in the DP getter). Not `BindsTwoWayByDefault`, so bind with `Mode=TwoWay`. Active anchorables also become `ActiveContent`, so filter by type in the bound property. |
 | `LayoutUpdateStrategy` | `ILayoutUpdateStrategy` | DP (`null`) | Custom hook invoked before and after inserting documents or anchorables. |
@@ -161,7 +161,7 @@ There is no `DocumentTemplate` property on `DockingManager`. Prefer implicit `<D
 
 ## Public Methods
 
-**Source:** `source/Components/AvalonDock/DockingManager.cs`
+**Source:** `source/Components/AvalonDox/DockingManager.cs`
 
 | Method | Return Type | Description |
 |:-------|:------------|:------------|
@@ -177,7 +177,7 @@ There is no `DocumentTemplate` property on `DockingManager`. Prefer implicit `<D
 
 ## Protected Extension Points
 
-**Source:** `source/Components/AvalonDock/DockingManager.cs`
+**Source:** `source/Components/AvalonDox/DockingManager.cs`
 
 For subclasses such as `ToggleDockingManager`. Base implementations that do work should be called from overrides.
 
@@ -197,7 +197,7 @@ For subclasses such as `ToggleDockingManager`. Base implementations that do work
 
 ## Events Overview
 
-**Source:** `source/Components/AvalonDock/DockingManager.cs`
+**Source:** `source/Components/AvalonDox/DockingManager.cs`
 
 | Category | Events |
 |:---------|:-------|
@@ -206,12 +206,12 @@ For subclasses such as `ToggleDockingManager`. Base implementations that do work
 | **Floating & Docking** | `ContentFloating` (`ContentFloatingEventArgs`, cancellable), `ContentFloated` (`ContentFloatedEventArgs`); the Float command raises both twice ([KQ-04](known-engine-quirks.md#kq-04)). `ContentDocking` (`ContentDockingEventArgs`, cancellable; not raised for direct `Dock()` / `DockAsDocument()` / `DockAllFloatingWindows()` calls, [KQ-03](known-engine-quirks.md#kq-03)), `ContentDocked` (`ContentDockedEventArgs`). `LayoutFloatingWindowControlCreated` (`LayoutFloatingWindowControlCreatedEventArgs`; drag and Float tear-offs only, [KQ-05](known-engine-quirks.md#kq-05)), `LayoutFloatingWindowControlClosed` (`LayoutFloatingWindowControlClosedEventArgs`) |
 | **Layout & Focus** | `ActiveContentChanged` (`EventArgs`), `LayoutChanging` (`EventArgs`), `LayoutChanged` (`EventArgs`) |
 
-`DockingManager` also implements the UI-agnostic `AvalonDock.Core.IDockingManager` versions of the ten lifecycle events (`DocumentClosing` through `ContentDocked`) with `AvalonDock.Core.Events` argument types (`DocumentCancelEventArgs`, `DocumentEventArgs`, `AnchorableCancelEventArgs`, `AnchorableEventArgs`, `ContentCancelEventArgs`, `ContentEventArgs`). They are explicit interface implementations, so subscribe through an `IDockingManager` reference:
+`DockingManager` also implements the UI-agnostic `AvalonDox.Core.IDockingManager` versions of the ten lifecycle events (`DocumentClosing` through `ContentDocked`) with `AvalonDox.Core.Events` argument types (`DocumentCancelEventArgs`, `DocumentEventArgs`, `AnchorableCancelEventArgs`, `AnchorableEventArgs`, `ContentCancelEventArgs`, `ContentEventArgs`). They are explicit interface implementations, so subscribe through an `IDockingManager` reference:
 
 ```csharp
-using AvalonDock;
-using AvalonDock.Core;
-using AvalonDock.Core.Events;
+using AvalonDox;
+using AvalonDox.Core;
+using AvalonDox.Core.Events;
 
 namespace MyApp;
 
@@ -236,13 +236,13 @@ See the [Events API Reference](events.md) for full signatures and examples.
 ## XAML Usage Example
 
 {: .note }
-This is the classic collection-bound setup (`DocumentsSource` / `AnchorablesSource` plus a two-way `ActiveContent` binding). In a Caliburn.Micro app, bind `DockLayout` instead and do not bind `ActiveContent` to the conductor's `ActiveItem`. See [Caliburn.Micro: Synchronizing the conductor with the layout](../guides/caliburn-micro.md#5-seam-2-synchronizing-conductortcollectiononeactive-with-idocklayoutservice). `VS2026DarkTheme` needs a reference to `AvalonDock.Themes.Type3New`.
+This is the classic collection-bound setup (`DocumentsSource` / `AnchorablesSource` plus a two-way `ActiveContent` binding). In a Caliburn.Micro app, bind `DockLayout` instead and do not bind `ActiveContent` to the conductor's `ActiveItem`. See [Caliburn.Micro: Synchronizing the conductor with the layout](../guides/caliburn-micro.md#5-seam-2-synchronizing-conductortcollectiononeactive-with-idocklayoutservice). `VS2026DarkTheme` needs a reference to `AvalonDox.Themes.Type3New`.
 
 ```xml
 <Window x:Class="MyApp.ShellView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"
+        xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"
         xmlns:local="clr-namespace:MyApp">
     <Window.Resources>
         <!-- local:DocumentViewModel is app-defined (Title, Id, Text).
@@ -252,7 +252,7 @@ This is the classic collection-bound setup (`DocumentsSource` / `AnchorablesSour
         </DataTemplate>
     </Window.Resources>
 
-    <avalonDock:DockingManager
+    <avalonDox:DockingManager
         x:Name="dockManager"
         DocumentsSource="{Binding Documents}"
         AnchorablesSource="{Binding Tools}"
@@ -261,24 +261,24 @@ This is the classic collection-bound setup (`DocumentsSource` / `AnchorablesSour
         AllowMixedOrientation="True"
         AllowAnchorDoubleClickDock="True">
 
-        <avalonDock:DockingManager.Theme>
-            <avalonDock:VS2026DarkTheme />
-        </avalonDock:DockingManager.Theme>
+        <avalonDox:DockingManager.Theme>
+            <avalonDox:VS2026DarkTheme />
+        </avalonDox:DockingManager.Theme>
 
-        <avalonDock:DockingManager.LayoutItemContainerStyle>
-            <Style TargetType="{x:Type avalonDock:LayoutItem}">
+        <avalonDox:DockingManager.LayoutItemContainerStyle>
+            <Style TargetType="{x:Type avalonDox:LayoutItem}">
                 <Setter Property="Title" Value="{Binding Model.Title}" />
                 <Setter Property="ContentId" Value="{Binding Model.Id}" />
             </Style>
-        </avalonDock:DockingManager.LayoutItemContainerStyle>
+        </avalonDox:DockingManager.LayoutItemContainerStyle>
 
-        <avalonDock:LayoutRoot>
-            <avalonDock:LayoutPanel Orientation="Horizontal">
-                <avalonDock:LayoutAnchorablePane Name="LeftTools" DockWidth="250" />
-                <avalonDock:LayoutDocumentPane />
-            </avalonDock:LayoutPanel>
-        </avalonDock:LayoutRoot>
-    </avalonDock:DockingManager>
+        <avalonDox:LayoutRoot>
+            <avalonDox:LayoutPanel Orientation="Horizontal">
+                <avalonDox:LayoutAnchorablePane Name="LeftTools" DockWidth="250" />
+                <avalonDox:LayoutDocumentPane />
+            </avalonDox:LayoutPanel>
+        </avalonDox:LayoutRoot>
+    </avalonDox:DockingManager>
 </Window>
 ```
 
@@ -287,13 +287,13 @@ This is the classic collection-bound setup (`DocumentsSource` / `AnchorablesSour
 ## C# Usage Example
 
 {: .note }
-The `MessageBox` prompt in `DocumentClosing` is a code-behind pattern. In a Caliburn.Micro app, cancel the AvalonDock close and route it to `IConductor.CloseItemAsync` so the screen's `CanCloseAsync` decides. See [Caliburn.Micro: Routing AvalonDock closes](../guides/caliburn-micro.md#6-seam-3-routing-synchronous-documentclosing-to-async-cancloseasync).
+The `MessageBox` prompt in `DocumentClosing` is a code-behind pattern. In a Caliburn.Micro app, cancel the AvalonDox close and route it to `IConductor.CloseItemAsync` so the screen's `CanCloseAsync` decides. See [Caliburn.Micro: Routing AvalonDox closes](../guides/caliburn-micro.md#6-seam-3-routing-synchronous-documentclosing-to-async-cancloseasync).
 
 ```csharp
 using System.Windows;
-using AvalonDock;
-using AvalonDock.Layout;
-using AvalonDock.Themes.Type3New;
+using AvalonDox;
+using AvalonDox.Layout;
+using AvalonDox.Themes.Type3New;
 
 namespace MyApp;
 

@@ -51,7 +51,7 @@ namespace ExperimentalTestApp.Services
 			{
 				new SampleFile("readme.txt", SampleTexts.Readme),
 				new SampleFile("caliburn-micro.txt", SampleTexts.CaliburnMicro),
-				new SampleFile("avalondock.txt", SampleTexts.AvalonDock),
+				new SampleFile("avalondox.txt", SampleTexts.AvalonDox),
 				new SampleFile("todo.txt", SampleTexts.Todo),
 			};
 		}
@@ -89,7 +89,7 @@ namespace ExperimentalTestApp.Services
 			public const string Readme =
 				"ExperimentalTestApp\n" +
 				"===================\n\n" +
-				"A reference sample for AvalonDock v5 (classic DockingManager) hosted by Caliburn.Micro.\n\n" +
+				"A reference sample for AvalonDox v5 (classic DockingManager) hosted by Caliburn.Micro.\n\n" +
 				"Try this:\n" +
 				"  * Edit this text - a dot appears in the tab. Close the tab and answer the Save/Discard/Cancel prompt.\n" +
 				"  * Drag tabs and tool windows around, tear them off into floating windows, pin/unpin tool windows.\n" +
@@ -108,8 +108,8 @@ namespace ExperimentalTestApp.Services
 				"  * Actions instead of ICommand: cal:Message.Attach, x:Name conventions, Can* guards, KeyTrigger.\n" +
 				"  * IEventAggregator: SubscribeOnUIThread / PublishOnUIThreadAsync / IHandle<T>.\n";
 
-			public const string AvalonDock =
-				"AvalonDock v5 patterns used here\n" +
+			public const string AvalonDox =
+				"AvalonDox v5 patterns used here\n" +
 				"--------------------------------\n" +
 				"  * DockingManager.DockLayout bound to IDockLayoutService.Layout (an IRootDock tree).\n" +
 				"  * ViewModels implement IDockable / IToolbox (see the Boilerplate folder).\n" +

@@ -1,7 +1,7 @@
 using System;
 using System.Windows;
 
-namespace AvalonDock.FrameWorklessMVVMTestApp.Dialogs
+namespace AvalonDox.FrameWorklessMVVMTestApp.Dialogs
 {
 	/// <summary>
 	/// System-default modal dialog displaying the architectural summary for <c>FrameWorklessMVVMTestApp</c>.

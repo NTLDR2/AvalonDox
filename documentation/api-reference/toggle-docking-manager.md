@@ -11,33 +11,33 @@ description: "API reference for ToggleDockingManager, DockLayoutPriority, Toggle
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
-> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
-> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
-> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+> - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDox.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in `AvalonDox`:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is `VisualStudio2010BlueTheme`.
 
 <!-- fork-guardrails:end -->
 
 {: .new }
 > New in v5
 
-`AvalonDock.ToggleDockingManager` subclasses [`DockingManager`](docking-manager.md) to provide a VS Code / JetBrains Rider-style 6-zone sidebar toggle docking experience.
+`AvalonDox.ToggleDockingManager` subclasses [`DockingManager`](docking-manager.md) to provide a VS Code / JetBrains Rider-style 6-zone sidebar toggle docking experience.
 
 ---
 
 ## Inheritance & Defaults
 
-**Source:** `source/Components/AvalonDock/ToggleDockingManager.cs`
+**Source:** `source/Components/AvalonDox/ToggleDockingManager.cs`
 
 ```text
 System.Windows.Controls.Control
-  └── AvalonDock.DockingManager
-        └── AvalonDock.ToggleDockingManager
+  └── AvalonDox.DockingManager
+        └── AvalonDox.ToggleDockingManager
 ```
 
 Static metadata and constructor defaults on `ToggleDockingManager`:
@@ -57,31 +57,31 @@ Bind `DockLayout` to `IDockLayoutService.Layout` and bind `LayoutItem.ContentId`
 <UserControl x:Class="MyApp.Views.WorkspaceView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock">
+             xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox">
 
-    <avalonDock:ToggleDockingManager DockLayout="{Binding LayoutService.Layout}"
+    <avalonDox:ToggleDockingManager DockLayout="{Binding LayoutService.Layout}"
                                      LayoutPriority="BottomFullWidth"
                                      ButtonSize="28"
                                      DefaultDockWidth="260"
                                      DefaultDockHeight="200">
-        <avalonDock:ToggleDockingManager.Theme>
-            <avalonDock:VS2026DarkTheme />
-        </avalonDock:ToggleDockingManager.Theme>
-        <avalonDock:ToggleDockingManager.LayoutItemContainerStyle>
-            <Style TargetType="{x:Type avalonDock:LayoutItem}">
+        <avalonDox:ToggleDockingManager.Theme>
+            <avalonDox:VS2026DarkTheme />
+        </avalonDox:ToggleDockingManager.Theme>
+        <avalonDox:ToggleDockingManager.LayoutItemContainerStyle>
+            <Style TargetType="{x:Type avalonDox:LayoutItem}">
                 <Setter Property="Title" Value="{Binding Model.Title}" />
                 <Setter Property="ContentId" Value="{Binding Model.Id}" />
                 <Setter Property="CanClose" Value="{Binding Model.CanClose}" />
                 <Setter Property="CanFloat" Value="{Binding Model.CanFloat}" />
             </Style>
-        </avalonDock:ToggleDockingManager.LayoutItemContainerStyle>
-    </avalonDock:ToggleDockingManager>
+        </avalonDox:ToggleDockingManager.LayoutItemContainerStyle>
+    </avalonDox:ToggleDockingManager>
 </UserControl>
 ```
 
 ```csharp
-using AvalonDock.Core;
-using AvalonDock.Mvvm;
+using AvalonDox.Core;
+using AvalonDox.Mvvm;
 
 namespace MyApp.ViewModels;
 
@@ -106,7 +106,7 @@ In a Caliburn.Micro `6.0.15-beta` application where toolboxes subclass `Caliburn
 
 ## `ToggleDockingManager` Properties
 
-**Source:** `source/Components/AvalonDock/ToggleDockingManager.cs`
+**Source:** `source/Components/AvalonDox/ToggleDockingManager.cs`
 
 In addition to all properties inherited from [`DockingManager`](docking-manager.md) (such as `DockLayout`, `Layout`, `Theme`, `ActiveContent`, `AllowFloatingWindows`, and `AllowDetachedWindows`), `ToggleDockingManager` defines six Dependency Properties:
 
@@ -126,13 +126,13 @@ In addition to all properties inherited from [`DockingManager`](docking-manager.
 | `LayoutEngine` | `ILayoutEngine` | `get` (`override`) | Returns the manager's `ToggleLayoutEngine` instance (not a Dependency Property). |
 
 {: .note }
-If you register `ToggleDockOptions` via `AvalonDock.DependencyInjection` (`dock.ConfigureToggleDock(...)`), note that `ToggleDockOptions.LayoutPriority` is typed as `string` (default `"BottomFullWidth"`) because `AvalonDock.DependencyInjection` targets `netstandard2.0`, and `AddDockLayoutService` only registers `ToggleDockOptions` as a singleton—your view or host code must copy or bind those option values onto the `ToggleDockingManager` control.
+If you register `ToggleDockOptions` via `AvalonDox.DependencyInjection` (`dock.ConfigureToggleDock(...)`), note that `ToggleDockOptions.LayoutPriority` is typed as `string` (default `"BottomFullWidth"`) because `AvalonDox.DependencyInjection` targets `netstandard2.0`, and `AddDockLayoutService` only registers `ToggleDockOptions` as a singleton—your view or host code must copy or bind those option values onto the `ToggleDockingManager` control.
 
 ---
 
 ## `ToggleDockingManager` Methods
 
-**Source:** `source/Components/AvalonDock/ToggleDockingManager.cs`
+**Source:** `source/Components/AvalonDox/ToggleDockingManager.cs`
 
 ### Public Methods
 
@@ -159,9 +159,9 @@ If you register `ToggleDockOptions` via `AvalonDock.DependencyInjection` (`dock.
 
 ## `DockLayoutPriority`, `DockZone` & `IToolbox` Synchronization
 
-**Source:** `source/Components/AvalonDock/ToggleDockingManager.cs`, `source/Components/AvalonDock.Core/Enums.cs`, `source/Components/AvalonDock.Core/Interfaces/IToolbox.cs`
+**Source:** `source/Components/AvalonDox/ToggleDockingManager.cs`, `source/Components/AvalonDox.Core/Enums.cs`, `source/Components/AvalonDox.Core/Interfaces/IToolbox.cs`
 
-### `DockLayoutPriority` Enum (`AvalonDock`)
+### `DockLayoutPriority` Enum (`AvalonDox`)
 
 | Value | Description |
 |:------|:------------|
@@ -169,7 +169,7 @@ If you register `ToggleDockOptions` via `AvalonDock.DependencyInjection` (`dock.
 | `SidesFullHeight` | Left and right zone panels span the full height of the manager; bottom panels sit between them (VS Code layout). |
 | `Default` | No automatic layout tree restructuring after docking. |
 
-### `DockZone` Enum & `DockZoneExtensions` (`AvalonDock.Core`)
+### `DockZone` Enum & `DockZoneExtensions` (`AvalonDox.Core`)
 
 `DockZone` defines the 6 sidebar button bars (`LeftTop`, `LeftBottom`, `RightTop`, `RightBottom`, `BottomLeft`, `BottomRight`). `DockZoneExtensions.ToSide(this DockZone zone)` maps each zone to `ToolboxSide.Left`, `ToolboxSide.Right`, or `ToolboxSide.Bottom`.
 
@@ -190,9 +190,9 @@ If you register `ToggleDockOptions` via `AvalonDock.DependencyInjection` (`dock.
 
 ## `ToggleLayoutEngine` & `ToggleLayoutStrategy`
 
-**Source:** `source/Components/AvalonDock/ToggleLayoutEngine.cs`, `source/Components/AvalonDock/ToggleLayoutStrategy.cs`
+**Source:** `source/Components/AvalonDox/ToggleLayoutEngine.cs`, `source/Components/AvalonDox/ToggleLayoutStrategy.cs`
 
-Defined in `namespace AvalonDock`:
+Defined in `namespace AvalonDox`:
 
 ### `ToggleLayoutEngine : ILayoutEngine`
 
@@ -217,14 +217,14 @@ Zone-aware layout tree engine operating purely on the `LayoutRoot` model (implem
 ### `ToggleLayoutStrategy : ILayoutUpdateStrategy`
 
 Default `ILayoutUpdateStrategy` installed by `ToggleDockingManager`:
-- **`BeforeInsertAnchorable`:** If `anchorableToShow.Content is IToolbox toolbox`, copies `Title`, `Id` → `ContentId` ([KQ-08](known-engine-quirks.md#kq-08)), `Icon` → `ToggleDock.Icon` (when non-`null`), and `ToolTipText` → `ToggleDock.ToolTip` (when non-`null`), appends the anchorable to the first `LayoutAnchorGroup` (creating one if needed) on `LayoutRoot.LeftSide`, `RightSide`, or `BottomSide` matching `toolbox.Zone`, and returns `true`. If `Content` is not `IToolbox`, returns `false` so AvalonDock's default placement runs.
+- **`BeforeInsertAnchorable`:** If `anchorableToShow.Content is IToolbox toolbox`, copies `Title`, `Id` → `ContentId` ([KQ-08](known-engine-quirks.md#kq-08)), `Icon` → `ToggleDock.Icon` (when non-`null`), and `ToolTipText` → `ToggleDock.ToolTip` (when non-`null`), appends the anchorable to the first `LayoutAnchorGroup` (creating one if needed) on `LayoutRoot.LeftSide`, `RightSide`, or `BottomSide` matching `toolbox.Zone`, and returns `true`. If `Content` is not `IToolbox`, returns `false` so AvalonDox's default placement runs.
 - **`BeforeInsertDocument` / `AfterInsert*`:** No-ops (`BeforeInsertDocument` returns `false`, so documents use default document-pane insertion and do **not** have `ContentId` set by this strategy).
 
 ---
 
-## Supporting Controls (`AvalonDock.Controls`)
+## Supporting Controls (`AvalonDox.Controls`)
 
-**Source:** `source/Components/AvalonDock/Controls/ToggleDock.cs`, `source/Components/AvalonDock/Controls/ToggleDockButtonBar.cs`, `source/Components/AvalonDock/Controls/ToggleAnchorablePaneTitle.cs`
+**Source:** `source/Components/AvalonDox/Controls/ToggleDock.cs`, `source/Components/AvalonDox/Controls/ToggleDockButtonBar.cs`, `source/Components/AvalonDox/Controls/ToggleAnchorablePaneTitle.cs`
 
 ### `ToggleDock` (Attached Properties)
 
@@ -246,7 +246,7 @@ Container hosting `ToggleDockButton` items for a single `DockZone` (assigned `Au
 | `Orientation` | `Orientation` (DP) | Registered (`Orientation.Vertical` default), but currently inert/unread—`ToggleDockButtonBar` uses `ItemsControl`'s default vertical `StackPanel`. |
 | `SetAnchorables` | `void SetAnchorables(IEnumerable<LayoutAnchorable> anchorables, DockZone zone)` | Clears `Items` and populates a `ToggleDockButton` for each anchorable. |
 
-`AvalonDock.Controls.NullToFalseConverter` (`IValueConverter`, singleton `NullToFalseConverter.Instance`) is defined alongside `ToggleDockButtonBar`: `Convert` returns `value != null` (note: a boxed `false` is non-`null` and returns `true`); `ConvertBack` throws `NotSupportedException`.
+`AvalonDox.Controls.NullToFalseConverter` (`IValueConverter`, singleton `NullToFalseConverter.Instance`) is defined alongside `ToggleDockButtonBar`: `Convert` returns `value != null` (note: a boxed `false` is non-`null` and returns `true`); `ConvertBack` throws `NotSupportedException`.
 
 ### `ToggleDockButton : ToggleButton`
 

@@ -3,7 +3,7 @@ title: Dependency Injection
 layout: default
 parent: Guides
 nav_order: 7
-description: "Configure AvalonDock v5 services with Caliburn.Micro SimpleContainer (primary) or Microsoft.Extensions.DependencyInjection [2.1.1] (secondary)."
+description: "Configure AvalonDox v5 services with Caliburn.Micro SimpleContainer (primary) or Microsoft.Extensions.DependencyInjection [2.1.1] (secondary)."
 ---
 
 # Dependency Injection
@@ -11,33 +11,33 @@ description: "Configure AvalonDock v5 services with Caliburn.Micro SimpleContain
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
-> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
-> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
-> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+> - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDox.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in `AvalonDox`:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is `VisualStudio2010BlueTheme`.
 
 <!-- fork-guardrails:end -->
 
 This fork supports two zero-OOB Dependency Injection containers on `.NET Framework 4.8`:
 
-1. **Primary Path — Caliburn.Micro `SimpleContainer` (`Caliburn.Micro 6.0.15-beta`+):** Recommended for standard Caliburn.Micro applications (`BootstrapperBase`, `ViewLocator`, `DisplayRootViewForAsync<TShell>()`). Requires only `AvalonDock.Mvvm`—no `Microsoft.Extensions.DependencyInjection` reference needed.
-2. **Secondary Path — `AvalonDock.DependencyInjection` (`Microsoft.Extensions.DependencyInjection` `[2.1.1]`):** Provided for applications standardized on `IServiceCollection` without Caliburn.Micro (walkthrough in [Tutorial: Dependency Injection App](../tutorials/dependency-injection-app.md)).
+1. **Primary Path — Caliburn.Micro `SimpleContainer` (`Caliburn.Micro 6.0.15-beta`+):** Recommended for standard Caliburn.Micro applications (`BootstrapperBase`, `ViewLocator`, `DisplayRootViewForAsync<TShell>()`). Requires only `AvalonDox.Mvvm`—no `Microsoft.Extensions.DependencyInjection` reference needed.
+2. **Secondary Path — `AvalonDox.DependencyInjection` (`Microsoft.Extensions.DependencyInjection` `[2.1.1]`):** Provided for applications standardized on `IServiceCollection` without Caliburn.Micro (walkthrough in [Tutorial: Dependency Injection App](../tutorials/dependency-injection-app.md)).
 
 ---
 
 ## Primary Path: Caliburn.Micro `SimpleContainer`
 
-In a Caliburn.Micro `BootstrapperBase`, `ViewLocator` resolves Views through `IoC` (never constructor-injecting `MainWindow` directly in `App.OnStartup`), and `ApplyDockingOptions` is private to `AvalonDock.DependencyInjection`. Register each `IToolbox` singleton under both its concrete type and `IToolbox`, construct `DockLayoutService` and `SideToggleManager`, and set window-policy flags directly on `layoutService.Layout`:
+In a Caliburn.Micro `BootstrapperBase`, `ViewLocator` resolves Views through `IoC` (never constructor-injecting `MainWindow` directly in `App.OnStartup`), and `ApplyDockingOptions` is private to `AvalonDox.DependencyInjection`. Register each `IToolbox` singleton under both its concrete type and `IToolbox`, construct `DockLayoutService` and `SideToggleManager`, and set window-policy flags directly on `layoutService.Layout`:
 
 ```csharp
 using System.Linq;
-using AvalonDock.Core;
-using AvalonDock.Mvvm;
+using AvalonDox.Core;
+using AvalonDox.Mvvm;
 using Caliburn.Micro;
 
 namespace MyDiGuideApp
@@ -86,26 +86,26 @@ For the complete `BootstrapperBase`, `ShellView` singleton rule, and `DisplayRoo
 
 ---
 
-## Secondary Path: `AvalonDock.DependencyInjection` (`IServiceCollection`)
+## Secondary Path: `AvalonDox.DependencyInjection` (`IServiceCollection`)
 
-**Source:** `source/Components/AvalonDock.DependencyInjection/ServiceCollectionExtensions.cs`, `source/Components/AvalonDock.DependencyInjection/DockLayoutBuilder.cs`, `source/Components/AvalonDock.DependencyInjection/DockingOptions.cs`, `source/Components/AvalonDock.DependencyInjection/ToggleDockOptions.cs`
+**Source:** `source/Components/AvalonDox.DependencyInjection/ServiceCollectionExtensions.cs`, `source/Components/AvalonDox.DependencyInjection/DockLayoutBuilder.cs`, `source/Components/AvalonDox.DependencyInjection/DockingOptions.cs`, `source/Components/AvalonDox.DependencyInjection/ToggleDockOptions.cs`
 
 ### Reference
 
-Reference `AvalonDock.DependencyInjection` from source (see [Installation](../getting-started/installation.md); never install from nuget.org):
+Reference `AvalonDox.DependencyInjection` from source (see [Installation](../getting-started/installation.md); never install from nuget.org):
 
 ```xml
-<ProjectReference Include="$(AvalonDockComponents)AvalonDock.DependencyInjection\AvalonDock.DependencyInjection.csproj" />
+<ProjectReference Include="$(AvalonDoxComponents)AvalonDox.DependencyInjection\AvalonDox.DependencyInjection.csproj" />
 ```
 
 {: .note }
-> `AvalonDock.DependencyInjection` references `AvalonDock.Core` and `AvalonDock.Mvvm` and pins **both** `Microsoft.Extensions.DependencyInjection` and `Microsoft.Extensions.DependencyInjection.Abstractions` to **`[2.1.1]`**. Map those two IDs to the vendored `source/vendor/nuget` feed in your `NuGet.Config` (see [Installation, Step 3](../getting-started/installation.md#step-3-restore-and-build)) so your host restores them from disk. Do not add your own `Microsoft.Extensions.DependencyInjection*` reference: `2.1.1` is the newest non-deprecated release with zero Microsoft OOB BCL dependencies and zero `.exe.config` binding redirects on `net48`, and any newer version breaks the exact range (`NU1608`).
+> `AvalonDox.DependencyInjection` references `AvalonDox.Core` and `AvalonDox.Mvvm` and pins **both** `Microsoft.Extensions.DependencyInjection` and `Microsoft.Extensions.DependencyInjection.Abstractions` to **`[2.1.1]`**. Map those two IDs to the vendored `source/vendor/nuget` feed in your `NuGet.Config` (see [Installation, Step 3](../getting-started/installation.md#step-3-restore-and-build)) so your host restores them from disk. Do not add your own `Microsoft.Extensions.DependencyInjection*` reference: `2.1.1` is the newest non-deprecated release with zero Microsoft OOB BCL dependencies and zero `.exe.config` binding redirects on `net48`, and any newer version breaks the exact range (`NU1608`).
 
 ---
 
 ### Extension Methods Reference (`ServiceCollectionExtensions`)
 
-All registration extensions live on `IServiceCollection` in the `AvalonDock.DependencyInjection` namespace:
+All registration extensions live on `IServiceCollection` in the `AvalonDox.DependencyInjection` namespace:
 
 #### Layout Service Registration Overloads
 
@@ -130,14 +130,14 @@ Used inside `services.AddDockLayoutService(dock => { ... })`:
 
 | Extension Method | Constraint | Registers & Engine Notes |
 |:-----------------|:-----------|:-------------------------|
-| `AddAvalonDock<TFactory>(ServiceLifetime lifetime = Singleton)` | `TFactory : class, IFactory` | `TFactory` and `IFactory` (resolved from `TFactory`) |
-| `AddAvalonDockThemeManager<TThemeManager>()` | `TThemeManager : class, IThemeManager` | `TThemeManager` and `IThemeManager` singletons (for example `AddAvalonDockThemeManager<ThemeManager>()`) |
+| `AddAvalonDox<TFactory>(ServiceLifetime lifetime = Singleton)` | `TFactory : class, IFactory` | `TFactory` and `IFactory` (resolved from `TFactory`) |
+| `AddAvalonDoxThemeManager<TThemeManager>()` | `TThemeManager : class, IThemeManager` | `TThemeManager` and `IThemeManager` singletons (for example `AddAvalonDoxThemeManager<ThemeManager>()`) |
 | `AddDockingManager(Func<IServiceProvider, IDockingManager> factory)` | — | `IDockingManager` singleton via factory |
-| `AddAvalonDockSerializer<TSerializer>()` | `TSerializer : class, ILayoutSerializer` | `ILayoutSerializer` singleton *(note: `XmlLayoutSerializer`'s constructor requires `IDockingManager`, so register `AddDockingManager(...)` as well)* |
-| `AddAvalonDockState<TState>()` | `TState : class, IDockState` | Application-level `IDockState` singleton *(contract-only; not consumed by shipped AvalonDock controls)* |
-| `AddAutoHideManager<TAutoHide>()` | `TAutoHide : class, IAutoHideManager` | Application-level `IAutoHideManager` singleton *(contract-only; not consumed by shipped AvalonDock controls)* |
-| `AddFloatingWindowService<TFloating>()` | `TFloating : class, IFloatingWindowService` | Application-level `IFloatingWindowService` singleton *(contract-only; not consumed by shipped AvalonDock controls)* |
-| `AddDragDropHandler<TDragDrop>()` | `TDragDrop : class, IDragDropHandler` | Application-level `IDragDropHandler` singleton *(contract-only; not consumed by shipped AvalonDock controls)* |
+| `AddAvalonDoxSerializer<TSerializer>()` | `TSerializer : class, ILayoutSerializer` | `ILayoutSerializer` singleton *(note: `XmlLayoutSerializer`'s constructor requires `IDockingManager`, so register `AddDockingManager(...)` as well)* |
+| `AddAvalonDoxState<TState>()` | `TState : class, IDockState` | Application-level `IDockState` singleton *(contract-only; not consumed by shipped AvalonDox controls)* |
+| `AddAutoHideManager<TAutoHide>()` | `TAutoHide : class, IAutoHideManager` | Application-level `IAutoHideManager` singleton *(contract-only; not consumed by shipped AvalonDox controls)* |
+| `AddFloatingWindowService<TFloating>()` | `TFloating : class, IFloatingWindowService` | Application-level `IFloatingWindowService` singleton *(contract-only; not consumed by shipped AvalonDox controls)* |
+| `AddDragDropHandler<TDragDrop>()` | `TDragDrop : class, IDragDropHandler` | Application-level `IDragDropHandler` singleton *(contract-only; not consumed by shipped AvalonDox controls)* |
 
 ---
 
@@ -162,10 +162,10 @@ Used inside `services.AddDockLayoutService(dock => { ... })`:
 ```csharp
 using System;
 using System.Windows;
-using AvalonDock;
-using AvalonDock.Core;
-using AvalonDock.DependencyInjection;
-using AvalonDock.Mvvm;
+using AvalonDox;
+using AvalonDox.Core;
+using AvalonDox.DependencyInjection;
+using AvalonDox.Mvvm;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace MyDiGuideApp

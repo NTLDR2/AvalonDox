@@ -9,7 +9,7 @@
 	mc:Ignorable="d">
 	<ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
 		<StackPanel Margin="24" MaxWidth="760" HorizontalAlignment="Left">
-			<TextBlock FontSize="22" FontWeight="SemiBold" Text="Caliburn.Micro + AvalonDock v5" />
+			<TextBlock FontSize="22" FontWeight="SemiBold" Text="Caliburn.Micro + AvalonDox v5" />
 			<TextBlock
 				Margin="0,6,0,18"
 				Opacity="0.8"
@@ -21,7 +21,7 @@
 				<!-- Convention: a Button named X invokes the ViewModel method X (an async Task method is fine). -->
 				<Button x:Name="OpenReadme" Margin="0,0,8,0" Padding="10,4" Content="readme.txt" />
 				<Button x:Name="OpenCaliburnNotes" Margin="0,0,8,0" Padding="10,4" Content="caliburn-micro.txt" />
-				<Button x:Name="OpenAvalonDockNotes" Padding="10,4" Content="avalondock.txt" />
+				<Button x:Name="OpenAvalonDoxNotes" Padding="10,4" Content="avalondox.txt" />
 			</WrapPanel>
 
 			<TextBlock FontWeight="SemiBold" Text="Things to try" />

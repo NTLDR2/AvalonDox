@@ -2,9 +2,9 @@ using System;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows.Input;
-using AvalonDock.FrameWorklessMVVMTestApp.Services;
+using AvalonDox.FrameWorklessMVVMTestApp.Services;
 
-namespace AvalonDock.FrameWorklessMVVMTestApp
+namespace AvalonDox.FrameWorklessMVVMTestApp
 {
 	/// <summary>
 	/// Second anchorable tool ViewModel showcasing multi-tool <c>AnchorablesSource</c> support:

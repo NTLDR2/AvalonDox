@@ -1,10 +1,10 @@
 <Window
-	x:Class="AvalonDock.FrameWorklessMVVMTestApp.MainWindow"
+	x:Class="AvalonDox.FrameWorklessMVVMTestApp.MainWindow"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-	xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"
-	xmlns:conv="clr-namespace:AvalonDock.FrameWorklessMVVMTestApp.Converters"
-	xmlns:local="clr-namespace:AvalonDock.FrameWorklessMVVMTestApp"
+	xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"
+	xmlns:conv="clr-namespace:AvalonDox.FrameWorklessMVVMTestApp.Converters"
+	xmlns:local="clr-namespace:AvalonDox.FrameWorklessMVVMTestApp"
 	Title="FrameWorklessMVVMTestApp"
 	Width="920"
 	Height="600"
@@ -101,7 +101,7 @@
 				ItemsSource="{Binding Themes}"
 				SelectedItem="{Binding SelectedTheme}" />
 		</WrapPanel>
-		<avalonDock:DockingManager
+		<avalonDox:DockingManager
 			x:Name="dockManager"
 			Grid.Row="1"
 			ActiveContent="{Binding ActiveDocument, Mode=TwoWay, Converter={StaticResource ActiveDocumentConverter}}"
@@ -113,7 +113,7 @@
 			DocumentsSource="{Binding Files}"
 			IgnoreTabControlKeyBindings="True"
 			Theme="{Binding SelectedTheme.Theme}">
-			<avalonDock:DockingManager.LayoutItemTemplateSelector>
+			<avalonDox:DockingManager.LayoutItemTemplateSelector>
 				<local:PanesTemplateSelector>
 					<local:PanesTemplateSelector.FileViewTemplate>
 						<DataTemplate DataType="{x:Type local:FileViewModel}">
@@ -276,19 +276,19 @@
 						</DataTemplate>
 					</local:PanesTemplateSelector.RecentFilesViewTemplate>
 				</local:PanesTemplateSelector>
-			</avalonDock:DockingManager.LayoutItemTemplateSelector>
+			</avalonDox:DockingManager.LayoutItemTemplateSelector>
 
 			<!--
 				Container styles map ViewModel (Model.*) metadata onto LayoutAnchorableItem and LayoutDocumentItem.
-				- CloseCommand is intentionally left UNSET on LayoutDocumentItem so AvalonDock's default close
+				- CloseCommand is intentionally left UNSET on LayoutDocumentItem so AvalonDox's default close
 				  pipeline raises DockingManager.DocumentClosing / DocumentClosed (handled by DocumentCloseSynchronizer).
 				- ToolViewModel.IsVisible <-> LayoutAnchorable visibility is synchronized in code by
 				  AnchorableVisibilitySynchronizer (since LayoutAnchorableItem.SetDefaultBindings() sets Visibility locally).
 			-->
-			<avalonDock:DockingManager.LayoutItemContainerStyleSelector>
+			<avalonDox:DockingManager.LayoutItemContainerStyleSelector>
 				<local:PanesStyleSelector>
 					<local:PanesStyleSelector.ToolStyle>
-						<Style TargetType="{x:Type avalonDock:LayoutAnchorableItem}">
+						<Style TargetType="{x:Type avalonDox:LayoutAnchorableItem}">
 							<Setter Property="Title" Value="{Binding Model.Title}" />
 							<Setter Property="ContentId" Value="{Binding Model.ContentId}" />
 							<Setter Property="IconSource" Value="{Binding Model.IconSource}" />
@@ -297,7 +297,7 @@
 						</Style>
 					</local:PanesStyleSelector.ToolStyle>
 					<local:PanesStyleSelector.FileStyle>
-						<Style TargetType="{x:Type avalonDock:LayoutDocumentItem}">
+						<Style TargetType="{x:Type avalonDox:LayoutDocumentItem}">
 							<Setter Property="Title" Value="{Binding Model.Title}" />
 							<Setter Property="ToolTip" Value="{Binding Model.ToolTipText}" />
 							<Setter Property="Description" Value="{Binding Model.ToolTipText}" />
@@ -306,20 +306,20 @@
 						</Style>
 					</local:PanesStyleSelector.FileStyle>
 				</local:PanesStyleSelector>
-			</avalonDock:DockingManager.LayoutItemContainerStyleSelector>
-			<avalonDock:DockingManager.LayoutUpdateStrategy>
+			</avalonDox:DockingManager.LayoutItemContainerStyleSelector>
+			<avalonDox:DockingManager.LayoutUpdateStrategy>
 				<local:LayoutInitializer />
-			</avalonDock:DockingManager.LayoutUpdateStrategy>
+			</avalonDox:DockingManager.LayoutUpdateStrategy>
 
-			<avalonDock:LayoutRoot>
-				<avalonDock:LayoutPanel Orientation="Horizontal">
-					<avalonDock:LayoutAnchorablePane Name="RecentFilesPane" DockWidth="220" />
-					<avalonDock:LayoutPanel Orientation="Vertical">
-						<avalonDock:LayoutDocumentPane />
-						<avalonDock:LayoutAnchorablePane Name="ToolsPane" DockHeight="165" />
-					</avalonDock:LayoutPanel>
-				</avalonDock:LayoutPanel>
-			</avalonDock:LayoutRoot>
-		</avalonDock:DockingManager>
+			<avalonDox:LayoutRoot>
+				<avalonDox:LayoutPanel Orientation="Horizontal">
+					<avalonDox:LayoutAnchorablePane Name="RecentFilesPane" DockWidth="220" />
+					<avalonDox:LayoutPanel Orientation="Vertical">
+						<avalonDox:LayoutDocumentPane />
+						<avalonDox:LayoutAnchorablePane Name="ToolsPane" DockHeight="165" />
+					</avalonDox:LayoutPanel>
+				</avalonDox:LayoutPanel>
+			</avalonDox:LayoutRoot>
+		</avalonDox:DockingManager>
 	</Grid>
 </Window>

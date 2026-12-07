@@ -3,7 +3,7 @@ title: "Tutorial: Layout Persistence"
 layout: default
 parent: Tutorials
 nav_order: 2
-description: "Save and restore AvalonDock v5 layouts with XmlLayoutSerializer across Caliburn.Micro 6.0.15-beta + ToggleDockingManager, code-behind, and classic MVVM."
+description: "Save and restore AvalonDox v5 layouts with XmlLayoutSerializer across Caliburn.Micro 6.0.15-beta + ToggleDockingManager, code-behind, and classic MVVM."
 ---
 
 # Tutorial: Layout Persistence
@@ -12,19 +12,19 @@ description: "Save and restore AvalonDock v5 layouts with XmlLayoutSerializer ac
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
-> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
-> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
-> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+> - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDox.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in `AvalonDox`:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is `VisualStudio2010BlueTheme`.
 
 <!-- fork-guardrails:end -->
 
-In this tutorial you will add reliable XML layout persistence to an AvalonDock v5 application so panel sizes, splits, floating windows, standalone detached windows, and sidebar states are saved on exit and restored on startup.
+In this tutorial you will add reliable XML layout persistence to an AvalonDox v5 application so panel sizes, splits, floating windows, standalone detached windows, and sidebar states are saved on exit and restored on startup.
 {: .fs-6 .fw-300 }
 
 ## Table of Contents
@@ -48,8 +48,8 @@ In this tutorial you will add reliable XML layout persistence to an AvalonDock v
 
 Start from the [Canonical Consumer Project](../getting-started/installation.md#canonical-consumer-project) (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`, `<LangVersion>12</LangVersion>`, `<Nullable>enable</Nullable>`, `<ImplicitUsings>disable</ImplicitUsings>`; never install `Dirkster.AvalonDock*` from nuget.org):
 
-- **Part 1 (Code-Behind):** `AvalonDock` + `AvalonDock.Serializer.Xml` (`AvalonDock.Core` flows transitively)
-- **Part 2A & Part 2B (Caliburn.Micro + MVVM):** also add `AvalonDock.Mvvm` and `Caliburn.Micro` `6.0.15-beta`
+- **Part 1 (Code-Behind):** `AvalonDox` + `AvalonDox.Serializer.Xml` (`AvalonDox.Core` flows transitively)
+- **Part 2A & Part 2B (Caliburn.Micro + MVVM):** also add `AvalonDox.Mvvm` and `Caliburn.Micro` `6.0.15-beta`
 
 ```xml
 <PropertyGroup>
@@ -57,10 +57,10 @@ Start from the [Canonical Consumer Project](../getting-started/installation.md#c
 </PropertyGroup>
 
 <ItemGroup>
-  <ProjectReference Include="$(AvalonDockComponents)AvalonDock\AvalonDock.csproj" />
-  <ProjectReference Include="$(AvalonDockComponents)AvalonDock.Serializer.Xml\AvalonDock.Serializer.Xml.csproj" />
+  <ProjectReference Include="$(AvalonDoxComponents)AvalonDox\AvalonDox.csproj" />
+  <ProjectReference Include="$(AvalonDoxComponents)AvalonDox.Serializer.Xml\AvalonDox.Serializer.Xml.csproj" />
   <!-- Parts 2A and 2B -->
-  <ProjectReference Include="$(AvalonDockComponents)AvalonDock.Mvvm\AvalonDock.Mvvm.csproj" />
+  <ProjectReference Include="$(AvalonDoxComponents)AvalonDox.Mvvm\AvalonDox.Mvvm.csproj" />
   <PackageReference Include="Caliburn.Micro" Version="6.0.15-beta" />
 </ItemGroup>
 ```
@@ -77,25 +77,25 @@ When panels are declared directly in XAML with `ContentId` attributes (or named 
 <Window x:Class="LayoutPersistenceDemo.Part1Window"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"
+        xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"
         Title="Part 1 — Code-Behind Persistence" Width="900" Height="600">
 
-    <avalonDock:DockingManager x:Name="dockManager" Loaded="OnDockManagerLoaded">
-        <avalonDock:LayoutRoot>
-            <avalonDock:LayoutPanel Orientation="Horizontal">
-                <avalonDock:LayoutAnchorablePane DockWidth="220">
-                    <avalonDock:LayoutAnchorable Title="Explorer" ContentId="explorer">
+    <avalonDox:DockingManager x:Name="dockManager" Loaded="OnDockManagerLoaded">
+        <avalonDox:LayoutRoot>
+            <avalonDox:LayoutPanel Orientation="Horizontal">
+                <avalonDox:LayoutAnchorablePane DockWidth="220">
+                    <avalonDox:LayoutAnchorable Title="Explorer" ContentId="explorer">
                         <TreeView />
-                    </avalonDock:LayoutAnchorable>
-                </avalonDock:LayoutAnchorablePane>
-                <avalonDock:LayoutDocumentPane>
-                    <avalonDock:LayoutDocument Title="Welcome" ContentId="welcome">
+                    </avalonDox:LayoutAnchorable>
+                </avalonDox:LayoutAnchorablePane>
+                <avalonDox:LayoutDocumentPane>
+                    <avalonDox:LayoutDocument Title="Welcome" ContentId="welcome">
                         <TextBox Text="Drag or split panels, then close and reopen!" />
-                    </avalonDock:LayoutDocument>
-                </avalonDock:LayoutDocumentPane>
-            </avalonDock:LayoutPanel>
-        </avalonDock:LayoutRoot>
-    </avalonDock:DockingManager>
+                    </avalonDox:LayoutDocument>
+                </avalonDox:LayoutDocumentPane>
+            </avalonDox:LayoutPanel>
+        </avalonDox:LayoutRoot>
+    </avalonDox:DockingManager>
 </Window>
 ```
 
@@ -105,8 +105,8 @@ using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using AvalonDock.Core;
-using AvalonDock.Serializer.Xml;
+using AvalonDox.Core;
+using AvalonDox.Serializer.Xml;
 
 namespace LayoutPersistenceDemo;
 
@@ -190,16 +190,16 @@ Continuing directly from **`MvvmIdeApp`** in [Tutorial: Build an MVVM IDE](mvvm-
 ```xml
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock">
+                    xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox">
 
-    <Style x:Key="ToolboxItemStyle" TargetType="{x:Type avalonDock:LayoutAnchorableItem}">
+    <Style x:Key="ToolboxItemStyle" TargetType="{x:Type avalonDox:LayoutAnchorableItem}">
         <Setter Property="Title" Value="{Binding Model.Title}" />
         <Setter Property="ContentId" Value="{Binding Model.Id}" />
         <Setter Property="CanClose" Value="{Binding Model.CanClose}" />
         <Setter Property="CanFloat" Value="{Binding Model.CanFloat}" />
     </Style>
 
-    <Style x:Key="DocumentItemStyle" TargetType="{x:Type avalonDock:LayoutDocumentItem}">
+    <Style x:Key="DocumentItemStyle" TargetType="{x:Type avalonDox:LayoutDocumentItem}">
         <Setter Property="Title" Value="{Binding Model.Title}" />
         <Setter Property="ContentId" Value="{Binding Model.Id}" />
         <Setter Property="ToolTip" Value="{Binding Model.ToolTip}" />
@@ -250,8 +250,8 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Windows;
-using AvalonDock.Core;
-using AvalonDock.Serializer.Xml;
+using AvalonDox.Core;
+using AvalonDox.Serializer.Xml;
 using MvvmIdeApp.ViewModels;
 
 namespace MvvmIdeApp.Views;
@@ -425,7 +425,7 @@ If your application binds `DocumentsSource` and `AnchorablesSource` directly on 
 using System;
 using System.Collections.ObjectModel;
 using System.IO;
-using AvalonDock.Mvvm;
+using AvalonDox.Mvvm;
 using Caliburn.Micro;
 
 namespace ClassicMvvmPersistenceDemo
@@ -507,9 +507,9 @@ In addition to the in-memory startup `MemoryStream` snapshot shown in Part 2A, y
 
 ```csharp
 using System.Reflection;
-using AvalonDock;
-using AvalonDock.Core;
-using AvalonDock.Serializer.Xml;
+using AvalonDox;
+using AvalonDox.Core;
+using AvalonDox.Serializer.Xml;
 
 namespace LayoutPersistenceDemo
 {
@@ -543,9 +543,9 @@ Always wrap `Deserialize` in a `try`/`catch` block so truncated or user-edited X
 ```csharp
 using System;
 using System.IO;
-using AvalonDock;
-using AvalonDock.Core;
-using AvalonDock.Serializer.Xml;
+using AvalonDox;
+using AvalonDox.Core;
+using AvalonDox.Serializer.Xml;
 
 namespace LayoutPersistenceDemo
 {

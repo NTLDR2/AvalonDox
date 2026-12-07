@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>netstandard2.0</TargetFrameworks>
+		<RootNamespace>AvalonDox.Mvvm</RootNamespace>
+		<AssemblyName>AvalonDox.Mvvm</AssemblyName>
+		<PackageId>AvalonDox.Mvvm</PackageId>
+		<Description>MVVM support for AvalonDox.</Description>
+		<LangVersion>latest</LangVersion>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>disable</ImplicitUsings>
+		<SignAssembly>true</SignAssembly>
+		<AssemblyOriginatorKeyFile>..\AvalonDox.snk</AssemblyOriginatorKeyFile>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\AvalonDox.Core\AvalonDox.Core.csproj" />
+	</ItemGroup>
+
+</Project>

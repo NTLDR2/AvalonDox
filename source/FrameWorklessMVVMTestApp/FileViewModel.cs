@@ -1,9 +1,9 @@
 using System;
 using System.IO;
 using System.Windows.Input;
-using AvalonDock.FrameWorklessMVVMTestApp.Services;
+using AvalonDox.FrameWorklessMVVMTestApp.Services;
 
-namespace AvalonDock.FrameWorklessMVVMTestApp
+namespace AvalonDox.FrameWorklessMVVMTestApp
 {
 	/// <summary>
 	/// Document ViewModel representing an open disk-backed or unsaved in-memory text document.

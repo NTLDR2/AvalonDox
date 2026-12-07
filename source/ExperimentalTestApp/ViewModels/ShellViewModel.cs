@@ -5,7 +5,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AvalonDock.Core;
+using AvalonDox.Core;
 using Caliburn.Micro;
 using ExperimentalTestApp.Boilerplate;
 using ExperimentalTestApp.Infrastructure;
@@ -40,10 +40,10 @@ namespace ExperimentalTestApp.ViewModels
 		/// <summary>
 		/// Initializes a new instance of the <see cref="ShellViewModel"/> class.
 		/// </summary>
-		/// <param name="layoutService">The AvalonDock layout service (documents + toolboxes).</param>
+		/// <param name="layoutService">The AvalonDox layout service (documents + toolboxes).</param>
 		/// <param name="events">The event aggregator.</param>
 		/// <param name="windowManager">The window manager used for dialogs.</param>
-		/// <param name="themeManager">The AvalonDock theme manager.</param>
+		/// <param name="themeManager">The AvalonDox theme manager.</param>
 		/// <param name="layoutPersistence">Saves and restores the layout.</param>
 		/// <param name="workspace">The in-memory sample files.</param>
 		public ShellViewModel(
@@ -61,7 +61,7 @@ namespace ExperimentalTestApp.ViewModels
 			_layoutPersistence = layoutPersistence ?? throw new ArgumentNullException(nameof(layoutPersistence));
 			_workspace = workspace ?? throw new ArgumentNullException(nameof(workspace));
 
-			DisplayName = "ExperimentalTestApp - Caliburn.Micro + AvalonDock v5";
+			DisplayName = "ExperimentalTestApp - Caliburn.Micro + AvalonDox v5";
 			Tools = layoutService.Anchorables.OfType<ToolboxScreen>().ToList().AsReadOnly();
 			Themes = themeManager.AvailableThemes.Select(t => t.Name).ToList().AsReadOnly();
 			_selectedTheme = themeManager.CurrentThemeName;
@@ -78,7 +78,7 @@ namespace ExperimentalTestApp.ViewModels
 		/// <summary>Gets the tool windows (bound to the View menu and the shortcut behavior).</summary>
 		public IReadOnlyList<ToolboxScreen> Tools { get; }
 
-		/// <summary>Gets the names of the available AvalonDock themes (bound by convention to the <c>Themes</c> combo box).</summary>
+		/// <summary>Gets the names of the available AvalonDox themes (bound by convention to the <c>Themes</c> combo box).</summary>
 		public IReadOnlyList<string> Themes { get; }
 
 		/// <summary>

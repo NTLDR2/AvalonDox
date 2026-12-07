@@ -1,22 +1,22 @@
-# Known Issues — NTLDR2/AvalonDock (`v5.1.0`)
+# Known Issues — NTLDR2/AvalonDox (`v5.1.0`)
 
-This document catalogs known engine-level behavioral limitations in **NTLDR2/AvalonDock `v5.1.0`**, their exact root causes in the source tree, unaffected configurations, and verified host-application workarounds.
+This document catalogs known engine-level behavioral limitations in **NTLDR2/AvalonDox `v5.1.0`**, their exact root causes in the source tree, unaffected configurations, and verified host-application workarounds.
 
 ---
 
 ## KI-001: Classic `DockingManager` + `DetachedAnchorableWindow` ("Window" Mode) Visibility & Lifecycle Quirks
 
-- **Affected Component:** `AvalonDock` (`DockingManager`, `LayoutAnchorable`, `LayoutAnchorableItem`)
+- **Affected Component:** `AvalonDox` (`DockingManager`, `LayoutAnchorable`, `LayoutAnchorableItem`)
 - **Trigger Condition:** Leaving `DockingManager.AllowDetachedWindows = true` *(its default metadata value in `DockingManager.cs`; set `false` on `DockingManager` or `IRootDock.AllowDetachedWindows` to disable standalone `"Window"` mode)* on the **classic `DockingManager`** while synchronizing tool visibility via `LayoutAnchorableItem.Visibility`, `LayoutAnchorable.IsVisible`, or `LayoutAnchorable.Show()` / `HideAnchorable()`.
 - **Unaffected Configurations:**
   - **Classic `DockingManager` with `AllowDetachedWindows = false`:** Unaffected. Standard tear-off floating tool windows (`LayoutFloatingWindowControl`, gated by `AllowFloatingWindows = true`) keep `Parent` inside `LayoutAnchorableFloatingWindow`, so `IsVisible` remains `true`.
-  - **`ToggleDockingManager` (`AllowDetachedWindows = true` or `false`):** Unaffected. `ToggleDockingManager` overrides `DetachFromLayout` (`source/Components/AvalonDock/ToggleDockingManager.cs`) to collapse detached anchorables onto their sidebar stripe (`LayoutAnchorGroup`) rather than `LayoutRoot.Hidden`, and explicitly folds `IsDetached(anchorable)` into `IToolbox.IsOpen` and `ToggleAnchorable` (activating the standalone `DetachedAnchorableWindow` when clicked).
+  - **`ToggleDockingManager` (`AllowDetachedWindows = true` or `false`):** Unaffected. `ToggleDockingManager` overrides `DetachFromLayout` (`source/Components/AvalonDox/ToggleDockingManager.cs`) to collapse detached anchorables onto their sidebar stripe (`LayoutAnchorGroup`) rather than `LayoutRoot.Hidden`, and explicitly folds `IsDetached(anchorable)` into `IToolbox.IsOpen` and `ToggleAnchorable` (activating the standalone `DetachedAnchorableWindow` when clicked).
 
 ---
 
 ### Background: How Classic `DockingManager` Implements `"Window"` Mode
 
-Unlike `LayoutFloatingWindowControl` (an owned, borderless tear-off window participating in drag-docking), `DetachedAnchorableWindow` (`source/Components/AvalonDock/Controls/DetachedAnchorableWindow.cs`) is an unowned top-level OS `Window` with standard window chrome and its own taskbar button. Because a WPF `UIElement` can only belong to a single visual/logical parent at a time, `DockingManager.DetachAnchorableToWindow(LayoutAnchorable)` (`source/Components/AvalonDock/DockingManager.cs`) performs the following sequence:
+Unlike `LayoutFloatingWindowControl` (an owned, borderless tear-off window participating in drag-docking), `DetachedAnchorableWindow` (`source/Components/AvalonDox/Controls/DetachedAnchorableWindow.cs`) is an unowned top-level OS `Window` with standard window chrome and its own taskbar button. Because a WPF `UIElement` can only belong to a single visual/logical parent at a time, `DockingManager.DetachAnchorableToWindow(LayoutAnchorable)` (`source/Components/AvalonDox/DockingManager.cs`) performs the following sequence:
 
 1. Resolves `LayoutAnchorableItem.View` (`ContentPresenter`).
 2. Calls `DetachFromLayout(anchorable)`, whose default implementation on `DockingManager` calls `anchorable.HideAnchorable(false)`—recording `PreviousContainer` and `PreviousContainerIndex` and moving `anchorable` into `LayoutRoot.Hidden` (`Parent == LayoutRoot`).
@@ -30,7 +30,7 @@ Parking the detached model in `LayoutRoot.Hidden` allows `ReturnToLayout` (when 
 ### Detailed Sub-Issues
 
 #### KI-001A: `LayoutAnchorable.IsVisible` Reports `false` (and `LayoutAnchorableItem.Visibility` Becomes `Hidden`) While Open in a Standalone Window
-- **Root Cause:** `LayoutAnchorable.IsVisible` (`source/Components/AvalonDock/Layout/LayoutAnchorable.cs`) is computed purely from layout-tree parentage:
+- **Root Cause:** `LayoutAnchorable.IsVisible` (`source/Components/AvalonDox/Layout/LayoutAnchorable.cs`) is computed purely from layout-tree parentage:
   ```csharp
   public bool IsVisible
   {
@@ -38,7 +38,7 @@ Parking the detached model in `LayoutRoot.Hidden` allows `ReturnToLayout` (when 
       set { if (value) Show(); else Hide(); }
   }
   ```
-  When `DetachAnchorableToWindow` calls `HideAnchorable(false)`, `Parent` becomes `LayoutRoot` (`IsHidden == true`), so `IsVisible` immediately transitions to `false` and raises `IsVisibleChanged` **one statement before** `_detachedAnchorables[anchorable]` is populated and `anchorable.IsDetached = true` is set. `LayoutAnchorableItem._anchorable_IsVisibleChanged` (`source/Components/AvalonDock/Controls/LayoutAnchorableItem.cs`) then sets `LayoutAnchorableItem.Visibility = Visibility.Hidden`.
+  When `DetachAnchorableToWindow` calls `HideAnchorable(false)`, `Parent` becomes `LayoutRoot` (`IsHidden == true`), so `IsVisible` immediately transitions to `false` and raises `IsVisibleChanged` **one statement before** `_detachedAnchorables[anchorable]` is populated and `anchorable.IsDetached = true` is set. `LayoutAnchorableItem._anchorable_IsVisibleChanged` (`source/Components/AvalonDox/Controls/LayoutAnchorableItem.cs`) then sets `LayoutAnchorableItem.Visibility = Visibility.Hidden`.
 - **Symptom:** Host applications binding a `View -> Tools` menu checkmark or `ITool.IsVisible` property to `LayoutAnchorable.IsVisible` or `LayoutAnchorableItem.Visibility` report the tool as hidden/unchecked even though its standalone `DetachedAnchorableWindow` is open on screen.
 
 #### KI-001B: Calling `Show()`, Setting `IsVisible = true`, or Setting `LayoutAnchorableItem.Visibility = Visible` Crashes While Detached

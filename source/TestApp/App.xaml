@@ -1,6 +1,6 @@
-﻿<!--
+<!--
 	************************************************************************
-	AvalonDock
+	AvalonDox (fork of Dirkster99/AvalonDock)
 	
 	Copyright (C) 2007-2013 Xceed Software Inc.
 	
@@ -16,11 +16,14 @@
 	ShutdownMode="OnMainWindowClose"
 	StartupUri="MainWindow.xaml">
 	<Application.Resources>
-		<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+		<ResourceDictionary
+			xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+			xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox">
 			<Style
-				x:Key="{x:Type LayoutAnchorableFloatingWindowControl}"
-				BasedOn="{StaticResource {x:Type LayoutAnchorableFloatingWindowControl}}"
-				TargetType="{x:Type LayoutAnchorableFloatingWindowControl}" />
+				x:Key="{x:Type avalonDox:LayoutAnchorableFloatingWindowControl}"
+				BasedOn="{StaticResource {x:Type avalonDox:LayoutAnchorableFloatingWindowControl}}"
+				TargetType="{x:Type avalonDox:LayoutAnchorableFloatingWindowControl}" />
 		</ResourceDictionary>
 	</Application.Resources>
 </Application>

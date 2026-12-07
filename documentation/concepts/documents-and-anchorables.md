@@ -3,7 +3,7 @@ title: Documents & Anchorables
 layout: default
 parent: Concepts
 nav_order: 3
-description: "Understanding LayoutDocument and LayoutAnchorable lifecycle, placement strategies, auto-hide, and standalone detaching in AvalonDock v5."
+description: "Understanding LayoutDocument and LayoutAnchorable lifecycle, placement strategies, auto-hide, and standalone detaching in AvalonDox v5."
 ---
 
 # Documents & Anchorables
@@ -12,19 +12,19 @@ description: "Understanding LayoutDocument and LayoutAnchorable lifecycle, place
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
-> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
-> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
-> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+> - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDox.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in `AvalonDox`:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is `VisualStudio2010BlueTheme`.
 
 <!-- fork-guardrails:end -->
 
-AvalonDock distinguishes between two concrete `LayoutContent` types: **`LayoutDocument`** (workspace documents in the central editor well) and **`LayoutAnchorable`** (supporting tool windows docked around the workspace, auto-hidden on an edge, floated, or detached into standalone OS windows).
+AvalonDox distinguishes between two concrete `LayoutContent` types: **`LayoutDocument`** (workspace documents in the central editor well) and **`LayoutAnchorable`** (supporting tool windows docked around the workspace, auto-hidden on an edge, floated, or detached into standalone OS windows).
 {: .fs-6 .fw-300 }
 
 ## Table of Contents
@@ -37,7 +37,7 @@ AvalonDock distinguishes between two concrete `LayoutContent` types: **`LayoutDo
 
 ## Comparison at a Glance
 
-**Source:** `source/Components/AvalonDock/Layout/LayoutContent.cs`, `source/Components/AvalonDock/Layout/LayoutDocument.cs`, `source/Components/AvalonDock/Layout/LayoutAnchorable.cs`
+**Source:** `source/Components/AvalonDox/Layout/LayoutContent.cs`, `source/Components/AvalonDox/Layout/LayoutDocument.cs`, `source/Components/AvalonDox/Layout/LayoutAnchorable.cs`
 
 | Capability | `LayoutDocument` | `LayoutAnchorable` |
 |:-----------|:-----------------|:-------------------|
@@ -54,7 +54,7 @@ AvalonDock distinguishes between two concrete `LayoutContent` types: **`LayoutDo
 
 ## `LayoutDocument`
 
-**Source:** `source/Components/AvalonDock/Layout/LayoutDocument.cs`, `source/Components/AvalonDock/Controls/LayoutDocumentItem.cs`
+**Source:** `source/Components/AvalonDox/Layout/LayoutDocument.cs`, `source/Components/AvalonDox/Controls/LayoutDocumentItem.cs`
 
 A `LayoutDocument` represents primary user content in the document well. Closing a document runs in this exact order:
 1. `DockingManager.DocumentClosing` (cancellable via `Cancel = true`, followed by the Core `IDockingManager.DocumentClosing` event if not cancelled).
@@ -66,24 +66,24 @@ A `LayoutDocument` represents primary user content in the document well. Closing
 <UserControl x:Class="MyApp.Views.DocumentWellSampleView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock">
+             xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox">
 
-    <avalonDock:DockingManager>
-        <avalonDock:LayoutRoot>
-            <avalonDock:LayoutPanel>
-                <avalonDock:LayoutDocumentPane>
-                    <avalonDock:LayoutDocument Title="Program.cs"
+    <avalonDox:DockingManager>
+        <avalonDox:LayoutRoot>
+            <avalonDox:LayoutPanel>
+                <avalonDox:LayoutDocumentPane>
+                    <avalonDox:LayoutDocument Title="Program.cs"
                                                ContentId="src/Program.cs"
                                                Description="C# Source File — C:\App\Program.cs"
                                                CanClose="True"
                                                CanFloat="True"
                                                CanMove="True">
                         <TextBox Text="// Document content" AcceptsReturn="True" />
-                    </avalonDock:LayoutDocument>
-                </avalonDock:LayoutDocumentPane>
-            </avalonDock:LayoutPanel>
-        </avalonDock:LayoutRoot>
-    </avalonDock:DockingManager>
+                    </avalonDox:LayoutDocument>
+                </avalonDox:LayoutDocumentPane>
+            </avalonDox:LayoutPanel>
+        </avalonDox:LayoutRoot>
+    </avalonDox:DockingManager>
 </UserControl>
 ```
 
@@ -113,7 +113,7 @@ A `LayoutDocument` represents primary user content in the document well. Closing
 
 ## `LayoutAnchorable`
 
-**Source:** `source/Components/AvalonDock/Layout/LayoutAnchorable.cs`, `source/Components/AvalonDock/Controls/LayoutAnchorableItem.cs`
+**Source:** `source/Components/AvalonDox/Layout/LayoutAnchorable.cs`, `source/Components/AvalonDox/Controls/LayoutAnchorableItem.cs`
 
 A `LayoutAnchorable` represents a tool window or auxiliary panel. By default, clicking its header close button (`×`) **hides** the panel rather than destroying it—parking it in `LayoutRoot.Hidden` alongside its `PreviousContainer` and `PreviousContainerIndex` so `Show()` brings it back to the exact same pane and tab position.
 
@@ -121,13 +121,13 @@ A `LayoutAnchorable` represents a tool window or auxiliary panel. By default, cl
 <UserControl x:Class="MyApp.Views.ToolPaneSampleView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock">
+             xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox">
 
-    <avalonDock:DockingManager>
-        <avalonDock:LayoutRoot>
-            <avalonDock:LayoutPanel>
-                <avalonDock:LayoutAnchorablePane Name="LeftPane" DockWidth="260">
-                    <avalonDock:LayoutAnchorable Title="Solution Explorer"
+    <avalonDox:DockingManager>
+        <avalonDox:LayoutRoot>
+            <avalonDox:LayoutPanel>
+                <avalonDox:LayoutAnchorablePane Name="LeftPane" DockWidth="260">
+                    <avalonDox:LayoutAnchorable Title="Solution Explorer"
                                                   ContentId="solutionExplorer"
                                                   CanHide="True"
                                                   CanClose="False"
@@ -135,12 +135,12 @@ A `LayoutAnchorable` represents a tool window or auxiliary panel. By default, cl
                                                   CanFloat="True"
                                                   CanDockAsTabbedDocument="False">
                         <TreeView />
-                    </avalonDock:LayoutAnchorable>
-                </avalonDock:LayoutAnchorablePane>
-                <avalonDock:LayoutDocumentPane />
-            </avalonDock:LayoutPanel>
-        </avalonDock:LayoutRoot>
-    </avalonDock:DockingManager>
+                    </avalonDox:LayoutAnchorable>
+                </avalonDox:LayoutAnchorablePane>
+                <avalonDox:LayoutDocumentPane />
+            </avalonDox:LayoutPanel>
+        </avalonDox:LayoutRoot>
+    </avalonDox:DockingManager>
 </UserControl>
 ```
 
@@ -174,9 +174,9 @@ If you want a tool window's **×** button to close rather than hide on a case-by
 
 ## Adding vs Showing Anchorables (`AddToLayout` vs `Show`)
 
-**Source:** `source/Components/AvalonDock/Layout/LayoutAnchorable.cs`, `source/Components/AvalonDock/Layout/AnchorableShowStrategy.cs`
+**Source:** `source/Components/AvalonDox/Layout/LayoutAnchorable.cs`, `source/Components/AvalonDox/Layout/AnchorableShowStrategy.cs`
 
-AvalonDock separates **inserting a brand-new unparented anchorable** from **restoring a hidden anchorable**:
+AvalonDox separates **inserting a brand-new unparented anchorable** from **restoring a hidden anchorable**:
 
 | Method | When to Use | Precondition |
 |:-------|:------------|:-------------|
@@ -192,8 +192,8 @@ AvalonDock separates **inserting a brand-new unparented anchorable** from **rest
 
 ```csharp
 using System.Windows.Controls;
-using AvalonDock;
-using AvalonDock.Layout;
+using AvalonDox;
+using AvalonDox.Layout;
 
 namespace MyApp;
 
@@ -251,7 +251,7 @@ public static class AnchorablePlacementExamples
 
 ## Auto-Hide (`ToggleAutoHide` vs `ToggleSingleAutoHide`)
 
-**Source:** `source/Components/AvalonDock/Layout/LayoutAnchorable.cs`, `source/Components/AvalonDock/Layout/LayoutAnchorablePane.cs`, `source/Components/AvalonDock/Controls/AutoHideWindowManager.cs`
+**Source:** `source/Components/AvalonDox/Layout/LayoutAnchorable.cs`, `source/Components/AvalonDox/Layout/LayoutAnchorablePane.cs`, `source/Components/AvalonDox/Controls/AutoHideWindowManager.cs`
 
 In classic `DockingManager`, unpinning a tool window moves it from its `LayoutAnchorablePane` into a `LayoutAnchorGroup` on the nearest `LayoutAnchorSide` (`LeftSide`, `RightSide`, `TopSide`, or `BottomSide`):
 
@@ -259,27 +259,27 @@ In classic `DockingManager`, unpinning a tool window moves it from its `LayoutAn
 <UserControl x:Class="MyApp.Views.AutoHideSampleView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock">
+             xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox">
 
-    <avalonDock:DockingManager>
-        <avalonDock:LayoutRoot>
-            <avalonDock:LayoutPanel>
-                <avalonDock:LayoutDocumentPane />
-            </avalonDock:LayoutPanel>
-            <avalonDock:LayoutRoot.BottomSide>
-                <avalonDock:LayoutAnchorSide>
-                    <avalonDock:LayoutAnchorGroup>
-                        <avalonDock:LayoutAnchorable Title="Output" ContentId="output" AutoHideHeight="180" />
-                        <avalonDock:LayoutAnchorable Title="Error List" ContentId="errorList" AutoHideHeight="180" />
-                    </avalonDock:LayoutAnchorGroup>
-                </avalonDock:LayoutAnchorSide>
-            </avalonDock:LayoutRoot.BottomSide>
-        </avalonDock:LayoutRoot>
-    </avalonDock:DockingManager>
+    <avalonDox:DockingManager>
+        <avalonDox:LayoutRoot>
+            <avalonDox:LayoutPanel>
+                <avalonDox:LayoutDocumentPane />
+            </avalonDox:LayoutPanel>
+            <avalonDox:LayoutRoot.BottomSide>
+                <avalonDox:LayoutAnchorSide>
+                    <avalonDox:LayoutAnchorGroup>
+                        <avalonDox:LayoutAnchorable Title="Output" ContentId="output" AutoHideHeight="180" />
+                        <avalonDox:LayoutAnchorable Title="Error List" ContentId="errorList" AutoHideHeight="180" />
+                    </avalonDox:LayoutAnchorGroup>
+                </avalonDox:LayoutAnchorSide>
+            </avalonDox:LayoutRoot.BottomSide>
+        </avalonDox:LayoutRoot>
+    </avalonDox:DockingManager>
 </UserControl>
 ```
 
-AvalonDock provides two methods on `LayoutAnchorable` depending on whether sibling tabs should move together:
+AvalonDox provides two methods on `LayoutAnchorable` depending on whether sibling tabs should move together:
 
 | Method | Behavior |
 |:-------|:---------|
@@ -293,7 +293,7 @@ AvalonDock provides two methods on `LayoutAnchorable` depending on whether sibli
 
 ## Lifecycle Events Summary
 
-**Source:** `source/Components/AvalonDock/DockingManager.cs`, `source/Components/AvalonDock/Layout/LayoutContent.cs`, `source/Components/AvalonDock/Layout/LayoutAnchorable.cs`
+**Source:** `source/Components/AvalonDox/DockingManager.cs`, `source/Components/AvalonDox/Layout/LayoutContent.cs`, `source/Components/AvalonDox/Layout/LayoutAnchorable.cs`
 
 You can observe or cancel operations either centrally on `DockingManager` or per item on `LayoutDocument` / `LayoutAnchorable`:
 

@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+
+	<PropertyGroup>
+		<ProjectGuid>{D5182B01-9C47-4E35-B842-7A63E52F8C01}</ProjectGuid>
+		<RootNamespace>AvalonDoxTest</RootNamespace>
+		<AssemblyName>AvalonDoxTest</AssemblyName>
+		<TargetFrameworks>$(TestTargetFrameworks)</TargetFrameworks>
+		<UseWPF>true</UseWPF>
+		<IsPackable>false</IsPackable>
+		<LangVersion>latest</LangVersion>
+		<NoWarn>$(NoWarn);NUnit2005</NoWarn>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.10.0"/>
+		<!-- Pinned to 4.3.x on purpose: NUnit 4.6.1 does not compile with the C# 12 compiler of the .NET 8 SDK (ambiguous Assert.Multiple/Throws/DoesNotThrow lambdas). -->
+		<PackageReference Include="NUnit" Version="4.3.2"/>
+		<PackageReference Include="NUnit3TestAdapter" Version="6.3.0"/>
+		<PackageReference Include="NUnit.Analyzers" Version="4.14.0"/>
+		<PackageReference Include="FlaUI.Core" Version="5.0.0"/>
+		<PackageReference Include="FlaUI.UIA3" Version="5.0.0"/>
+		<!-- Exact [2.1.1] lock: highest non-deprecated M.E.DI release with zero OOB BCL packages on net48. -->
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="[2.1.1]"/>
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Components\AvalonDox\AvalonDox.csproj"/>
+		<ProjectReference Include="..\..\Components\AvalonDox.Core\AvalonDox.Core.csproj"/>
+		<ProjectReference Include="..\..\Components\AvalonDox.Mvvm\AvalonDox.Mvvm.csproj"/>
+		<ProjectReference Include="..\..\Components\AvalonDox.DependencyInjection\AvalonDox.DependencyInjection.csproj"/>
+		<ProjectReference Include="..\..\Components\AvalonDox.Serializer.Xml\AvalonDox.Serializer.Xml.csproj"/>
+		<ProjectReference Include="..\..\Components\AvalonDox.Themes.Type1Legacy\AvalonDox.Themes.Type1Legacy.csproj"/>
+		<ProjectReference Include="..\..\Components\AvalonDox.Themes.Type2Hybrid\AvalonDox.Themes.Type2Hybrid.csproj"/>
+		<ProjectReference Include="..\..\Components\AvalonDox.Themes.Type3New\AvalonDox.Themes.Type3New.csproj"/>
+		<ProjectReference Include="..\..\CaliburnDockTestApp\CaliburnDockTestApp.csproj"/>
+		<ProjectReference Include="..\..\FrameWorklessMVVMTestApp\FrameWorklessMVVMTestApp.csproj"/>
+		<ProjectReference Include="..\..\AvalonDoxCodeApp\AvalonDoxCodeApp.csproj"/>
+	</ItemGroup>
+
+</Project>

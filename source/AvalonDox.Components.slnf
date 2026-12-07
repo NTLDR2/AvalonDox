@@ -1,0 +1,15 @@
+{
+	"solution": {
+		"path": "AvalonDox.sln",
+		"projects": [
+			"Components\\AvalonDox\\AvalonDox.csproj",
+			"Components\\AvalonDox.Core\\AvalonDox.Core.csproj",
+			"Components\\AvalonDox.DependencyInjection\\AvalonDox.DependencyInjection.csproj",
+			"Components\\AvalonDox.Mvvm\\AvalonDox.Mvvm.csproj",
+			"Components\\AvalonDox.Serializer.Xml\\AvalonDox.Serializer.Xml.csproj",
+			"Components\\AvalonDox.Themes.Type1Legacy\\AvalonDox.Themes.Type1Legacy.csproj",
+			"Components\\AvalonDox.Themes.Type2Hybrid\\AvalonDox.Themes.Type2Hybrid.csproj",
+			"Components\\AvalonDox.Themes.Type3New\\AvalonDox.Themes.Type3New.csproj"
+		]
+	}
+}

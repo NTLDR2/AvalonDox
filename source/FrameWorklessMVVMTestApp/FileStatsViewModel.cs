@@ -1,9 +1,9 @@
 using System;
 using System.ComponentModel;
 using System.IO;
-using AvalonDock.FrameWorklessMVVMTestApp.Services;
+using AvalonDox.FrameWorklessMVVMTestApp.Services;
 
-namespace AvalonDock.FrameWorklessMVVMTestApp
+namespace AvalonDox.FrameWorklessMVVMTestApp
 {
 	/// <summary>
 	/// Tool ViewModel displaying live file and text buffer statistics for the currently active document.

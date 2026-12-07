@@ -10,7 +10,7 @@
 		<TextBlock
 			Margin="0,4,0,12"
 			Opacity="0.8"
-			Text="Reference sample: AvalonDock v5 (classic DockingManager) + Caliburn.Micro." />
+			Text="Reference sample: AvalonDox v5 (classic DockingManager) + Caliburn.Micro." />
 		<Grid>
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="Auto" />
@@ -22,8 +22,8 @@
 				<RowDefinition Height="Auto" />
 				<RowDefinition Height="Auto" />
 			</Grid.RowDefinitions>
-			<TextBlock Grid.Row="0" Margin="0,2,12,2" Text="AvalonDock" />
-			<TextBlock x:Name="AvalonDockVersion" Grid.Row="0" Grid.Column="1" Margin="0,2" />
+			<TextBlock Grid.Row="0" Margin="0,2,12,2" Text="AvalonDox" />
+			<TextBlock x:Name="AvalonDoxVersion" Grid.Row="0" Grid.Column="1" Margin="0,2" />
 			<TextBlock Grid.Row="1" Margin="0,2,12,2" Text="Caliburn.Micro" />
 			<TextBlock x:Name="CaliburnMicroVersion" Grid.Row="1" Grid.Column="1" Margin="0,2" TextWrapping="Wrap" MaxWidth="320" />
 			<TextBlock Grid.Row="2" Margin="0,2,12,2" Text="Runtime" />

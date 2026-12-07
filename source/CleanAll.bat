@@ -6,22 +6,22 @@ ECHO.
 ECHO This script deletes all temporary build files in their
 ECHO corresponding BIN and OBJ Folder contained in the following projects
 ECHO.
-ECHO AvalonDockCodeApp
+ECHO AvalonDoxCodeApp
 ECHO FrameWorklessMVVMTestApp
 ECHO TestApp
 ECHO CaliburnDockTestApp
 ECHO ExperimentalTestApp
 ECHO.
-ECHO Components\AvalonDock
-ECHO Components\AvalonDock.Core
-ECHO Components\AvalonDock.Mvvm
-ECHO Components\AvalonDock.DependencyInjection
-ECHO Components\AvalonDock.Serializer.Xml
-ECHO Components\AvalonDock.Themes.Type1Legacy
-ECHO Components\AvalonDock.Themes.Type2Hybrid
-ECHO Components\AvalonDock.Themes.Type3New
+ECHO Components\AvalonDox
+ECHO Components\AvalonDox.Core
+ECHO Components\AvalonDox.Mvvm
+ECHO Components\AvalonDox.DependencyInjection
+ECHO Components\AvalonDox.Serializer.Xml
+ECHO Components\AvalonDox.Themes.Type1Legacy
+ECHO Components\AvalonDox.Themes.Type2Hybrid
+ECHO Components\AvalonDox.Themes.Type3New
 ECHO.
-ECHO AutomationTest\AvalonDockTest
+ECHO AutomationTest\AvalonDoxTest
 ECHO.
 REM Ask the user if hes really sure to continue beyond this point XXXXXXXX
 set /p choice=Are you sure to continue (Y/N)?
@@ -36,10 +36,10 @@ ECHO Removing vs settings folder with *.sou file
 ECHO.
 RMDIR /S /Q .vs
 
-ECHO Deleting BIN and OBJ Folders in AvalonDockCodeApp
+ECHO Deleting BIN and OBJ Folders in AvalonDoxCodeApp
 ECHO.
-RMDIR /S /Q AvalonDockCodeApp\bin
-RMDIR /S /Q AvalonDockCodeApp\obj
+RMDIR /S /Q AvalonDoxCodeApp\bin
+RMDIR /S /Q AvalonDoxCodeApp\obj
 
 ECHO Deleting BIN and OBJ Folders in FrameWorklessMVVMTestApp
 ECHO.
@@ -51,50 +51,50 @@ ECHO.
 RMDIR /S /Q TestApp\bin
 RMDIR /S /Q TestApp\obj
 
-ECHO Deleting BIN and OBJ Folders in AvalonDock
+ECHO Deleting BIN and OBJ Folders in AvalonDox
 ECHO.
-RMDIR /S /Q Components\AvalonDock\bin
-RMDIR /S /Q Components\AvalonDock\obj
+RMDIR /S /Q Components\AvalonDox\bin
+RMDIR /S /Q Components\AvalonDox\obj
 
-ECHO Deleting BIN and OBJ Folders in AvalonDock.Core
+ECHO Deleting BIN and OBJ Folders in AvalonDox.Core
 ECHO.
-RMDIR /S /Q Components\AvalonDock.Core\bin
-RMDIR /S /Q Components\AvalonDock.Core\obj
+RMDIR /S /Q Components\AvalonDox.Core\bin
+RMDIR /S /Q Components\AvalonDox.Core\obj
 
-ECHO Deleting BIN and OBJ Folders in AvalonDock.Mvvm
+ECHO Deleting BIN and OBJ Folders in AvalonDox.Mvvm
 ECHO.
-RMDIR /S /Q Components\AvalonDock.Mvvm\bin
-RMDIR /S /Q Components\AvalonDock.Mvvm\obj
+RMDIR /S /Q Components\AvalonDox.Mvvm\bin
+RMDIR /S /Q Components\AvalonDox.Mvvm\obj
 
-ECHO Deleting BIN and OBJ Folders in AvalonDock.DependencyInjection
+ECHO Deleting BIN and OBJ Folders in AvalonDox.DependencyInjection
 ECHO.
-RMDIR /S /Q Components\AvalonDock.DependencyInjection\bin
-RMDIR /S /Q Components\AvalonDock.DependencyInjection\obj
+RMDIR /S /Q Components\AvalonDox.DependencyInjection\bin
+RMDIR /S /Q Components\AvalonDox.DependencyInjection\obj
 
-ECHO Deleting BIN and OBJ Folders in AvalonDock.Serializer.Xml
+ECHO Deleting BIN and OBJ Folders in AvalonDox.Serializer.Xml
 ECHO.
-RMDIR /S /Q Components\AvalonDock.Serializer.Xml\bin
-RMDIR /S /Q Components\AvalonDock.Serializer.Xml\obj
+RMDIR /S /Q Components\AvalonDox.Serializer.Xml\bin
+RMDIR /S /Q Components\AvalonDox.Serializer.Xml\obj
 
-ECHO Deleting BIN and OBJ Folders in AvalonDock.Themes.Type1Legacy
+ECHO Deleting BIN and OBJ Folders in AvalonDox.Themes.Type1Legacy
 ECHO.
-RMDIR /S /Q Components\AvalonDock.Themes.Type1Legacy\bin
-RMDIR /S /Q Components\AvalonDock.Themes.Type1Legacy\obj
+RMDIR /S /Q Components\AvalonDox.Themes.Type1Legacy\bin
+RMDIR /S /Q Components\AvalonDox.Themes.Type1Legacy\obj
 
-ECHO Deleting BIN and OBJ Folders in AvalonDock.Themes.Type2Hybrid
+ECHO Deleting BIN and OBJ Folders in AvalonDox.Themes.Type2Hybrid
 ECHO.
-RMDIR /S /Q Components\AvalonDock.Themes.Type2Hybrid\bin
-RMDIR /S /Q Components\AvalonDock.Themes.Type2Hybrid\obj
+RMDIR /S /Q Components\AvalonDox.Themes.Type2Hybrid\bin
+RMDIR /S /Q Components\AvalonDox.Themes.Type2Hybrid\obj
 
-ECHO Deleting BIN and OBJ Folders in AvalonDock.Themes.Type3New
+ECHO Deleting BIN and OBJ Folders in AvalonDox.Themes.Type3New
 ECHO.
-RMDIR /S /Q Components\AvalonDock.Themes.Type3New\bin
-RMDIR /S /Q Components\AvalonDock.Themes.Type3New\obj
+RMDIR /S /Q Components\AvalonDox.Themes.Type3New\bin
+RMDIR /S /Q Components\AvalonDox.Themes.Type3New\obj
 
-ECHO Deleting BIN and OBJ Folders in AutomationTest\AvalonDockTest
+ECHO Deleting BIN and OBJ Folders in AutomationTest\AvalonDoxTest
 ECHO.
-RMDIR /S /Q AutomationTest\AvalonDockTest\bin
-RMDIR /S /Q AutomationTest\AvalonDockTest\obj
+RMDIR /S /Q AutomationTest\AvalonDoxTest\bin
+RMDIR /S /Q AutomationTest\AvalonDoxTest\obj
 
 ECHO Deleting BIN and OBJ Folders in CaliburnDockTestApp
 ECHO.

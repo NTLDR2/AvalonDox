@@ -5,14 +5,14 @@ description: >-
   in the sibling repository C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\
   (fallback https://github.com/NTLDR2/AvalonDox.Diagnostics) on .NET Framework 4.8 (net48).
   Activate this skill whenever visually inspecting, debugging, profiling, auditing, or comparing
-  AvalonDock v5 themes, reading user-pushed F12 screenshot + diagnostic bundles
+  AvalonDox v5 themes, reading user-pushed F12 screenshot + diagnostic bundles
   in C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\AgentBridge\latest\, or driving
   a live ThemeSuperTestApp.exe session via the AgentBridge XML inbox/outbox mailbox.
 ---
 
 # ThemeSuperTestApp Multimodal Bridge (`theme-super-test-bridge`)
 
-`ThemeSuperTestApp` lives in the standalone companion repository `C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\` ([NTLDR2/AvalonDox.Diagnostics](https://github.com/NTLDR2/AvalonDox.Diagnostics)) and is AvalonDock v5's dedicated `net48` + `Caliburn.Micro 6.0.15-beta` visual debugger, performance profiler, and best-practices auditor for all **18 built-in themes** (plus runtime `.vstheme` / `.vstheme.gz` / VS2026 `.json` themes).
+`ThemeSuperTestApp` lives in the standalone companion repository `C:\SOFTDEV\AvalonDox.Diagnostics\source\ThemeSuperTestApp\` ([NTLDR2/AvalonDox.Diagnostics](https://github.com/NTLDR2/AvalonDox.Diagnostics)) and is AvalonDox v5's dedicated `net48` + `Caliburn.Micro 6.0.15-beta` visual debugger, performance profiler, and best-practices auditor for all **18 built-in themes** (plus runtime `.vstheme` / `.vstheme.gz` / VS2026 `.json` themes).
 
 It exposes a workspace-local, zero-`System.Text.Json`, pure-XML (`System.Xml.Linq.XDocument`) file mailbox and dual-mode screenshot engine rooted at:
 
@@ -123,7 +123,7 @@ Antigravity's `read_file` tool supports multimodal `.png` inspection alongside `
 ```xml
 <AgentResponse Id="req-01-vs2022dark" Action="apply-theme" Status="Ok" DurationMs="44.85" TimestampUtc="2026-11-27T17:55:02.1140000+00:00">
   <Message>Applied 'VS 2022 Dark' [VsTheme : DictionaryTheme].</Message>
-  <ActiveTheme Id="VS2022Dark" DisplayName="VS 2022 Dark" BaseClass="VsTheme : DictionaryTheme" ClrNamespace="AvalonDock.Themes.Type3New" XmlnsMapped="true" />
+  <ActiveTheme Id="VS2022Dark" DisplayName="VS 2022 Dark" BaseClass="VsTheme : DictionaryTheme" ClrNamespace="AvalonDox.Themes.Type3New" XmlnsMapped="true" />
   <OsState Version="Windows 11 (Build 26100)" AppsMode="Explicit Dark" SystemMode="Explicit Dark" HighContrast="Off" AccentHex="#FF0078D4" />
   <Diagnostics UnfrozenFreezables="0" ThemedWindowHosts="1" DistinctDictionaries="1" WpfTraceErrors="0" />
   <Artifacts
@@ -154,7 +154,7 @@ Antigravity's `read_file` tool supports multimodal `.png` inspection alongside `
 | 2 | `get-state` | *(none)* | Alias of `ping`; returns live theme, OS Dark/Light/High-Contrast/Accent state, unfrozen `Freezable` count, window dictionary sharing counts, and WPF trace error count. |
 | 3 | `capture-snapshot` | `Note` (`string?`, or `<Payload>`), `IncludeDwm` (`bool`, default `true`) | Captures dual-mode WPF + DWM screenshots, open floating/detached windows, `latest-composite.png`, and `latest-context.md`. |
 | 4 | `apply-theme` | `ThemeId` (**required**; alias `Theme` — ID or `DisplayName`), `ForceCold` (`bool`, default `false`), `Capture` (`bool`, default `true`), optional `<Payload>` note | Applies the specified theme on `DockingManager`, awaits `DispatcherPriority.Render`, and (when `Capture=true`) writes `latest/*` screenshots + `latest-context.md`. |
-| 5 | `set-dwm-mode` | `Mode` (**required**: `DefaultUntouched` \| `MatchWindowsOsMode` \| `MatchActiveAvalonDockTheme`), `Capture` (`bool`, default `false`) | Updates `DWMWA_USE_IMMERSIVE_DARK_MODE` across `ShellView` and standalone `DetachedAnchorableWindow`s. Pass `Capture="true"` to inspect `latest-main-dwm.png`. |
+| 5 | `set-dwm-mode` | `Mode` (**required**: `DefaultUntouched` \| `MatchWindowsOsMode` \| `MatchActiveAvalonDoxTheme`), `Capture` (`bool`, default `false`) | Updates `DWMWA_USE_IMMERSIVE_DARK_MODE` across `ShellView` and standalone `DetachedAnchorableWindow`s. Pass `Capture="true"` to inspect `latest-main-dwm.png`. |
 | 6 | `set-shell-options` | `StyleOuterShell` (`bool?`), `UseCustomHeader` (`bool?`), `AutoSyncOs` (`bool?`), `Capture` (`bool`, default `false`) | Toggles outer Menu/Header/StatusBar polarity tinting, `IconDocumentHeaderTemplate` vs. `<null>` native theme tab header, and OS auto-sync (omitted flags keep current state). |
 | 7 | `spawn-overflow-tabs` | `Capture` (`bool`, default `true`) | Opens 10 icon + dirty-dot specimen document tabs to test `MenuItemEx` overflow dropdowns and `Ctrl+Tab` `NavigatorWindow`. |
 | 8 | `close-overflow-tabs` | `Capture` (`bool`, default `false`) | Closes all spawned overflow specimen tabs. |
@@ -169,11 +169,11 @@ Antigravity's `read_file` tool supports multimodal `.png` inspection alongside `
 
 ### Complete Catalog of 18 Built-In `ThemeId` Values
 
-- **Visual Studio 2026 (`VsTheme : DictionaryTheme`, `AvalonDock.Themes.Type3New`):** `VS2026Dark`, `VS2026Blue`, `VS2026Light`
-- **Visual Studio 2022 (`VsTheme : DictionaryTheme`, `AvalonDock.Themes.Type3New`):** `VS2022Dark`, `VS2022Blue`, `VS2022Light`
-- **Visual Studio 2015 (`VsTheme : DictionaryTheme`, `AvalonDock.Themes.Type3New`):** `VS2015Dark`, `VS2015Blue`, `VS2015Light`
-- **Visual Studio 2013 (`DictionaryTheme`, `AvalonDock.Themes.Type2Hybrid`):** `Vs2013Dark`, `Vs2013Blue`, `Vs2013Light`
-- **Classic URI & Built-In Core (`Theme`, `AvalonDock.Themes.Type1Legacy`):** `VisualStudio2010-Blue`, `ExpressionDark` *(startup default)*, `ExpressionLight`, `Metro`, `Aero`, `Generic`
+- **Visual Studio 2026 (`VsTheme : DictionaryTheme`, `AvalonDox.Themes.Type3New`):** `VS2026Dark`, `VS2026Blue`, `VS2026Light`
+- **Visual Studio 2022 (`VsTheme : DictionaryTheme`, `AvalonDox.Themes.Type3New`):** `VS2022Dark`, `VS2022Blue`, `VS2022Light`
+- **Visual Studio 2015 (`VsTheme : DictionaryTheme`, `AvalonDox.Themes.Type3New`):** `VS2015Dark`, `VS2015Blue`, `VS2015Light`
+- **Visual Studio 2013 (`DictionaryTheme`, `AvalonDox.Themes.Type2Hybrid`):** `Vs2013Dark`, `Vs2013Blue`, `Vs2013Light`
+- **Classic URI & Built-In Core (`Theme`, `AvalonDox.Themes.Type1Legacy`):** `VisualStudio2010-Blue`, `ExpressionDark` *(startup default)*, `ExpressionLight`, `Metro`, `Aero`, `Generic`
 
 ---
 
@@ -207,7 +207,7 @@ Antigravity's `read_file` tool supports multimodal `.png` inspection alongside `
 ### Set DWM Dark Title-Bar Mode & Shell Chrome Options (`set-dwm-mode`, `set-shell-options`)
 ```xml
 <AgentCommand Id="req-dwm-match-theme" Action="set-dwm-mode">
-  <Param Name="Mode" Value="MatchActiveAvalonDockTheme" />
+  <Param Name="Mode" Value="MatchActiveAvalonDoxTheme" />
   <Param Name="Capture" Value="true" />
 </AgentCommand>
 ```

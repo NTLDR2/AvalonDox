@@ -3,7 +3,7 @@ title: Events
 layout: default
 parent: API Reference
 nav_order: 5
-description: "Complete reference for DockingManager, IDockingManager, LayoutRoot, LayoutContent, and LayoutAnchorable events in AvalonDock v5."
+description: "Complete reference for DockingManager, IDockingManager, LayoutRoot, LayoutContent, and LayoutAnchorable events in AvalonDox v5."
 ---
 
 # Events
@@ -12,19 +12,19 @@ description: "Complete reference for DockingManager, IDockingManager, LayoutRoot
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
-> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
-> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
-> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+> - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDox.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in `AvalonDox`:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is `VisualStudio2010BlueTheme`.
 
 <!-- fork-guardrails:end -->
 
-AvalonDock raises pre-operation cancellable events (`*Closing`, `*Hiding`, `ContentFloating`, `ContentDocking`) paired with post-operation notifications (`*Closed`, `*Hidden`, `ContentFloated`, `ContentDocked`), both on the WPF `DockingManager` and through the UI-agnostic `AvalonDock.Core.IDockingManager` interface. Not every entry point raises both halves of a pair: see [Float and Dock Events by Entry Point](#float-and-dock-events-by-entry-point).
+AvalonDox raises pre-operation cancellable events (`*Closing`, `*Hiding`, `ContentFloating`, `ContentDocking`) paired with post-operation notifications (`*Closed`, `*Hidden`, `ContentFloated`, `ContentDocked`), both on the WPF `DockingManager` and through the UI-agnostic `AvalonDox.Core.IDockingManager` interface. Not every entry point raises both halves of a pair: see [Float and Dock Events by Entry Point](#float-and-dock-events-by-entry-point).
 {: .fs-6 .fw-300 }
 
 ## Table of Contents
@@ -37,7 +37,7 @@ AvalonDock raises pre-operation cancellable events (`*Closing`, `*Hiding`, `Cont
 
 ## `DockingManager` Events
 
-**Source:** `source/Components/AvalonDock/DockingManager.cs`
+**Source:** `source/Components/AvalonDox/DockingManager.cs`
 
 ### Document Lifecycle
 
@@ -102,11 +102,11 @@ A cancel at any step stops the chain. When `Close()` or `Hide()` runs on an elem
 
 ---
 
-## UI-Agnostic `IDockingManager` Events (`AvalonDock.Core`)
+## UI-Agnostic `IDockingManager` Events (`AvalonDox.Core`)
 
-**Source:** `source/Components/AvalonDock.Core/Interfaces/IDockingManager.cs`, `source/Components/AvalonDock.Core/Events/DockEventArgs.cs`
+**Source:** `source/Components/AvalonDox.Core/Interfaces/IDockingManager.cs`, `source/Components/AvalonDox.Core/Events/DockEventArgs.cs`
 
-When consuming `IDockingManager` from a UI-agnostic service or ViewModel layer (`Dirkster.AvalonDock.Core`), use the events below. Their argument types live in `AvalonDock.Core.Events`, and the `Document` / `Anchorable` / `Content` properties are typed with the `AvalonDock.Core.Serialization` interfaces: they carry the **layout model** (`LayoutDocument`, `LayoutAnchorable`, `LayoutContent`), not your view model (use `.Content` for that).
+When consuming `IDockingManager` from a UI-agnostic service or ViewModel layer (`AvalonDox.Core`), use the events below. Their argument types live in `AvalonDox.Core.Events`, and the `Document` / `Anchorable` / `Content` properties are typed with the `AvalonDox.Core.Serialization` interfaces: they carry the **layout model** (`LayoutDocument`, `LayoutAnchorable`, `LayoutContent`), not your view model (use `.Content` for that).
 
 | `IDockingManager` Event | EventArgs Type | Key Properties |
 |:------------------------|:---------------|:---------------|
@@ -132,9 +132,9 @@ How `DockingManager` raises them:
 
 ```csharp
 using System;
-using AvalonDock;
-using AvalonDock.Core;
-using AvalonDock.Core.Serialization;
+using AvalonDox;
+using AvalonDox.Core;
+using AvalonDox.Core.Serialization;
 
 // dockManager: your DockingManager instance
 IDockingManager core = dockManager; // explicit interface implementation: subscribe through IDockingManager
@@ -154,9 +154,9 @@ core.ContentDocked += (_, args) => Console.WriteLine($"Docked: {args.Content.Tit
 
 ---
 
-## Layout Model Events (`AvalonDock.Layout`)
+## Layout Model Events (`AvalonDox.Layout`)
 
-**Source:** `source/Components/AvalonDock/Layout/LayoutRoot.cs`, `source/Components/AvalonDock/Layout/LayoutContent.cs`, `source/Components/AvalonDock/Layout/LayoutAnchorable.cs`
+**Source:** `source/Components/AvalonDox/Layout/LayoutRoot.cs`, `source/Components/AvalonDox/Layout/LayoutContent.cs`, `source/Components/AvalonDox/Layout/LayoutAnchorable.cs`
 
 ### `LayoutRoot` Events
 
@@ -190,9 +190,9 @@ core.ContentDocked += (_, args) => Console.WriteLine($"Docked: {args.Content.Tit
 
 ---
 
-## WPF `EventArgs` Class Reference (`AvalonDock`)
+## WPF `EventArgs` Class Reference (`AvalonDox`)
 
-**Source:** `source/Components/AvalonDock/DocumentClosingEventArgs.cs`, `source/Components/AvalonDock/DocumentClosedEventArgs.cs`, `source/Components/AvalonDock/AnchorableHidingEventArgs.cs`, `source/Components/AvalonDock/ContentDockedEventArgs.cs`, `source/Components/AvalonDock/ContentFloatingEventArgs.cs`
+**Source:** `source/Components/AvalonDox/DocumentClosingEventArgs.cs`, `source/Components/AvalonDox/DocumentClosedEventArgs.cs`, `source/Components/AvalonDox/AnchorableHidingEventArgs.cs`, `source/Components/AvalonDox/ContentDockedEventArgs.cs`, `source/Components/AvalonDox/ContentFloatingEventArgs.cs`
 
 | Class | Base Class | Properties |
 |:------|:-----------|:-----------|
@@ -208,8 +208,8 @@ core.ContentDocked += (_, args) => Console.WriteLine($"Docked: {args.Content.Tit
 | `ContentDockedEventArgs` | `EventArgs` | `LayoutContent Content { get; }` |
 | `LayoutFloatingWindowControlCreatedEventArgs` | `EventArgs` *(sealed)* | `LayoutFloatingWindowControl LayoutFloatingWindowControl { get; }` |
 | `LayoutFloatingWindowControlClosedEventArgs` | `EventArgs` *(sealed)* | `LayoutFloatingWindowControl LayoutFloatingWindowControl { get; }` |
-| `LayoutElementEventArgs` (`AvalonDock.Layout`) | `EventArgs` | `LayoutElement Element { get; }` |
-| `ChildrenTreeChangedEventArgs` (`AvalonDock.Layout`) | `EventArgs` | `ChildrenTreeChange Change { get; }` |
+| `LayoutElementEventArgs` (`AvalonDox.Layout`) | `EventArgs` | `LayoutElement Element { get; }` |
+| `ChildrenTreeChangedEventArgs` (`AvalonDox.Layout`) | `EventArgs` | `ChildrenTreeChange Change { get; }` |
 
 ---
 
@@ -218,14 +218,14 @@ core.ContentDocked += (_, args) => Console.WriteLine($"Docked: {args.Content.Tit
 ### Async Save-on-Close Prompt
 
 {: .note }
-> In a Caliburn.Micro app, do not prompt from a code-behind handler. Cancel in `DocumentClosing`, route the close to `IConductor.CloseItemAsync(viewModel)`, and let the document's `Screen.CanCloseAsync` (`IGuardClose`) show the prompt. See [Routing AvalonDock closes through Caliburn.Micro](../guides/caliburn-micro.md#6-seam-3-routing-synchronous-documentclosing-to-async-cancloseasync). The code-behind version below is the secondary path for apps without Caliburn.Micro.
+> In a Caliburn.Micro app, do not prompt from a code-behind handler. Cancel in `DocumentClosing`, route the close to `IConductor.CloseItemAsync(viewModel)`, and let the document's `Screen.CanCloseAsync` (`IGuardClose`) show the prompt. See [Routing AvalonDox closes through Caliburn.Micro](../guides/caliburn-micro.md#6-seam-3-routing-synchronous-documentclosing-to-async-cancloseasync). The code-behind version below is the secondary path for apps without Caliburn.Micro.
 
 Because WPF raises `DocumentClosing` synchronously, cancel the initial close before `await`-ing an async dialog, then call `args.Document.Close()` once the document's `IsDirty` flag is cleared. The handler is `async void`, so catch exceptions from `SaveAsync()` yourself in production code:
 
 ```csharp
 using System.Threading.Tasks;
 using System.Windows;
-using AvalonDock;
+using AvalonDox;
 
 namespace MyApp.Events;
 
@@ -304,7 +304,7 @@ Set `args.CloseInsteadOfHide = true` in `AnchorableHiding` to permanently close 
 
 ```csharp
 using System;
-using AvalonDock;
+using AvalonDox;
 
 // dockManager: your DockingManager instance
 dockManager.AnchorableHiding += (_, args) =>
@@ -321,7 +321,7 @@ dockManager.AnchorableHiding += (_, args) =>
 `LayoutFloatingWindowControlCreated` covers only windows created by a drag tear-off or the Float command ([KQ-05](known-engine-quirks.md#kq-05)). To customize every floating window—including those restored from a saved layout—enumerate `DockingManager.FloatingWindows` in both `Loaded` and `LayoutChanged`, or override the implicit `LayoutAnchorableFloatingWindowControl` / `LayoutDocumentFloatingWindowControl` styles inside a custom `Theme` dictionary (`App.xaml` implicit styles apply only when `DockingManager.Theme` is `null`, because each floating window merges the active theme into its own `Resources`). A `ContentDocking` veto stops user-initiated docking only ([KQ-03](known-engine-quirks.md#kq-03)).
 
 ```csharp
-using AvalonDock;
+using AvalonDox;
 
 // dockManager: your DockingManager instance
 

@@ -1,6 +1,6 @@
 using System;
 using System.Windows;
-using AvalonDock;
+using AvalonDox;
 using ExperimentalTestApp.Services;
 
 namespace ExperimentalTestApp.Views
@@ -15,7 +15,7 @@ namespace ExperimentalTestApp.Views
 		/// <summary>
 		/// Initializes a new instance of the <see cref="ShellView"/> class.
 		/// </summary>
-		/// <param name="themeManager">The AvalonDock theme manager; the view attaches its docking manager to it.</param>
+		/// <param name="themeManager">The AvalonDox theme manager; the view attaches its docking manager to it.</param>
 		/// <param name="layoutPersistence">The layout persistence service; the view attaches its docking manager to it.</param>
 		public ShellView(ThemeManager themeManager, LayoutPersistenceService layoutPersistence)
 		{

@@ -61,7 +61,7 @@
 			<TextBlock Grid.Row="4" Style="{StaticResource Label}" Text="Screen.IsActive" ToolTip="Caliburn.Micro lifecycle state" />
 			<TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource Value}" Text="{Binding ActiveDocument.IsActive}" />
 
-			<TextBlock Grid.Row="5" Style="{StaticResource Label}" Text="IsDockActive" ToolTip="AvalonDock focus (IDockable.IsActive)" />
+			<TextBlock Grid.Row="5" Style="{StaticResource Label}" Text="IsDockActive" ToolTip="AvalonDox focus (IDockable.IsActive)" />
 			<TextBlock Grid.Row="5" Grid.Column="1" Style="{StaticResource Value}" Text="{Binding ActiveDocument.IsDockActive}" />
 
 			<TextBlock Grid.Row="6" Style="{StaticResource Label}" Text="Lines" />

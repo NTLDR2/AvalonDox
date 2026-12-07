@@ -1,4 +1,4 @@
-namespace AvalonDock.FrameWorklessMVVMTestApp
+namespace AvalonDox.FrameWorklessMVVMTestApp
 {
 	/// <summary>
 	/// Base ViewModel for anchorable tool windows.

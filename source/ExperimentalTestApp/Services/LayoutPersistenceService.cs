@@ -1,14 +1,14 @@
 using System;
 using System.IO;
 using System.Xml;
-using AvalonDock.Core;
-using AvalonDock.Serializer.Xml;
+using AvalonDox.Core;
+using AvalonDox.Serializer.Xml;
 using Caliburn.Micro;
 
 namespace ExperimentalTestApp.Services
 {
 	/// <summary>
-	/// Saves, restores and resets the AvalonDock layout with <see cref="XmlLayoutSerializer"/>.
+	/// Saves, restores and resets the AvalonDox layout with <see cref="XmlLayoutSerializer"/>.
 	/// </summary>
 	/// <remarks>
 	/// <para><c>ShellView</c> attaches its <c>DockingManager</c> (as the UI-agnostic <see cref="IDockingManager"/>); the

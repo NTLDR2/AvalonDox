@@ -3,7 +3,7 @@ title: "Tutorial: MVVM IDE Application"
 layout: default
 parent: Tutorials
 nav_order: 1
-description: "Build a VS Code / Rider-style multi-document IDE using AvalonDock v5 ToggleDockingManager, AvalonDock.Mvvm, and modern async Caliburn.Micro 6.0.15-beta."
+description: "Build a VS Code / Rider-style multi-document IDE using AvalonDox v5 ToggleDockingManager, AvalonDox.Mvvm, and modern async Caliburn.Micro 6.0.15-beta."
 ---
 
 # Tutorial: Build an MVVM IDE Application (v5)
@@ -11,24 +11,24 @@ description: "Build a VS Code / Rider-style multi-document IDE using AvalonDock 
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
-> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
-> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
-> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+> - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDox.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in `AvalonDox`:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is `VisualStudio2010BlueTheme`.
 
 <!-- fork-guardrails:end -->
 
-In this tutorial you will build a Visual Studio Code / JetBrains Rider-style multi-document IDE from scratch on `.NET Framework 4.8` (`net48`) using AvalonDock v5's `ToggleDockingManager`, `AvalonDock.Mvvm` (`IDockLayoutService` + `SideToggleManager`), and **Caliburn.Micro `6.0.15-beta`** (`BootstrapperBase`, `SimpleContainer`, `Conductor<T>.Collection.OneActive`, `OnInitializedAsync`, `CanCloseAsync`, and action conventions—zero `ICommand` boilerplate and zero Microsoft OOB BCL dependencies).
+In this tutorial you will build a Visual Studio Code / JetBrains Rider-style multi-document IDE from scratch on `.NET Framework 4.8` (`net48`) using AvalonDox v5's `ToggleDockingManager`, `AvalonDox.Mvvm` (`IDockLayoutService` + `SideToggleManager`), and **Caliburn.Micro `6.0.15-beta`** (`BootstrapperBase`, `SimpleContainer`, `Conductor<T>.Collection.OneActive`, `OnInitializedAsync`, `CanCloseAsync`, and action conventions—zero `ICommand` boilerplate and zero Microsoft OOB BCL dependencies).
 
-![MVVM IDE Application Preview](../images/AvalonDockCodeApp_Dark_Welcome.png)
+![MVVM IDE Application Preview](../images/AvalonDoxCodeApp_Dark_Welcome.png)
 
 {: .tip }
-> Prefer the secondary `Microsoft.Extensions.DependencyInjection` (`AddDockLayoutService`) container path with pure `AvalonDock.Mvvm` base classes? See [Tutorial: Dependency Injection App](dependency-injection-app.md).
+> Prefer the secondary `Microsoft.Extensions.DependencyInjection` (`AddDockLayoutService`) container path with pure `AvalonDox.Mvvm` base classes? See [Tutorial: Dependency Injection App](dependency-injection-app.md).
 
 ---
 
@@ -47,13 +47,13 @@ In this tutorial you will build a Visual Studio Code / JetBrains Rider-style mul
 
 - Windows with the **.NET 8.0 SDK** and the **.NET Framework 4.8 Developer Pack**
 
-Use the same folder layout as the [Quick Start](../getting-started/quick-start.md): the repository vendored under `vendor/AvalonDock` and the app under `src/`, so the canonical `AvalonDockComponents` path (`..\..\vendor\AvalonDock\source\Components\`) resolves.
+Use the same folder layout as the [Quick Start](../getting-started/quick-start.md): the repository vendored under `vendor/AvalonDox` and the app under `src/`, so the canonical `AvalonDoxComponents` path (`..\..\vendor\AvalonDox\source\Components\`) resolves.
 
 ```powershell
 mkdir MvvmIdeSolution
 cd MvvmIdeSolution
 git init
-git submodule add https://github.com/NTLDR2/AvalonDock.git vendor/AvalonDock
+git submodule add https://github.com/NTLDR2/AvalonDox.git vendor/AvalonDox
 dotnet new wpf -n MvvmIdeApp -o src/MvvmIdeApp
 ```
 
@@ -65,10 +65,10 @@ Replace the generated `src/MvvmIdeApp/MvvmIdeApp.csproj` with the [Canonical Con
 </PropertyGroup>
 
 <ItemGroup>
-  <ProjectReference Include="$(AvalonDockComponents)AvalonDock\AvalonDock.csproj" />
-  <ProjectReference Include="$(AvalonDockComponents)AvalonDock.Mvvm\AvalonDock.Mvvm.csproj" />
-  <ProjectReference Include="$(AvalonDockComponents)AvalonDock.Serializer.Xml\AvalonDock.Serializer.Xml.csproj" />
-  <ProjectReference Include="$(AvalonDockComponents)AvalonDock.Themes.Type3New\AvalonDock.Themes.Type3New.csproj" />
+  <ProjectReference Include="$(AvalonDoxComponents)AvalonDox\AvalonDox.csproj" />
+  <ProjectReference Include="$(AvalonDoxComponents)AvalonDox.Mvvm\AvalonDox.Mvvm.csproj" />
+  <ProjectReference Include="$(AvalonDoxComponents)AvalonDox.Serializer.Xml\AvalonDox.Serializer.Xml.csproj" />
+  <ProjectReference Include="$(AvalonDoxComponents)AvalonDox.Themes.Type3New\AvalonDox.Themes.Type3New.csproj" />
   <PackageReference Include="Caliburn.Micro" Version="6.0.15-beta" />
 </ItemGroup>
 ```
@@ -105,14 +105,14 @@ Views/ShellView.xaml (ToggleDockingManager)
 
 ---
 
-## Step 1: Add the Caliburn.Micro ↔ AvalonDock Seam Classes
+## Step 1: Add the Caliburn.Micro ↔ AvalonDox Seam Classes
 
 Add the base `Screen` ↔ `IDockable` classes (`DockableScreen`, `ToolboxScreen`, `DocumentScreen`), the conductor (`DockLayoutConductor<TDocument>`), and the async close bridge (`DocumentCloseBehavior`). For architectural rationale on each class, see [Caliburn.Micro Integration](../guides/caliburn-micro.md).
 
 **File: `Boilerplate/DockableScreen.cs`**
 
 ```csharp
-using AvalonDock.Core;
+using AvalonDox.Core;
 using Caliburn.Micro;
 
 namespace MvvmIdeApp.Boilerplate;
@@ -186,7 +186,7 @@ public abstract class DockableScreen : Screen, IDockable
 **File: `Boilerplate/ToolboxScreen.cs` & `Boilerplate/DocumentScreen.cs`**
 
 ```csharp
-using AvalonDock.Core;
+using AvalonDox.Core;
 
 namespace MvvmIdeApp.Boilerplate;
 
@@ -234,7 +234,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AvalonDock.Core;
+using AvalonDox.Core;
 using Caliburn.Micro;
 
 namespace MvvmIdeApp.Boilerplate;
@@ -377,7 +377,7 @@ public abstract class DockLayoutConductor<TDocument> : Conductor<TDocument>.Coll
 ```csharp
 using System.Threading;
 using System.Threading.Tasks;
-using AvalonDock;
+using AvalonDox;
 using Caliburn.Micro;
 using Microsoft.Xaml.Behaviors;
 
@@ -431,7 +431,7 @@ public sealed class DocumentCloseBehavior : Behavior<DockingManager>
 using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
-using AvalonDock.Core;
+using AvalonDox.Core;
 using MvvmIdeApp.Boilerplate;
 
 namespace MvvmIdeApp.ViewModels;
@@ -481,7 +481,7 @@ public sealed class ExplorerViewModel : ToolboxScreen
 **File: `ViewModels/SearchViewModel.cs` & `ViewModels/OutputViewModel.cs`**
 
 ```csharp
-using AvalonDock.Core;
+using AvalonDox.Core;
 using MvvmIdeApp.Boilerplate;
 
 namespace MvvmIdeApp.ViewModels;
@@ -636,8 +636,8 @@ using System.ComponentModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AvalonDock.Core;
-using AvalonDock.Mvvm;
+using AvalonDox.Core;
+using AvalonDox.Mvvm;
 using MvvmIdeApp.Boilerplate;
 
 namespace MvvmIdeApp.ViewModels;
@@ -656,7 +656,7 @@ public partial class ShellViewModel : DockLayoutConductor<EditorTabViewModel>
         : base(dockService)
     {
         _sideToggle = sideToggle;
-        DisplayName = "MVVM IDE — AvalonDock v5";
+        DisplayName = "MVVM IDE — AvalonDox v5";
 
         Explorer?.SetOpenFileCallback(OpenFileAsync);
         Output?.AppendLine("IDE initialized via Caliburn.Micro SimpleContainer.");
@@ -762,8 +762,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
-using AvalonDock.Core;
-using AvalonDock.Mvvm;
+using AvalonDox.Core;
+using AvalonDox.Mvvm;
 using Caliburn.Micro;
 using MvvmIdeApp.ViewModels;
 using MvvmIdeApp.Views;
@@ -887,7 +887,7 @@ And define `Views/PanesStyleSelector.cs` switching on the WPF container type (`L
 ```csharp
 using System.Windows;
 using System.Windows.Controls;
-using AvalonDock.Controls;
+using AvalonDox.Controls;
 
 namespace MvvmIdeApp.Views;
 
@@ -920,7 +920,7 @@ public sealed class PanesStyleSelector : StyleSelector
 <Window x:Class="MvvmIdeApp.Views.ShellView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"
+        xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"
         xmlns:cal="http://caliburnmicro.com"
         xmlns:docking="clr-namespace:MvvmIdeApp.Docking"
         xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
@@ -931,13 +931,13 @@ public sealed class PanesStyleSelector : StyleSelector
     <Window.Resources>
         <views:PanesStyleSelector x:Key="PanesStyleSelector">
             <views:PanesStyleSelector.ToolboxStyle>
-                <Style TargetType="{x:Type avalonDock:LayoutAnchorableItem}">
+                <Style TargetType="{x:Type avalonDox:LayoutAnchorableItem}">
                     <Setter Property="Title" Value="{Binding Model.Title}" />
                     <Setter Property="ContentId" Value="{Binding Model.Id}" />
                 </Style>
             </views:PanesStyleSelector.ToolboxStyle>
             <views:PanesStyleSelector.DocumentStyle>
-                <Style TargetType="{x:Type avalonDock:LayoutDocumentItem}">
+                <Style TargetType="{x:Type avalonDox:LayoutDocumentItem}">
                     <Setter Property="Title" Value="{Binding Model.Title}" />
                     <Setter Property="ToolTip" Value="{Binding Model.ToolTip}" />
                     <Setter Property="ContentId" Value="{Binding Model.Id}" />
@@ -992,7 +992,7 @@ public sealed class PanesStyleSelector : StyleSelector
             </StackPanel>
         </DockPanel>
 
-        <avalonDock:ToggleDockingManager x:Name="dockManager" Grid.Row="1"
+        <avalonDox:ToggleDockingManager x:Name="dockManager" Grid.Row="1"
             Background="#252729"
             ButtonSize="28"
             DefaultDockWidth="260"
@@ -1003,18 +1003,18 @@ public sealed class PanesStyleSelector : StyleSelector
                 <docking:DocumentCloseBehavior />
             </i:Interaction.Behaviors>
 
-            <avalonDock:ToggleDockingManager.Theme>
-                <avalonDock:VS2026DarkTheme />
-            </avalonDock:ToggleDockingManager.Theme>
+            <avalonDox:ToggleDockingManager.Theme>
+                <avalonDox:VS2026DarkTheme />
+            </avalonDox:ToggleDockingManager.Theme>
 
-            <avalonDock:LayoutRoot>
-                <avalonDock:LayoutPanel Orientation="Horizontal">
-                    <avalonDock:LayoutDocumentPaneGroup>
-                        <avalonDock:LayoutDocumentPane />
-                    </avalonDock:LayoutDocumentPaneGroup>
-                </avalonDock:LayoutPanel>
-            </avalonDock:LayoutRoot>
-        </avalonDock:ToggleDockingManager>
+            <avalonDox:LayoutRoot>
+                <avalonDox:LayoutPanel Orientation="Horizontal">
+                    <avalonDox:LayoutDocumentPaneGroup>
+                        <avalonDox:LayoutDocumentPane />
+                    </avalonDox:LayoutDocumentPaneGroup>
+                </avalonDox:LayoutPanel>
+            </avalonDox:LayoutRoot>
+        </avalonDox:ToggleDockingManager>
     </Grid>
 </Window>
 ```
@@ -1026,9 +1026,9 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Windows;
-using AvalonDock.Core;
-using AvalonDock.Core.Serialization;
-using AvalonDock.Serializer.Xml;
+using AvalonDox.Core;
+using AvalonDox.Core.Serialization;
+using AvalonDox.Serializer.Xml;
 using MvvmIdeApp.ViewModels;
 
 namespace MvvmIdeApp.Views;
@@ -1102,7 +1102,7 @@ dotnet run --project src/MvvmIdeApp
 
 1. **Define the ViewModel (`ViewModels/ProblemsViewModel.cs`):**
    ```csharp
-   using AvalonDock.Core;
+   using AvalonDox.Core;
    using MvvmIdeApp.Boilerplate;
 
    namespace MvvmIdeApp.ViewModels;
@@ -1129,4 +1129,4 @@ dotnet run --project src/MvvmIdeApp
 - Add automatic startup restore, `OnDeactivateAsync` save, and **Reset Layout** snapshots in [Tutorial: Layout Persistence](layout-persistence.md).
 - Add runtime theme switching across all 18 built-in themes in [Tutorial: Styling & Theming](styling-and-theming.md).
 - Explore the secondary `IServiceCollection` path in [Tutorial: Dependency Injection App](dependency-injection-app.md).
-- Companion repository sample *(optional)*: `source/AvalonDockCodeApp`.
+- Companion repository sample *(optional)*: `source/AvalonDoxCodeApp`.

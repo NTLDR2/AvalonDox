@@ -37,8 +37,8 @@ namespace ExperimentalTestApp.ViewModels.Documents
 		/// <returns>A task that completes when the message is published.</returns>
 		public Task OpenCaliburnNotes() => _events.PublishOnUIThreadAsync(new OpenDocumentMessage("caliburn-micro.txt"));
 
-		/// <summary>Opens <c>avalondock.txt</c>.</summary>
+		/// <summary>Opens <c>avalondox.txt</c>.</summary>
 		/// <returns>A task that completes when the message is published.</returns>
-		public Task OpenAvalonDockNotes() => _events.PublishOnUIThreadAsync(new OpenDocumentMessage("avalondock.txt"));
+		public Task OpenAvalonDoxNotes() => _events.PublishOnUIThreadAsync(new OpenDocumentMessage("avalondox.txt"));
 	}
 }

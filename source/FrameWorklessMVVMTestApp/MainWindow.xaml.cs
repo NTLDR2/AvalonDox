@@ -3,9 +3,9 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using AvalonDock.FrameWorklessMVVMTestApp.Services;
+using AvalonDox.FrameWorklessMVVMTestApp.Services;
 
-namespace AvalonDock.FrameWorklessMVVMTestApp
+namespace AvalonDox.FrameWorklessMVVMTestApp
 {
 	/// <summary>
 	/// Interaction logic for <c>MainWindow.xaml</c>.

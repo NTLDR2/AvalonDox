@@ -1,10 +1,10 @@
 using System;
-using AvalonDock.Controls;
+using AvalonDox.Controls;
 
-namespace AvalonDock.FrameWorklessMVVMTestApp.Services
+namespace AvalonDox.FrameWorklessMVVMTestApp.Services
 {
 	/// <summary>
-	/// Routes every AvalonDock document close gesture (tab <c>X</c>, middle-click, <c>Close</c>, <c>Close All</c>,
+	/// Routes every AvalonDox document close gesture (tab <c>X</c>, middle-click, <c>Close</c>, <c>Close All</c>,
 	/// <c>Close All But This</c>, floating window <c>Alt+F4</c>/<c>X</c>, and <c>LayoutDocument.Close()</c>) through
 	/// <see cref="Workspace.ConfirmCanClose"/> and <see cref="Workspace.RemoveClosedDocument"/> without overriding
 	/// <see cref="LayoutItem.CloseCommand"/>.

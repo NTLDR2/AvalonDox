@@ -3,7 +3,7 @@ title: "Tutorial: Dependency Injection App"
 layout: default
 parent: Tutorials
 nav_order: 4
-description: "Secondary container path: build and unit-test an AvalonDock v5 application with AddDockLayoutService and Microsoft.Extensions.DependencyInjection [2.1.1]."
+description: "Secondary container path: build and unit-test an AvalonDox v5 application with AddDockLayoutService and Microsoft.Extensions.DependencyInjection [2.1.1]."
 ---
 
 # Tutorial: Secondary Path — `Microsoft.Extensions.DependencyInjection`
@@ -11,23 +11,23 @@ description: "Secondary container path: build and unit-test an AvalonDock v5 app
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
-> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
-> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
-> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+> - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDox.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in `AvalonDox`:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is `VisualStudio2010BlueTheme`.
 
 <!-- fork-guardrails:end -->
 
 {: .important }
-> **Primary vs. Secondary Container Path:** For standard **Caliburn.Micro `6.0.15-beta`+** applications in this fork, use `BootstrapperBase` + `SimpleContainer` (see [Tutorial: MVVM IDE Application](mvvm-ide.md) and [Caliburn.Micro Integration](../guides/caliburn-micro.md) — where `SimpleContainer` constructs `new DockLayoutService(toolboxes)` and sets `Layout.AllowFloatingWindows` / `AllowDetachedWindows` directly without referencing `Microsoft.Extensions.DependencyInjection`). Use this tutorial when your host application intentionally uses **`IServiceCollection`** (`AvalonDock.DependencyInjection`) with the zero-dependency `AvalonDock.Mvvm` base classes.
+> **Primary vs. Secondary Container Path:** For standard **Caliburn.Micro `6.0.15-beta`+** applications in this fork, use `BootstrapperBase` + `SimpleContainer` (see [Tutorial: MVVM IDE Application](mvvm-ide.md) and [Caliburn.Micro Integration](../guides/caliburn-micro.md) — where `SimpleContainer` constructs `new DockLayoutService(toolboxes)` and sets `Layout.AllowFloatingWindows` / `AllowDetachedWindows` directly without referencing `Microsoft.Extensions.DependencyInjection`). Use this tutorial when your host application intentionally uses **`IServiceCollection`** (`AvalonDox.DependencyInjection`) with the zero-dependency `AvalonDox.Mvvm` base classes.
 
 {: .tip }
-> `AvalonDock.DependencyInjection` pins **both** `Microsoft.Extensions.DependencyInjection` and `Microsoft.Extensions.DependencyInjection.Abstractions` to **`[2.1.1]`**. Map those two IDs to the vendored `source/vendor/nuget` feed in your `NuGet.Config` (see [Installation, Step 3](../getting-started/installation.md#step-3-restore-and-build)) so your application restores them from disk with **zero Microsoft OOB BCL DLLs** and **zero `.exe.config` binding redirects** on `net48`. Never reference a newer `Microsoft.Extensions.DependencyInjection*` version (`NU1608`).
+> `AvalonDox.DependencyInjection` pins **both** `Microsoft.Extensions.DependencyInjection` and `Microsoft.Extensions.DependencyInjection.Abstractions` to **`[2.1.1]`**. Map those two IDs to the vendored `source/vendor/nuget` feed in your `NuGet.Config` (see [Installation, Step 3](../getting-started/installation.md#step-3-restore-and-build)) so your application restores them from disk with **zero Microsoft OOB BCL DLLs** and **zero `.exe.config` binding redirects** on `net48`. Never reference a newer `Microsoft.Extensions.DependencyInjection*` version (`NU1608`).
 
 ---
 
@@ -47,11 +47,11 @@ Start from the [Canonical Consumer Project](../getting-started/installation.md#c
 
 ```xml
 <ItemGroup>
-  <ProjectReference Include="$(AvalonDockComponents)AvalonDock\AvalonDock.csproj" />
-  <ProjectReference Include="$(AvalonDockComponents)AvalonDock.Mvvm\AvalonDock.Mvvm.csproj" />
+  <ProjectReference Include="$(AvalonDoxComponents)AvalonDox\AvalonDox.csproj" />
+  <ProjectReference Include="$(AvalonDoxComponents)AvalonDox.Mvvm\AvalonDox.Mvvm.csproj" />
   <!-- Brings Microsoft.Extensions.DependencyInjection + .Abstractions [2.1.1]; do not add them yourself. -->
-  <ProjectReference Include="$(AvalonDockComponents)AvalonDock.DependencyInjection\AvalonDock.DependencyInjection.csproj" />
-  <ProjectReference Include="$(AvalonDockComponents)AvalonDock.Themes.Type3New\AvalonDock.Themes.Type3New.csproj" />
+  <ProjectReference Include="$(AvalonDoxComponents)AvalonDox.DependencyInjection\AvalonDox.DependencyInjection.csproj" />
+  <ProjectReference Include="$(AvalonDoxComponents)AvalonDox.Themes.Type3New\AvalonDox.Themes.Type3New.csproj" />
 </ItemGroup>
 ```
 
@@ -66,11 +66,11 @@ Start from the [Canonical Consumer Project](../getting-started/installation.md#c
 | `AddDockLayoutService(Action<DockLayoutBuilder>)` | Primary `IServiceCollection` entry point: configures toolboxes + options, registers `ToggleDockOptions`, `DockingOptions`, `IDockLayoutService`, and `SideToggleManager`, and copies `DockingOptions` onto `IDockLayoutService.Layout`. |
 | `AddDockLayoutService()` | Registers `IDockLayoutService` and `SideToggleManager` without a builder callback *(does not register `DockingOptions` or `ToggleDockOptions`)*. |
 | `AddDockLayoutService<TService>()` | Registers **only** `IDockLayoutService` (`TService`) *(omits `SideToggleManager` and options; does not apply `DockingOptions`)*. |
-| `AddAvalonDock<TFactory>(ServiceLifetime)` | Registers `TFactory` and `IFactory` (`Singleton` by default). |
-| `AddAvalonDockThemeManager<TThemeManager>()` | Registers `TThemeManager` and `IThemeManager` as one shared singleton. |
+| `AddAvalonDox<TFactory>(ServiceLifetime)` | Registers `TFactory` and `IFactory` (`Singleton` by default). |
+| `AddAvalonDoxThemeManager<TThemeManager>()` | Registers `TThemeManager` and `IThemeManager` as one shared singleton. |
 | `AddDockingManager(factory)` | Registers an `IDockingManager` singleton factory. |
-| `AddAvalonDockSerializer<TSerializer>()` | Registers an `ILayoutSerializer` singleton *(for `XmlLayoutSerializer`, also register `AddDockingManager(sp => ...)` because its constructor requires `IDockingManager`)*. |
-| `AddAvalonDockState<TState>()`, `AddAutoHideManager<TAutoHide>()`, `AddFloatingWindowService<TFloating>()`, `AddDragDropHandler<TDragDrop>()` | Contract-only application abstractions *(not consumed by shipped AvalonDock controls)*. |
+| `AddAvalonDoxSerializer<TSerializer>()` | Registers an `ILayoutSerializer` singleton *(for `XmlLayoutSerializer`, also register `AddDockingManager(sp => ...)` because its constructor requires `IDockingManager`)*. |
+| `AddAvalonDoxState<TState>()`, `AddAutoHideManager<TAutoHide>()`, `AddFloatingWindowService<TFloating>()`, `AddDragDropHandler<TDragDrop>()` | Contract-only application abstractions *(not consumed by shipped AvalonDox controls)*. |
 
 ---
 
@@ -82,8 +82,8 @@ Create `ViewModels/DockItems.cs` defining container-constructed toolboxes (`Sear
 using System;
 using System.Diagnostics;
 using System.IO;
-using AvalonDock.Core;
-using AvalonDock.Mvvm;
+using AvalonDox.Core;
+using AvalonDox.Mvvm;
 
 namespace MyDiApp.ViewModels;
 
@@ -213,8 +213,8 @@ Create `ViewModels/MainViewModel.cs`:
 ```csharp
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using AvalonDock.Core;
-using AvalonDock.Mvvm;
+using AvalonDox.Core;
+using AvalonDox.Mvvm;
 
 namespace MyDiApp.ViewModels;
 
@@ -273,37 +273,37 @@ Map `Model.Id` → `LayoutItem.ContentId` in `LayoutItemContainerStyle` and copy
 <Window x:Class="MyDiApp.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"
+        xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"
         xmlns:vm="clr-namespace:MyDiApp.ViewModels"
-        Title="AvalonDock DI App" Width="1000" Height="680">
+        Title="AvalonDox DI App" Width="1000" Height="680">
 
     <Window.Resources>
         <DataTemplate DataType="{x:Type vm:EditorTabViewModel}">
             <TextBox Text="{Binding Content, UpdateSourceTrigger=PropertyChanged}"
                      AcceptsReturn="True" FontFamily="Consolas" />
         </DataTemplate>
-        <Style x:Key="DockItemStyle" TargetType="{x:Type avalonDock:LayoutItem}">
+        <Style x:Key="DockItemStyle" TargetType="{x:Type avalonDox:LayoutItem}">
             <Setter Property="Title" Value="{Binding Model.Title}" />
             <Setter Property="ContentId" Value="{Binding Model.Id}" />
             <Setter Property="CanClose" Value="{Binding Model.CanClose}" />
         </Style>
     </Window.Resources>
 
-    <avalonDock:ToggleDockingManager x:Name="dockManager"
+    <avalonDox:ToggleDockingManager x:Name="dockManager"
         DockLayout="{Binding DockLayout}"
         LayoutItemContainerStyle="{StaticResource DockItemStyle}">
-        <avalonDock:ToggleDockingManager.Theme>
-            <avalonDock:VS2026DarkTheme />
-        </avalonDock:ToggleDockingManager.Theme>
+        <avalonDox:ToggleDockingManager.Theme>
+            <avalonDox:VS2026DarkTheme />
+        </avalonDox:ToggleDockingManager.Theme>
 
-        <avalonDock:LayoutRoot>
-            <avalonDock:LayoutPanel Orientation="Horizontal">
-                <avalonDock:LayoutDocumentPaneGroup>
-                    <avalonDock:LayoutDocumentPane />
-                </avalonDock:LayoutDocumentPaneGroup>
-            </avalonDock:LayoutPanel>
-        </avalonDock:LayoutRoot>
-    </avalonDock:ToggleDockingManager>
+        <avalonDox:LayoutRoot>
+            <avalonDox:LayoutPanel Orientation="Horizontal">
+                <avalonDox:LayoutDocumentPaneGroup>
+                    <avalonDox:LayoutDocumentPane />
+                </avalonDox:LayoutDocumentPaneGroup>
+            </avalonDox:LayoutPanel>
+        </avalonDox:LayoutRoot>
+    </avalonDox:ToggleDockingManager>
 </Window>
 ```
 
@@ -312,8 +312,8 @@ Map `Model.Id` → `LayoutItem.ContentId` in `LayoutItemContainerStyle` and copy
 ```csharp
 using System;
 using System.Windows;
-using AvalonDock;
-using AvalonDock.DependencyInjection;
+using AvalonDox;
+using AvalonDox.DependencyInjection;
 using MyDiApp.ViewModels;
 
 namespace MyDiApp;
@@ -351,8 +351,8 @@ Remove `StartupUri` from `App.xaml` and configure `ServiceCollection` in `App.xa
 ```csharp
 using System;
 using System.Windows;
-using AvalonDock;
-using AvalonDock.DependencyInjection;
+using AvalonDox;
+using AvalonDox.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection;
 using MyDiApp.ViewModels;
 
@@ -415,12 +415,12 @@ public partial class App : Application
 
 ## Step 5: Headless Verification Without WPF
 
-Because `AvalonDock.Core`, `AvalonDock.Mvvm`, and `AvalonDock.DependencyInjection` target `netstandard2.0` with zero WPF coupling, you can verify `MainViewModel` and `DockLayoutService` in plain C# or NUnit tests with no STA thread or `Window` required:
+Because `AvalonDox.Core`, `AvalonDox.Mvvm`, and `AvalonDox.DependencyInjection` target `netstandard2.0` with zero WPF coupling, you can verify `MainViewModel` and `DockLayoutService` in plain C# or NUnit tests with no STA thread or `Window` required:
 
 ```csharp
 using System;
-using AvalonDock.Core;
-using AvalonDock.DependencyInjection;
+using AvalonDox.Core;
+using AvalonDox.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection;
 using MyDiApp.ViewModels;
 

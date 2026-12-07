@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
-using AvalonDock.Core;
+using AvalonDox.Core;
 using Caliburn.Micro;
 using ExperimentalTestApp.Boilerplate;
 

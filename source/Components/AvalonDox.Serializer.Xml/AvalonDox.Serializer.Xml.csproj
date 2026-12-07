@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>netstandard2.0</TargetFramework>
+		<RootNamespace>AvalonDox.Serializer.Xml</RootNamespace>
+		<AssemblyName>AvalonDox.Serializer.Xml</AssemblyName>
+		<PackageId>AvalonDox.Serializer.Xml</PackageId>
+		<Description>XML layout serializer for AvalonDox layout persistence.</Description>
+		<LangVersion>latest</LangVersion>
+		<Nullable>disable</Nullable>
+		<ImplicitUsings>disable</ImplicitUsings>
+		<SignAssembly>true</SignAssembly>
+		<AssemblyOriginatorKeyFile>..\AvalonDox.snk</AssemblyOriginatorKeyFile>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\AvalonDox.Core\AvalonDox.Core.csproj" />
+	</ItemGroup>
+
+</Project>

@@ -3,7 +3,7 @@ title: "Tutorial: Styling & Theming"
 layout: default
 parent: Tutorials
 nav_order: 3
-description: "Build a WPF docking application with live switching across AvalonDock theme packages, persisted user theme preferences, and custom corporate themes."
+description: "Build a WPF docking application with live switching across AvalonDox theme packages, persisted user theme preferences, and custom corporate themes."
 ---
 
 # Tutorial: Styling & Theming
@@ -11,35 +11,35 @@ description: "Build a WPF docking application with live switching across AvalonD
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
-> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
-> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
-> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+> - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDox.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in `AvalonDox`:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is `VisualStudio2010BlueTheme`.
 
 <!-- fork-guardrails:end -->
 
-In this tutorial you will build a **Caliburn.Micro `6.0.15-beta`** WPF application that switches live across AvalonDock theme packages (plus `GenericTheme`) via **`AvalonDock.ThemeManager`** (`IThemeManager`), synchronizes the host window chrome with light and dark themes, persists the user's selected `Theme.Name` across restarts, and adds custom corporate themes across both `Type3New` (`DictionaryTheme`) and `Type1Legacy` (pure XAML `Theme`).
+In this tutorial you will build a **Caliburn.Micro `6.0.15-beta`** WPF application that switches live across AvalonDox theme packages (plus `GenericTheme`) via **`AvalonDox.ThemeManager`** (`IThemeManager`), synchronizes the host window chrome with light and dark themes, persists the user's selected `Theme.Name` across restarts, and adds custom corporate themes across both `Type3New` (`DictionaryTheme`) and `Type1Legacy` (pure XAML `Theme`).
 
 ---
 
 ## Prerequisites
 
-Create a new WPF application from the [Canonical Consumer Project](../getting-started/installation.md#canonical-consumer-project) (`net48`, `LangVersion` 12, `Nullable` enabled, AvalonDock referenced from source; never install `Dirkster.AvalonDock*` from nuget.org). Keep `<RootNamespace>` and `<AssemblyName>` at `AvalonDockThemeDemo` and delete the generated `MainWindow.xaml` / `MainWindow.xaml.cs`:
+Create a new WPF application from the [Canonical Consumer Project](../getting-started/installation.md#canonical-consumer-project) (`net48`, `LangVersion` 12, `Nullable` enabled, AvalonDox referenced from source; never install `Dirkster.AvalonDock*` from nuget.org). Keep `<RootNamespace>` and `<AssemblyName>` at `AvalonDoxThemeDemo` and delete the generated `MainWindow.xaml` / `MainWindow.xaml.cs`:
 
-Use the same folder layout as the [Quick Start](../getting-started/quick-start.md), so the canonical `AvalonDockComponents` path (`..\..\vendor\AvalonDock\source\Components\`) resolves.
+Use the same folder layout as the [Quick Start](../getting-started/quick-start.md), so the canonical `AvalonDoxComponents` path (`..\..\vendor\AvalonDox\source\Components\`) resolves.
 
 ```powershell
-mkdir AvalonDockThemeDemoSolution
-cd AvalonDockThemeDemoSolution
+mkdir AvalonDoxThemeDemoSolution
+cd AvalonDoxThemeDemoSolution
 git init
-git submodule add https://github.com/NTLDR2/AvalonDock.git vendor/AvalonDock
-dotnet new wpf -n AvalonDockThemeDemo -o src/AvalonDockThemeDemo
-# Replace src/AvalonDockThemeDemo/AvalonDockThemeDemo.csproj with the canonical consumer project, then keep these references:
+git submodule add https://github.com/NTLDR2/AvalonDox.git vendor/AvalonDox
+dotnet new wpf -n AvalonDoxThemeDemo -o src/AvalonDoxThemeDemo
+# Replace src/AvalonDoxThemeDemo/AvalonDoxThemeDemo.csproj with the canonical consumer project, then keep these references:
 ```
 
 ```xml
@@ -48,9 +48,9 @@ dotnet new wpf -n AvalonDockThemeDemo -o src/AvalonDockThemeDemo
 </PropertyGroup>
 
 <ItemGroup>
-  <ProjectReference Include="$(AvalonDockComponents)AvalonDock\AvalonDock.csproj" />
-  <ProjectReference Include="$(AvalonDockComponents)AvalonDock.Themes.Type3New\AvalonDock.Themes.Type3New.csproj" />
-  <ProjectReference Include="$(AvalonDockComponents)AvalonDock.Themes.Type1Legacy\AvalonDock.Themes.Type1Legacy.csproj" />
+  <ProjectReference Include="$(AvalonDoxComponents)AvalonDox\AvalonDox.csproj" />
+  <ProjectReference Include="$(AvalonDoxComponents)AvalonDox.Themes.Type3New\AvalonDox.Themes.Type3New.csproj" />
+  <ProjectReference Include="$(AvalonDoxComponents)AvalonDox.Themes.Type1Legacy\AvalonDox.Themes.Type1Legacy.csproj" />
   <PackageReference Include="Caliburn.Micro" Version="6.0.15-beta" />
 </ItemGroup>
 ```
@@ -59,51 +59,51 @@ dotnet new wpf -n AvalonDockThemeDemo -o src/AvalonDockThemeDemo
 
 ## Step 1: Review All 18 Built-in Theme Classes
 
-Across the three theme category packages (`Type3New`, `Type2Hybrid`, `Type1Legacy`) and `Dirkster.AvalonDock`, **18 ready-to-use `Theme` classes** are available (plus `VsTheme` in `Type3New` for loading `.vstheme`, `.vstheme.gz`, and Visual Studio 2026 `.json` files). Note that `AvalonDock.Themes.Type2Hybrid` has a `ProjectReference` to `AvalonDock.Themes.Type3New`, so both projects must be present if you add `Vs2013*Theme` later:
+Across the three theme category packages (`Type3New`, `Type2Hybrid`, `Type1Legacy`) and `AvalonDox`, **18 ready-to-use `Theme` classes** are available (plus `VsTheme` in `Type3New` for loading `.vstheme`, `.vstheme.gz`, and Visual Studio 2026 `.json` files). Note that `AvalonDox.Themes.Type2Hybrid` has a `ProjectReference` to `AvalonDox.Themes.Type3New`, so both projects must be present if you add `Vs2013*Theme` later:
 
 | Theme Class | CLR Namespace | Assembly / Package ID | Direct Base | Default `Theme.Name` | Palette |
 |:------------|:--------------|:----------------------|:------------|:---------------------|:--------|
-| `VS2026DarkTheme` | `AvalonDock.Themes.Type3New` | `Dirkster.AvalonDock.Themes.Type3New` | `VsTheme` | `VS2026Dark` | Dark |
-| `VS2026LightTheme` | `AvalonDock.Themes.Type3New` | `Dirkster.AvalonDock.Themes.Type3New` | `VsTheme` | `VS2026Light` | Light |
-| `VS2026BlueTheme` | `AvalonDock.Themes.Type3New` | `Dirkster.AvalonDock.Themes.Type3New` | `VsTheme` | `VS2026Blue` | Blue |
-| `VS2022DarkTheme` | `AvalonDock.Themes.Type3New` | `Dirkster.AvalonDock.Themes.Type3New` | `VsTheme` | `VS2022Dark` | Dark |
-| `VS2022LightTheme` | `AvalonDock.Themes.Type3New` | `Dirkster.AvalonDock.Themes.Type3New` | `VsTheme` | `VS2022Light` | Light |
-| `VS2022BlueTheme` | `AvalonDock.Themes.Type3New` | `Dirkster.AvalonDock.Themes.Type3New` | `VsTheme` | `VS2022Blue` | Blue |
-| `VS2015DarkTheme` | `AvalonDock.Themes.Type3New` | `Dirkster.AvalonDock.Themes.Type3New` | `VsTheme` | `VS2015Dark` | Dark |
-| `VS2015LightTheme` | `AvalonDock.Themes.Type3New` | `Dirkster.AvalonDock.Themes.Type3New` | `VsTheme` | `VS2015Light` | Light |
-| `VS2015BlueTheme` | `AvalonDock.Themes.Type3New` | `Dirkster.AvalonDock.Themes.Type3New` | `VsTheme` | `VS2015Blue` | Blue |
-| `Vs2013DarkTheme` | `AvalonDock.Themes.Type2Hybrid` | `Dirkster.AvalonDock.Themes.Type2Hybrid` *(requires `Type3New`)* | `DictionaryTheme` | `Vs2013Dark` | Dark |
-| `Vs2013LightTheme` | `AvalonDock.Themes.Type2Hybrid` | `Dirkster.AvalonDock.Themes.Type2Hybrid` *(requires `Type3New`)* | `DictionaryTheme` | `Vs2013Light` | Light |
-| `Vs2013BlueTheme` | `AvalonDock.Themes.Type2Hybrid` | `Dirkster.AvalonDock.Themes.Type2Hybrid` *(requires `Type3New`)* | `DictionaryTheme` | `Vs2013Blue` | Blue |
-| `VisualStudio2010BlueTheme` | `AvalonDock.Themes.Type1Legacy` | `Dirkster.AvalonDock.Themes.Type1Legacy` | `Theme` | **`VisualStudio2010-Blue`** | Blue-Gray |
-| `ExpressionDarkTheme` | `AvalonDock.Themes.Type1Legacy` | `Dirkster.AvalonDock.Themes.Type1Legacy` | `Theme` | `ExpressionDark` | Dark |
-| `ExpressionLightTheme` | `AvalonDock.Themes.Type1Legacy` | `Dirkster.AvalonDock.Themes.Type1Legacy` | `Theme` | `ExpressionLight` | Light |
-| `MetroTheme` | `AvalonDock.Themes.Type1Legacy` | `Dirkster.AvalonDock.Themes.Type1Legacy` | `Theme` | `Metro` | Light |
-| `AeroTheme` | `AvalonDock.Themes.Type1Legacy` | `Dirkster.AvalonDock.Themes.Type1Legacy` | `Theme` | `Aero` | Light |
-| `GenericTheme` | `AvalonDock.Themes.Type1Legacy` | `Dirkster.AvalonDock` *(built-in)* | `Theme` | `Generic` | System |
+| `VS2026DarkTheme` | `AvalonDox.Themes.Type3New` | `AvalonDox.Themes.Type3New` | `VsTheme` | `VS2026Dark` | Dark |
+| `VS2026LightTheme` | `AvalonDox.Themes.Type3New` | `AvalonDox.Themes.Type3New` | `VsTheme` | `VS2026Light` | Light |
+| `VS2026BlueTheme` | `AvalonDox.Themes.Type3New` | `AvalonDox.Themes.Type3New` | `VsTheme` | `VS2026Blue` | Blue |
+| `VS2022DarkTheme` | `AvalonDox.Themes.Type3New` | `AvalonDox.Themes.Type3New` | `VsTheme` | `VS2022Dark` | Dark |
+| `VS2022LightTheme` | `AvalonDox.Themes.Type3New` | `AvalonDox.Themes.Type3New` | `VsTheme` | `VS2022Light` | Light |
+| `VS2022BlueTheme` | `AvalonDox.Themes.Type3New` | `AvalonDox.Themes.Type3New` | `VsTheme` | `VS2022Blue` | Blue |
+| `VS2015DarkTheme` | `AvalonDox.Themes.Type3New` | `AvalonDox.Themes.Type3New` | `VsTheme` | `VS2015Dark` | Dark |
+| `VS2015LightTheme` | `AvalonDox.Themes.Type3New` | `AvalonDox.Themes.Type3New` | `VsTheme` | `VS2015Light` | Light |
+| `VS2015BlueTheme` | `AvalonDox.Themes.Type3New` | `AvalonDox.Themes.Type3New` | `VsTheme` | `VS2015Blue` | Blue |
+| `Vs2013DarkTheme` | `AvalonDox.Themes.Type2Hybrid` | `AvalonDox.Themes.Type2Hybrid` *(requires `Type3New`)* | `DictionaryTheme` | `Vs2013Dark` | Dark |
+| `Vs2013LightTheme` | `AvalonDox.Themes.Type2Hybrid` | `AvalonDox.Themes.Type2Hybrid` *(requires `Type3New`)* | `DictionaryTheme` | `Vs2013Light` | Light |
+| `Vs2013BlueTheme` | `AvalonDox.Themes.Type2Hybrid` | `AvalonDox.Themes.Type2Hybrid` *(requires `Type3New`)* | `DictionaryTheme` | `Vs2013Blue` | Blue |
+| `VisualStudio2010BlueTheme` | `AvalonDox.Themes.Type1Legacy` | `AvalonDox.Themes.Type1Legacy` | `Theme` | **`VisualStudio2010-Blue`** | Blue-Gray |
+| `ExpressionDarkTheme` | `AvalonDox.Themes.Type1Legacy` | `AvalonDox.Themes.Type1Legacy` | `Theme` | `ExpressionDark` | Dark |
+| `ExpressionLightTheme` | `AvalonDox.Themes.Type1Legacy` | `AvalonDox.Themes.Type1Legacy` | `Theme` | `ExpressionLight` | Light |
+| `MetroTheme` | `AvalonDox.Themes.Type1Legacy` | `AvalonDox.Themes.Type1Legacy` | `Theme` | `Metro` | Light |
+| `AeroTheme` | `AvalonDox.Themes.Type1Legacy` | `AvalonDox.Themes.Type1Legacy` | `Theme` | `Aero` | Light |
+| `GenericTheme` | `AvalonDox.Themes.Type1Legacy` | `AvalonDox` *(built-in)* | `Theme` | `Generic` | System |
 
-*(This tutorial's `.csproj` above references `AvalonDock`, `Themes.Type3New`, and `Themes.Type1Legacy`; add `Themes.Type2Hybrid` as well if you also include `Vs2013*Theme` in your selector.)*
+*(This tutorial's `.csproj` above references `AvalonDox`, `Themes.Type3New`, and `Themes.Type1Legacy`; add `Themes.Type2Hybrid` as well if you also include `Vs2013*Theme` in your selector.)*
 
 ---
 
 ## Step 2: Create Custom Branded Themes
 
-Before building the theme selector, let's create two XAML-backed custom themes demonstrating the two distinct architectures in AvalonDock:
+Before building the theme selector, let's create two XAML-backed custom themes demonstrating the two distinct architectures in AvalonDox:
 
-1. **`CorporateTheme : DictionaryTheme` (`Type3New` VS 2022 templates):** Layers a small compiled `Themes/BrandOverrides.xaml` dictionary over `new VS2022DarkTheme().ThemeResourceDictionary`. *(Important: `/AvalonDock.Themes.Type3New;component/Themes/VS2022/Generic.xaml` contains templates only and defines zero `ResourceKeys` brushes of its own—merging `VS2022/Generic.xaml` without a complete base dictionary leaves ~74 `DynamicResource` keys unresolved. You can also supply a `.json` or `.vstheme` palette file via `{avalonDock:VsTheme Path=..., BasePalette=VS2022Dark, Name=...}` or `VsTheme.FromJson`; see [VS Theme](../themes/vs.md).)*
-2. **`CorporateExpressionTheme : Theme` (`Type1Legacy` pure XAML pack-URI):** Merges the self-contained `/AvalonDock.Themes.Type1Legacy;component/Themes/Expression/DarkTheme.xaml` dictionary (which includes all of its own brushes and templates) and overrides accent keys directly in XAML.
+1. **`CorporateTheme : DictionaryTheme` (`Type3New` VS 2022 templates):** Layers a small compiled `Themes/BrandOverrides.xaml` dictionary over `new VS2022DarkTheme().ThemeResourceDictionary`. *(Important: `/AvalonDox.Themes.Type3New;component/Themes/VS2022/Generic.xaml` contains templates only and defines zero `ResourceKeys` brushes of its own—merging `VS2022/Generic.xaml` without a complete base dictionary leaves ~74 `DynamicResource` keys unresolved. You can also supply a `.json` or `.vstheme` palette file via `{avalonDox:VsTheme Path=..., BasePalette=VS2022Dark, Name=...}` or `VsTheme.FromJson`; see [VS Theme](../themes/vs.md).)*
+2. **`CorporateExpressionTheme : Theme` (`Type1Legacy` pure XAML pack-URI):** Merges the self-contained `/AvalonDox.Themes.Type1Legacy;component/Themes/Expression/DarkTheme.xaml` dictionary (which includes all of its own brushes and templates) and overrides accent keys directly in XAML.
 
 ### `Themes/BrandOverrides.xaml`
 
-Create a `Themes` folder and add `Themes/BrandOverrides.xaml` (Build Action **`Page`**) containing your corporate `AvalonDock.Themes.Type3New.Themes.ResourceKeys` overrides with `po:Freeze="True"` and `mc:Ignorable="po"`:
+Create a `Themes` folder and add `Themes/BrandOverrides.xaml` (Build Action **`Page`**) containing your corporate `AvalonDox.Themes.Type3New.Themes.ResourceKeys` overrides with `po:Freeze="True"` and `mc:Ignorable="po"`:
 
 ```xml
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                     xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
-                    xmlns:avalonDockControls="clr-namespace:AvalonDock.Controls;assembly=AvalonDock"
-                    xmlns:vsKeys="clr-namespace:AvalonDock.Themes.Type3New.Themes;assembly=AvalonDock.Themes.Type3New"
+                    xmlns:avalonDoxControls="clr-namespace:AvalonDox.Controls;assembly=AvalonDox"
+                    xmlns:vsKeys="clr-namespace:AvalonDox.Themes.Type3New.Themes;assembly=AvalonDox.Themes.Type3New"
                     mc:Ignorable="po">
 
     <!-- Corporate Teal Accent -->
@@ -142,7 +142,7 @@ Create a `Themes` folder and add `Themes/BrandOverrides.xaml` (Build Action **`P
                      po:Freeze="True" Color="#44009688" />
 
     <!-- ToggleDockingManager Sidebar Button Foreground -->
-    <SolidColorBrush x:Key="{x:Static avalonDockControls:ToggleDockButton.ForegroundBrushKey}"
+    <SolidColorBrush x:Key="{x:Static avalonDoxControls:ToggleDockButton.ForegroundBrushKey}"
                      po:Freeze="True" Color="#FFB0BEC5" />
 </ResourceDictionary>
 ```
@@ -154,10 +154,10 @@ Create `Themes/CorporateTheme.cs` subclassing `DictionaryTheme` so an outer `Res
 ```csharp
 using System;
 using System.Windows;
-using AvalonDock.Themes;
-using AvalonDock.Themes.Type3New;
+using AvalonDox.Themes;
+using AvalonDox.Themes.Type3New;
 
-namespace AvalonDockThemeDemo.Themes;
+namespace AvalonDoxThemeDemo.Themes;
 
 public sealed class CorporateTheme : DictionaryTheme
 {
@@ -170,7 +170,7 @@ public sealed class CorporateTheme : DictionaryTheme
         outer.MergedDictionaries.Add(new ResourceDictionary
         {
             Source = new Uri(
-                "/AvalonDockThemeDemo;component/Themes/BrandOverrides.xaml",
+                "/AvalonDoxThemeDemo;component/Themes/BrandOverrides.xaml",
                 UriKind.Relative)
         });
         return outer;
@@ -190,21 +190,21 @@ For a pure XAML pack-URI `Theme` built on a self-contained `Type1Legacy` base di
                     mc:Ignorable="po">
 
     <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/AvalonDock.Themes.Type1Legacy;component/Themes/Expression/DarkTheme.xaml" />
+        <ResourceDictionary Source="/AvalonDox.Themes.Type1Legacy;component/Themes/Expression/DarkTheme.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
-    <SolidColorBrush x:Key="AvalonDock_Expression_BaseColor1" Color="#FF1B242E" po:Freeze="True" />
-    <SolidColorBrush x:Key="AvalonDock_Expression_BaseColor4" Color="#FF141B22" po:Freeze="True" />
-    <SolidColorBrush x:Key="AvalonDock_Expression_BaseColor8" Color="#FF222D3A" po:Freeze="True" />
-    <SolidColorBrush x:Key="AvalonDock_Expression_BaseColor10" Color="#FF009688" po:Freeze="True" />
+    <SolidColorBrush x:Key="AvalonDox_Expression_BaseColor1" Color="#FF1B242E" po:Freeze="True" />
+    <SolidColorBrush x:Key="AvalonDox_Expression_BaseColor4" Color="#FF141B22" po:Freeze="True" />
+    <SolidColorBrush x:Key="AvalonDox_Expression_BaseColor8" Color="#FF222D3A" po:Freeze="True" />
+    <SolidColorBrush x:Key="AvalonDox_Expression_BaseColor10" Color="#FF009688" po:Freeze="True" />
 </ResourceDictionary>
 ```
 
 ```csharp
 using System;
-using AvalonDock.Themes;
+using AvalonDox.Themes;
 
-namespace AvalonDockThemeDemo.Themes;
+namespace AvalonDoxThemeDemo.Themes;
 
 public sealed class CorporateExpressionTheme : Theme
 {
@@ -213,7 +213,7 @@ public sealed class CorporateExpressionTheme : Theme
     public override Uri GetResourceUri()
     {
         return new Uri(
-            "/AvalonDockThemeDemo;component/Themes/CorporateExpressionTheme.xaml",
+            "/AvalonDoxThemeDemo;component/Themes/CorporateExpressionTheme.xaml",
             UriKind.Relative);
     }
 }
@@ -228,11 +228,11 @@ You can also create a custom accent theme purely in C# without writing an extra 
 ```csharp
 using System.Windows;
 using System.Windows.Media;
-using AvalonDock.Themes;
-using AvalonDock.Themes.Type3New;
-using VsKeys = AvalonDock.Themes.Type3New.Themes.ResourceKeys;
+using AvalonDox.Themes;
+using AvalonDox.Themes.Type3New;
+using VsKeys = AvalonDox.Themes.Type3New.Themes.ResourceKeys;
 
-namespace AvalonDockThemeDemo.Themes;
+namespace AvalonDoxThemeDemo.Themes;
 
 public sealed class NordFrostTheme : DictionaryTheme
 {
@@ -274,14 +274,14 @@ public sealed class NordFrostTheme : DictionaryTheme
 
 ## Step 4: Build the UI-Agnostic Theme Option and Persistence Model
 
-Because `AvalonDock.ThemeManager` (`IThemeManager` in `AvalonDock.Core`) indexes registered themes case-insensitively by `Theme.Name`, `ThemeOption` needs only the string `ThemeName`, a friendly `DisplayName`, and `IsDark`—keeping `ShellViewModel` completely free of WPF `DependencyObject` / `Brush` types:
+Because `AvalonDox.ThemeManager` (`IThemeManager` in `AvalonDox.Core`) indexes registered themes case-insensitively by `Theme.Name`, `ThemeOption` needs only the string `ThemeName`, a friendly `DisplayName`, and `IsDark`—keeping `ShellViewModel` completely free of WPF `DependencyObject` / `Brush` types:
 
 **File: `Models/ThemeOption.cs`**
 
 ```csharp
 using System.Collections.Generic;
 
-namespace AvalonDockThemeDemo.Models;
+namespace AvalonDoxThemeDemo.Models;
 
 // A sealed class with a C# 12 primary constructor. Avoid `record` here: positional records
 // generate `init` accessors, which need System.Runtime.CompilerServices.IsExternalInit,
@@ -319,7 +319,7 @@ using System;
 using System.IO;
 using System.Xml.Linq;
 
-namespace AvalonDockThemeDemo.Services;
+namespace AvalonDoxThemeDemo.Services;
 
 public sealed class UserSettings
 {
@@ -330,7 +330,7 @@ public static class UserSettingsService
 {
     private static readonly string SettingsPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "AvalonDockThemeDemo",
+        "AvalonDoxThemeDemo",
         "settings.xml");
 
     public static UserSettings Load()
@@ -369,7 +369,7 @@ public static class UserSettingsService
 
 ## Step 5: Build `ShellViewModel` and `Bootstrapper` (Caliburn.Micro `6.0.15-beta`)
 
-`ShellViewModel` inherits from Caliburn.Micro's `Screen`, injects `IThemeManager` (`AvalonDock.Core`), and exposes `ThemeOptions` + `SelectedThemeOption` (which Caliburn's `<ComboBox x:Name="ThemeOptions" />` convention binds automatically):
+`ShellViewModel` inherits from Caliburn.Micro's `Screen`, injects `IThemeManager` (`AvalonDox.Core`), and exposes `ThemeOptions` + `SelectedThemeOption` (which Caliburn's `<ComboBox x:Name="ThemeOptions" />` convention binds automatically):
 
 **File: `ViewModels/ShellViewModel.cs`**
 
@@ -377,12 +377,12 @@ public static class UserSettingsService
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using AvalonDock.Core;
-using AvalonDockThemeDemo.Models;
-using AvalonDockThemeDemo.Services;
+using AvalonDox.Core;
+using AvalonDoxThemeDemo.Models;
+using AvalonDoxThemeDemo.Services;
 using Caliburn.Micro;
 
-namespace AvalonDockThemeDemo.ViewModels;
+namespace AvalonDoxThemeDemo.ViewModels;
 
 public sealed class ShellViewModel : Screen
 {
@@ -407,7 +407,7 @@ public sealed class ShellViewModel : Screen
     public ShellViewModel(IThemeManager themeManager)
     {
         _themeManager = themeManager;
-        DisplayName = "AvalonDock Theme Studio";
+        DisplayName = "AvalonDox Theme Studio";
 
         var saved = UserSettingsService.Load();
         _selectedThemeOption = ThemeOptions.FirstOrDefault(t =>
@@ -425,17 +425,17 @@ Register `ThemeManager` (with all 11 selectable `Theme` instances) under both `T
 using System;
 using System.Collections.Generic;
 using System.Windows;
-using AvalonDock;
-using AvalonDock.Core;
-using AvalonDock.Themes;
-using AvalonDock.Themes.Type1Legacy;
-using AvalonDock.Themes.Type3New;
-using AvalonDockThemeDemo.Themes;
-using AvalonDockThemeDemo.ViewModels;
-using AvalonDockThemeDemo.Views;
+using AvalonDox;
+using AvalonDox.Core;
+using AvalonDox.Themes;
+using AvalonDox.Themes.Type1Legacy;
+using AvalonDox.Themes.Type3New;
+using AvalonDoxThemeDemo.Themes;
+using AvalonDoxThemeDemo.ViewModels;
+using AvalonDoxThemeDemo.Views;
 using Caliburn.Micro;
 
-namespace AvalonDockThemeDemo;
+namespace AvalonDoxThemeDemo;
 
 public sealed class Bootstrapper : BootstrapperBase
 {
@@ -488,10 +488,10 @@ Remove `StartupUri` from `App.xaml`, register `Bootstrapper`, and define the def
 **File: `App.xaml`**
 
 ```xml
-<Application x:Class="AvalonDockThemeDemo.App"
+<Application x:Class="AvalonDoxThemeDemo.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:AvalonDockThemeDemo">
+             xmlns:local="clr-namespace:AvalonDoxThemeDemo">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -510,10 +510,10 @@ Remove `StartupUri` from `App.xaml`, register `Bootstrapper`, and define the def
 **File: `Views/ShellView.xaml`**
 
 ```xml
-<Window x:Class="AvalonDockThemeDemo.Views.ShellView"
+<Window x:Class="AvalonDoxThemeDemo.Views.ShellView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"
+        xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"
         Width="1050" Height="680"
         Background="{Binding Background,
                              ElementName=dockManager,
@@ -538,18 +538,18 @@ Remove `StartupUri` from `App.xaml`, register `Bootstrapper`, and define the def
         </Border>
 
         <!-- Docking Workspace -->
-        <avalonDock:DockingManager x:Name="dockManager">
-            <avalonDock:LayoutRoot>
-                <avalonDock:LayoutPanel Orientation="Horizontal">
+        <avalonDox:DockingManager x:Name="dockManager">
+            <avalonDox:LayoutRoot>
+                <avalonDox:LayoutPanel Orientation="Horizontal">
 
                     <!-- Left Tool Window -->
-                    <avalonDock:LayoutAnchorablePane DockWidth="230">
-                        <avalonDock:LayoutAnchorable Title="Solution Explorer"
+                    <avalonDox:LayoutAnchorablePane DockWidth="230">
+                        <avalonDox:LayoutAnchorable Title="Solution Explorer"
                                                      ContentId="explorer">
                             <TreeView Background="{DynamicResource AppEditorBackground}"
                                       Foreground="{DynamicResource AppForeground}"
                                       BorderThickness="0">
-                                <TreeViewItem Header="AvalonDockThemeDemo" IsExpanded="True"
+                                <TreeViewItem Header="AvalonDoxThemeDemo" IsExpanded="True"
                                               Foreground="{DynamicResource AppForeground}">
                                     <TreeViewItem Header="Themes/BrandOverrides.xaml"
                                                   Foreground="{DynamicResource AppForeground}" />
@@ -559,13 +559,13 @@ Remove `StartupUri` from `App.xaml`, register `Bootstrapper`, and define the def
                                                   Foreground="{DynamicResource AppForeground}" />
                                 </TreeViewItem>
                             </TreeView>
-                        </avalonDock:LayoutAnchorable>
-                    </avalonDock:LayoutAnchorablePane>
+                        </avalonDox:LayoutAnchorable>
+                    </avalonDox:LayoutAnchorablePane>
 
                     <!-- Center Document Well + Bottom Output -->
-                    <avalonDock:LayoutPanel Orientation="Vertical">
-                        <avalonDock:LayoutDocumentPane>
-                            <avalonDock:LayoutDocument Title="Program.cs" ContentId="doc-program">
+                    <avalonDox:LayoutPanel Orientation="Vertical">
+                        <avalonDox:LayoutDocumentPane>
+                            <avalonDox:LayoutDocument Title="Program.cs" ContentId="doc-program">
                                 <TextBox Background="{DynamicResource AppEditorBackground}"
                                          Foreground="{DynamicResource AppForeground}"
                                          BorderThickness="0"
@@ -573,8 +573,8 @@ Remove `StartupUri` from `App.xaml`, register `Bootstrapper`, and define the def
                                          FontSize="13"
                                          AcceptsReturn="True"
                                          Text="// Switch themes in the toolbar above, float a pane, or press Ctrl+Tab!" />
-                            </avalonDock:LayoutDocument>
-                            <avalonDock:LayoutDocument Title="README.md" ContentId="doc-readme">
+                            </avalonDox:LayoutDocument>
+                            <avalonDox:LayoutDocument Title="README.md" ContentId="doc-readme">
                                 <TextBox Background="{DynamicResource AppEditorBackground}"
                                          Foreground="{DynamicResource AppForeground}"
                                          BorderThickness="0"
@@ -582,24 +582,24 @@ Remove `StartupUri` from `App.xaml`, register `Bootstrapper`, and define the def
                                          FontSize="13"
                                          AcceptsReturn="True"
                                          Text="# Theme Demo&#x0a;Selected theme persists automatically across restarts." />
-                            </avalonDock:LayoutDocument>
-                        </avalonDock:LayoutDocumentPane>
+                            </avalonDox:LayoutDocument>
+                        </avalonDox:LayoutDocumentPane>
 
-                        <avalonDock:LayoutAnchorablePane DockHeight="150">
-                            <avalonDock:LayoutAnchorable Title="Output" ContentId="output">
+                        <avalonDox:LayoutAnchorablePane DockHeight="150">
+                            <avalonDox:LayoutAnchorable Title="Output" ContentId="output">
                                 <TextBox Background="{DynamicResource AppEditorBackground}"
                                          Foreground="{DynamicResource AppForeground}"
                                          BorderThickness="0"
                                          IsReadOnly="True"
                                          FontFamily="Consolas"
                                          Text="Build succeeded — 0 warnings, 0 errors." />
-                            </avalonDock:LayoutAnchorable>
-                        </avalonDock:LayoutAnchorablePane>
-                    </avalonDock:LayoutPanel>
+                            </avalonDox:LayoutAnchorable>
+                        </avalonDox:LayoutAnchorablePane>
+                    </avalonDox:LayoutPanel>
 
-                </avalonDock:LayoutPanel>
-            </avalonDock:LayoutRoot>
-        </avalonDock:DockingManager>
+                </avalonDox:LayoutPanel>
+            </avalonDox:LayoutRoot>
+        </avalonDox:DockingManager>
     </DockPanel>
 </Window>
 ```
@@ -613,11 +613,11 @@ using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Media;
-using AvalonDock;
-using AvalonDockThemeDemo.Models;
-using AvalonDockThemeDemo.ViewModels;
+using AvalonDox;
+using AvalonDoxThemeDemo.Models;
+using AvalonDoxThemeDemo.ViewModels;
 
-namespace AvalonDockThemeDemo.Views;
+namespace AvalonDoxThemeDemo.Views;
 
 public partial class ShellView : Window
 {
@@ -681,12 +681,12 @@ public partial class ShellView : Window
 Run the application:
 
 ```powershell
-dotnet run --project src/AvalonDockThemeDemo
+dotnet run --project src/AvalonDoxThemeDemo
 ```
 
 1. Switch between **Visual Studio 2026 Dark**, **Visual Studio 2026 Light**, **Visual Studio 2010 Blue**, **Expression Dark**, **Generic (System)**, **Corporate Teal (VS2022)**, **Corporate Expression (XAML)**, and **Nord Frost (C#)**—notice how tabs, headers, splitters, and host surfaces update immediately without losing open documents or docking positions.
 2. Drag **Solution Explorer** out into a floating window (or right-click its header and choose **Window** to open a standalone `DetachedAnchorableWindow`) and switch themes again—both floating and standalone windows receive the new theme dictionary automatically.
-3. Close and relaunch the app—your last chosen theme is restored from `%LOCALAPPDATA%\AvalonDockThemeDemo\settings.xml`.
+3. Close and relaunch the app—your last chosen theme is restored from `%LOCALAPPDATA%\AvalonDoxThemeDemo\settings.xml`.
 
 ---
 

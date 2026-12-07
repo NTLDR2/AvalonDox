@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"
+        xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"
         xmlns:cal="http://caliburnmicro.com"
         xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
         xmlns:local="clr-namespace:CaliburnDockTestApp"
@@ -12,7 +12,7 @@
         Height="450" Width="800">
     <!--
         Window.Title is intentionally omitted here so Caliburn.Micro's WindowManager.CreateWindowAsync
-        automatically binds it TwoWay to MainWindowViewModel.DisplayName ("Caliburn AvalonDock Test").
+        automatically binds it TwoWay to MainWindowViewModel.DisplayName ("Caliburn AvalonDox Test").
     -->
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
@@ -69,7 +69,7 @@
         </Menu>
 
         <Border Grid.Row="1" Grid.Column="0" Background="LightGray">
-            <TextBlock Text="AvalonDock" HorizontalAlignment="Center"/>
+            <TextBlock Text="AvalonDox" HorizontalAlignment="Center"/>
         </Border>
         <!--
             Mode B (DocumentsSource + ActiveContent) is used intentionally instead of Mode A (DockLayout) so
@@ -77,7 +77,7 @@
             with zero IDockable wrapper boilerplate. Unfiltered TwoWay ActiveContent is safe because this sample
             hosts documents only (no AnchorablesSource tool panes; see ExperimentalTestApp for Mode A + tools).
         -->
-        <avalonDock:DockingManager x:Name="DockManager"
+        <avalonDox:DockingManager x:Name="DockManager"
                                    Grid.Row="2" Grid.Column="0"
                                    ActiveContent="{Binding ActiveItem, Mode=TwoWay}"
                                    DocumentsSource="{Binding Items}">
@@ -87,9 +87,9 @@
             <!--
                 DocumentHeaderTemplate's DataContext is LayoutDocument. Binding TitleText to LayoutDocument.Title
                 (populated from Model.DisplayName via LayoutItemContainerStyle below) avoids transient null-hop
-                glitches when AvalonDock clears LayoutDocument.Content = null prior to tab visual teardown.
+                glitches when AvalonDox clears LayoutDocument.Content = null prior to tab visual teardown.
             -->
-            <avalonDock:DockingManager.DocumentHeaderTemplate>
+            <avalonDox:DockingManager.DocumentHeaderTemplate>
                 <DataTemplate>
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -103,28 +103,28 @@
                                    ToolTip="{Binding Title}" TextTrimming="CharacterEllipsis"/>
                     </Grid>
                 </DataTemplate>
-            </avalonDock:DockingManager.DocumentHeaderTemplate>
+            </avalonDox:DockingManager.DocumentHeaderTemplate>
             <!--
                 Host Caliburn.Micro views via an implicit DataTemplate keyed by ViewModel type (leaving
                 DockingManager.LayoutItemTemplate unset) so LayoutItem.View resolves with DataContext = ViewModel
                 consistently across docked and floating panes on the default ViewAware context.
             -->
-            <avalonDock:DockingManager.Resources>
+            <avalonDox:DockingManager.Resources>
                 <DataTemplate DataType="{x:Type vm:ViewModelBase}">
                     <ContentControl cal:View.Model="{Binding}" IsTabStop="False"/>
                 </DataTemplate>
-            </avalonDock:DockingManager.Resources>
+            </avalonDox:DockingManager.Resources>
             <!--
                 LayoutItem.DataContext is the LayoutItem wrapper itself; LayoutItem.Model points to the ViewModel.
                 Map logical identity (Model.Id -> ContentId) separately from presentation (Model.DisplayName -> Title).
             -->
-            <avalonDock:DockingManager.LayoutItemContainerStyle>
-                <Style TargetType="{x:Type avalonDock:LayoutItem}">
+            <avalonDox:DockingManager.LayoutItemContainerStyle>
+                <Style TargetType="{x:Type avalonDox:LayoutItem}">
                     <Setter Property="ContentId" Value="{Binding Model.Id, Mode=OneWay}"/>
                     <Setter Property="Title" Value="{Binding Model.DisplayName, Mode=OneWay}"/>
                 </Style>
-            </avalonDock:DockingManager.LayoutItemContainerStyle>
-        </avalonDock:DockingManager>
+            </avalonDox:DockingManager.LayoutItemContainerStyle>
+        </avalonDox:DockingManager>
 
         <Border Grid.Row="1" Grid.Column="1" Background="LightGray">
             <TextBlock Text="TabControl" HorizontalAlignment="Center"/>

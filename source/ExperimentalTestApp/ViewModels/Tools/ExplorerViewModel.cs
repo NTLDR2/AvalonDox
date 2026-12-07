@@ -1,6 +1,6 @@
 using System;
 using System.Threading.Tasks;
-using AvalonDock.Core;
+using AvalonDox.Core;
 using Caliburn.Micro;
 using ExperimentalTestApp.Boilerplate;
 using ExperimentalTestApp.Messages;

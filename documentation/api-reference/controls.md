@@ -3,7 +3,7 @@ title: Controls
 layout: default
 parent: API Reference
 nav_order: 4
-description: "Complete API reference for public WPF controls in AvalonDock.Controls and XAML value converters in AvalonDock.Converters."
+description: "Complete API reference for public WPF controls in AvalonDox.Controls and XAML value converters in AvalonDox.Converters."
 ---
 
 # Controls & Converters
@@ -12,23 +12,23 @@ description: "Complete API reference for public WPF controls in AvalonDock.Contr
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
-> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
-> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
-> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+> - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDox.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in `AvalonDox`:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is `VisualStudio2010BlueTheme`.
 
 <!-- fork-guardrails:end -->
 
-`AvalonDock.Controls` contains the WPF visual elements, item container wrappers, floating and standalone windows, sidebar toggle bars, and drag-drop overlay hosts that render a `LayoutRoot` tree, paired with XAML `MarkupExtension` converters in `AvalonDock.Converters`.
+`AvalonDox.Controls` contains the WPF visual elements, item container wrappers, floating and standalone windows, sidebar toggle bars, and drag-drop overlay hosts that render a `LayoutRoot` tree, paired with XAML `MarkupExtension` converters in `AvalonDox.Converters`.
 {: .fs-6 .fw-300 }
 
 {: .note }
-`DockingManager` creates almost every control on this page itself. `LayoutItem` and its subclasses, the two concrete floating window controls, the pane, grid, and anchor-side controls, `LayoutAutoHideWindowControl`, `NavigatorWindow`, and `OverlayWindow` have `internal` constructors, and `TabControlEx` has no public parameterless constructor. You cannot declare them in XAML, and you cannot subclass `LayoutItem` or `LayoutGridControl<T>` outside `AvalonDock.dll`. Customize them with a `Style` or `ControlTemplate` (through the `DockingManager` style properties or a theme).
+`DockingManager` creates almost every control on this page itself. `LayoutItem` and its subclasses, the two concrete floating window controls, the pane, grid, and anchor-side controls, `LayoutAutoHideWindowControl`, `NavigatorWindow`, and `OverlayWindow` have `internal` constructors, and `TabControlEx` has no public parameterless constructor. You cannot declare them in XAML, and you cannot subclass `LayoutItem` or `LayoutGridControl<T>` outside `AvalonDox.dll`. Customize them with a `Style` or `ControlTemplate` (through the `DockingManager` style properties or a theme).
 
 ## Table of Contents
 {: .no_toc .text-delta }
@@ -40,7 +40,7 @@ description: "Complete API reference for public WPF controls in AvalonDock.Contr
 
 ## Item Container Wrappers (`LayoutItem`)
 
-**Source:** `source/Components/AvalonDock/Controls/LayoutItem.cs`, `source/Components/AvalonDock/Controls/LayoutDocumentItem.cs`, `source/Components/AvalonDock/Controls/LayoutAnchorableItem.cs`
+**Source:** `source/Components/AvalonDox/Controls/LayoutItem.cs`, `source/Components/AvalonDox/Controls/LayoutDocumentItem.cs`, `source/Components/AvalonDox/Controls/LayoutAnchorableItem.cs`
 
 When `DockingManager` attaches a `LayoutDocument` or `LayoutAnchorable`, it creates a corresponding `LayoutDocumentItem` or `LayoutAnchorableItem` (`DataContext = this`, exposing your ViewModel or control on `Model`). Style these wrappers via `DockingManager.LayoutItemContainerStyle` or `LayoutItemContainerStyleSelector`—or retrieve them in code with `dockManager.GetLayoutItemFromModel(layoutContent)`.
 
@@ -107,7 +107,7 @@ Do not set `CanMove` through `LayoutItemContainerStyle`: because of [KQ-01](know
 
 ## Floating & Standalone Window Controls
 
-**Source:** `source/Components/AvalonDock/Controls/LayoutFloatingWindowControl.cs`, `source/Components/AvalonDock/Controls/LayoutDocumentFloatingWindowControl.cs`, `source/Components/AvalonDock/Controls/LayoutAnchorableFloatingWindowControl.cs`, `source/Components/AvalonDock/Controls/DetachedAnchorableWindow.cs`
+**Source:** `source/Components/AvalonDox/Controls/LayoutFloatingWindowControl.cs`, `source/Components/AvalonDox/Controls/LayoutDocumentFloatingWindowControl.cs`, `source/Components/AvalonDox/Controls/LayoutAnchorableFloatingWindowControl.cs`, `source/Components/AvalonDox/Controls/DetachedAnchorableWindow.cs`
 
 ### `LayoutFloatingWindowControl` (`public abstract class : Window, ILayoutControl`)
 
@@ -153,7 +153,7 @@ Standalone top-level OS window (`Owner = null`, `ShowInTaskbar = true`, `WindowS
 
 ## Container, Pane & Splitter Controls
 
-**Source:** `source/Components/AvalonDock/Controls/LayoutGridControl.cs`, `source/Components/AvalonDock/Controls/LayoutGridResizerControl.cs`, `source/Components/AvalonDock/Controls/TabControlEx.cs`, `source/Components/AvalonDock/Controls/LayoutDocumentPaneControl.cs`, `source/Components/AvalonDock/Controls/LayoutAnchorablePaneControl.cs`
+**Source:** `source/Components/AvalonDox/Controls/LayoutGridControl.cs`, `source/Components/AvalonDox/Controls/LayoutGridResizerControl.cs`, `source/Components/AvalonDox/Controls/TabControlEx.cs`, `source/Components/AvalonDox/Controls/LayoutDocumentPaneControl.cs`, `source/Components/AvalonDox/Controls/LayoutAnchorablePaneControl.cs`
 
 | Control | Base Class | Key Public Members & Purpose |
 |:--------|:-----------|:-----------------------------|
@@ -172,7 +172,7 @@ Standalone top-level OS window (`Owner = null`, `ShowInTaskbar = true`, `WindowS
 
 ## Auto-Hide, Header & Tab Strip Controls
 
-**Source:** `source/Components/AvalonDock/Controls/LayoutAutoHideWindowControl.cs`, `source/Components/AvalonDock/Controls/LayoutAnchorSideControl.cs`, `source/Components/AvalonDock/Controls/AnchorablePaneTitle.cs`, `source/Components/AvalonDock/Controls/DocumentPaneTabPanel.cs`, `source/Components/AvalonDock/Controls/AnchorablePaneTabPanel.cs`
+**Source:** `source/Components/AvalonDox/Controls/LayoutAutoHideWindowControl.cs`, `source/Components/AvalonDox/Controls/LayoutAnchorSideControl.cs`, `source/Components/AvalonDox/Controls/AnchorablePaneTitle.cs`, `source/Components/AvalonDox/Controls/DocumentPaneTabPanel.cs`, `source/Components/AvalonDox/Controls/AnchorablePaneTabPanel.cs`
 
 ### Auto-Hide & Header Controls
 
@@ -197,9 +197,9 @@ Standalone top-level OS window (`Owner = null`, `ShowInTaskbar = true`, `WindowS
 
 ## Toggle Docking Controls (`ToggleDockingManager`)
 
-**Source:** `source/Components/AvalonDock/Controls/ToggleDock.cs`, `source/Components/AvalonDock/Controls/ToggleDockButtonBar.cs`, `source/Components/AvalonDock/Controls/ToggleAnchorablePaneTitle.cs`
+**Source:** `source/Components/AvalonDox/Controls/ToggleDock.cs`, `source/Components/AvalonDox/Controls/ToggleDockButtonBar.cs`, `source/Components/AvalonDox/Controls/ToggleAnchorablePaneTitle.cs`
 
-Used by `AvalonDock.ToggleDockingManager` for Rider / VS Code-style click-to-toggle sidebars:
+Used by `AvalonDox.ToggleDockingManager` for Rider / VS Code-style click-to-toggle sidebars:
 
 | Type | Kind | Summary |
 |:-----|:-----|:--------|
@@ -215,7 +215,7 @@ See the [ToggleDockingManager API Reference](toggle-docking-manager.md) for full
 
 ## Navigator, Overlay & Menu Utility Controls
 
-**Source:** `source/Components/AvalonDock/Controls/NavigatorWindow.cs`, `source/Components/AvalonDock/Controls/OverlayWindow.cs`, `source/Components/AvalonDock/Controls/ContextMenuEx.cs`, `source/Components/AvalonDock/Controls/MenuItemEx.cs`, `source/Components/AvalonDock/Controls/DropDownButton.cs`
+**Source:** `source/Components/AvalonDox/Controls/NavigatorWindow.cs`, `source/Components/AvalonDox/Controls/OverlayWindow.cs`, `source/Components/AvalonDox/Controls/ContextMenuEx.cs`, `source/Components/AvalonDox/Controls/MenuItemEx.cs`, `source/Components/AvalonDox/Controls/DropDownButton.cs`
 
 ### `NavigatorWindow` (`public class : Window`)
 
@@ -239,11 +239,11 @@ Modal popup window displayed when pressing `Ctrl+Tab` (while `DockingManager.Sho
 <Application x:Class="MyApp.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"
+             xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <Style TargetType="{x:Type avalonDock:NavigatorWindow}"
-               BasedOn="{StaticResource {x:Type avalonDock:NavigatorWindow}}">
+        <Style TargetType="{x:Type avalonDox:NavigatorWindow}"
+               BasedOn="{StaticResource {x:Type avalonDox:NavigatorWindow}}">
             <Setter Property="DocumentsLabel" Value="Open Editors" />
             <Setter Property="AnchorablesLabel" Value="Panels &amp; Views" />
         </Style>
@@ -264,7 +264,7 @@ This style applies only while `DockingManager.Theme` is not set. `NavigatorWindo
 | `DropArea<T>` | `class : IDropArea` | Typed drop region wrapper exposing `T AreaElement { get; }` (`where T : FrameworkElement`). |
 
 {: .note }
-Hit-test target implementations (`DockingManagerDropTarget`, `DocumentPaneDropTarget`, `DocumentPaneDropAsAnchorableTarget`, `DocumentPaneGroupDropTarget`, `AnchorablePaneDropTarget`) are `internal` to `AvalonDock` and driven automatically by the `PART_*` elements in `OverlayWindow`'s `ControlTemplate`.
+Hit-test target implementations (`DockingManagerDropTarget`, `DocumentPaneDropTarget`, `DocumentPaneDropAsAnchorableTarget`, `DocumentPaneGroupDropTarget`, `AnchorablePaneDropTarget`) are `internal` to `AvalonDox` and driven automatically by the `PART_*` elements in `OverlayWindow`'s `ControlTemplate`.
 
 ### Menu, Dropdown & Tree Helper Types
 
@@ -274,31 +274,31 @@ Hit-test target implementations (`DockingManagerDropTarget`, `DocumentPaneDropTa
 | `DropDownControlArea` | `ContentControl` | Opens `DropDownContextMenu` (`ContextMenu` DP) with `DropDownContextMenuDataContext` (`object` DP) on right-click (`PreviewMouseRightButtonUp`) with multi-DPI placement handling. |
 | `MenuItemEx` | `MenuItem` | Adds `IconTemplate` (`DataTemplate` DP) and `IconTemplateSelector` (`DataTemplateSelector` DP) to WPF `MenuItem`. |
 | `ContextMenuEx` | `ContextMenu` | Generates `MenuItemEx` item containers and refreshes `ItemsSource` bindings when opened. |
-| `Extensions` (`AvalonDock.Controls`) | `static class` | Visual/logical tree helpers on `DependencyObject`: `FindVisualChildren<T>()`, `FindLogicalChildren<T>()`, `FindVisualAncestor<T>()`, `FindLogicalAncestor<T>()`, and `FindVisualTreeRoot()`. |
+| `Extensions` (`AvalonDox.Controls`) | `static class` | Visual/logical tree helpers on `DependencyObject`: `FindVisualChildren<T>()`, `FindLogicalChildren<T>()`, `FindVisualAncestor<T>()`, `FindLogicalAncestor<T>()`, and `FindVisualTreeRoot()`. |
 
 ---
 
-## Value Converters (`AvalonDock.Converters`)
+## Value Converters (`AvalonDox.Converters`)
 
-**Source:** `source/Components/AvalonDock/Converters/BoolToVisibilityConverter.cs`, `source/Components/AvalonDock/Converters/InverseBoolToVisibilityConverter.cs`, `source/Components/AvalonDock/Converters/NullToDoNothingConverter.cs`, `source/Components/AvalonDock/Converters/UriSourceToBitmapImageConverter.cs`
+**Source:** `source/Components/AvalonDox/Converters/BoolToVisibilityConverter.cs`, `source/Components/AvalonDox/Converters/InverseBoolToVisibilityConverter.cs`, `source/Components/AvalonDox/Converters/NullToDoNothingConverter.cs`, `source/Components/AvalonDox/Converters/UriSourceToBitmapImageConverter.cs`
 
-All 12 public converters in `AvalonDock.Converters` derive from `System.Windows.Markup.MarkupExtension`, so you can use them inline (`Converter={avalonDock:BoolToVisibilityConverter}`) without declaring static resources:
+All 12 public converters in `AvalonDox.Converters` derive from `System.Windows.Markup.MarkupExtension`, so you can use them inline (`Converter={avalonDox:BoolToVisibilityConverter}`) without declaring static resources:
 
 ```xml
 <UserControl x:Class="MyApp.Views.DetailsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock">
+             xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox">
     <StackPanel>
         <CheckBox x:Name="ShowDetails" Content="Show details" />
         <TextBlock Text="Details"
-                   Visibility="{Binding IsChecked, ElementName=ShowDetails, Converter={avalonDock:BoolToVisibilityConverter}}" />
+                   Visibility="{Binding IsChecked, ElementName=ShowDetails, Converter={avalonDox:BoolToVisibilityConverter}}" />
     </StackPanel>
 </UserControl>
 ```
 
 {: .note }
-`ProvideValue` returns one shared, cached instance per converter type, so converters must not hold per-use state, and a subclass used as a markup extension still returns the base converter unless it overrides `ProvideValue`. Unless a row says otherwise, `ConvertBack` throws `NotImplementedException`. The `AvalonDock`, `AvalonDock.Controls`, `AvalonDock.Converters`, `AvalonDock.Layout`, `AvalonDock.Themes`, and `AvalonDock.Themes.Type1Legacy` namespaces are also mapped into the default WPF XAML namespace, but always use the explicit `avalonDock:` prefix in shared XAML.
+`ProvideValue` returns one shared, cached instance per converter type, so converters must not hold per-use state, and a subclass used as a markup extension still returns the base converter unless it overrides `ProvideValue`. Unless a row says otherwise, `ConvertBack` throws `NotImplementedException`. The `AvalonDox`, `AvalonDox.Controls`, `AvalonDox.Converters`, `AvalonDox.Layout`, `AvalonDox.Themes`, and `AvalonDox.Themes.Type1Legacy` namespaces are also mapped into the default WPF XAML namespace, but always use the explicit `avalonDox:` prefix in shared XAML.
 
 | Converter Class | Implements | Conversion Behavior |
 |:----------------|:-----------|:--------------------|
@@ -317,12 +317,12 @@ All 12 public converters in `AvalonDock.Converters` derive from `System.Windows.
 
 ---
 
-## Other Public Types in `AvalonDock.dll`
+## Other Public Types in `AvalonDox.dll`
 
-**Source:** `source/Components/AvalonDock/Layout/ILayoutControl.cs`, `source/Components/AvalonDock/Layout/IAdjustableSizeLayout.cs`, `source/Components/AvalonDock/Controls/Shell/WindowChrome.cs`
+**Source:** `source/Components/AvalonDox/Layout/ILayoutControl.cs`, `source/Components/AvalonDox/Layout/IAdjustableSizeLayout.cs`, `source/Components/AvalonDox/Controls/Shell/WindowChrome.cs`
 
 | Type | Namespace | Notes |
 |:-----|:----------|:------|
-| `ILayoutControl` | `AvalonDock.Layout` | `ILayoutElement Model { get; }`. Implemented by the visual controls that render a layout element (pane, grid, anchor-side, and floating window controls). |
-| `IAdjustableSizeLayout` | `AvalonDock.Layout` | `void AdjustFixedChildrenPanelSizes(Size? parentSize = null)`. Implemented by `LayoutGridControl<T>`. |
-| `WindowChrome`, `SystemCommands`, `SystemParameters2` | `Microsoft.Windows.Shell` | Bundled copy of the WPF Shell Integration Library. Floating windows and the themes use this `WindowChrome`, not `System.Windows.Shell.WindowChrome`; in XAML declare `xmlns:shell="clr-namespace:Microsoft.Windows.Shell;assembly=AvalonDock"`. `WindowChrome` and `SystemCommands` share their names with WPF types in `System.Windows.Shell` / `System.Windows`, so qualify or alias them when a file imports both. |
+| `ILayoutControl` | `AvalonDox.Layout` | `ILayoutElement Model { get; }`. Implemented by the visual controls that render a layout element (pane, grid, anchor-side, and floating window controls). |
+| `IAdjustableSizeLayout` | `AvalonDox.Layout` | `void AdjustFixedChildrenPanelSizes(Size? parentSize = null)`. Implemented by `LayoutGridControl<T>`. |
+| `WindowChrome`, `SystemCommands`, `SystemParameters2` | `Microsoft.Windows.Shell` | Bundled copy of the WPF Shell Integration Library. Floating windows and the themes use this `WindowChrome`, not `System.Windows.Shell.WindowChrome`; in XAML declare `xmlns:shell="clr-namespace:Microsoft.Windows.Shell;assembly=AvalonDox"`. `WindowChrome` and `SystemCommands` share their names with WPF types in `System.Windows.Shell` / `System.Windows`, so qualify or alias them when a file imports both. |

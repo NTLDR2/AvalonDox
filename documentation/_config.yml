@@ -1,13 +1,14 @@
-title: "AvalonDock (NTLDR2 Fork)"
+title: "AvalonDox"
 description: >-
-  WPF Document and Tool Window docking layout library (v5.1.0 NTLDR2 Fork,
-  WPF on .NET Framework 4.8 only, zero System.Text.Json and zero OOB BCL
-  dependencies, consumed from source rather than nuget.org).
+  AvalonDox (v5.1.0) — Specialized WPF Document and Tool Window docking layout
+  library (fork of Dirkster99/AvalonDock), hardened for .NET Framework 4.8 with
+  top-level AvalonDox* packages, NGEN readiness, and zero System.Text.Json or
+  OOB BCL dependencies.
 url: "https://ntldr2.github.io"
-baseurl: "/AvalonDock"
+baseurl: "/AvalonDox"
 
 # This is a GitHub Pages *project* site, so every internal URL must carry the
-# "/AvalonDock" baseurl above. The site is built by actions/jekyll-build-pages
+# "/AvalonDox" baseurl above. The site is built by actions/jekyll-build-pages
 # (the github-pages gem => Jekyll 3.x).
 #
 # Cross-link convention: write plain relative Markdown links, for example
@@ -26,9 +27,9 @@ remote_theme: just-the-docs/just-the-docs@v0.10.0
 permalink: pretty
 
 aux_links:
-  "GitHub (NTLDR2 Fork)":
-    - "https://github.com/NTLDR2/AvalonDock"
-  "Upstream (Dirkster99)":
+  "GitHub (NTLDR2/AvalonDox)":
+    - "https://github.com/NTLDR2/AvalonDox"
+  "Upstream (Dirkster99/AvalonDock)":
     - "https://github.com/Dirkster99/AvalonDock"
 
 aux_links_new_tab: true
@@ -48,9 +49,12 @@ back_to_top: true
 back_to_top_text: "Back to top"
 
 footer_content: >-
-  AvalonDock (NTLDR2 v5.1.0 Fork of <a href="https://github.com/Dirkster99/AvalonDock">Dirkster99/AvalonDock</a>)
-  is licensed under the <a href="https://github.com/NTLDR2/AvalonDock/blob/master/LICENSE">Microsoft Public License (Ms-PL)</a>.
-  &copy; 2017&ndash;2026 Open Source Contributors.
+  <strong>AvalonDox</strong> (specialized v5.1.0 fork of
+  <a href="https://github.com/Dirkster99/AvalonDock">Dirkster99/AvalonDock</a> by Dirk Bahle,
+  Stefan Kneidl, Adolfo Marinucci, Xceed Software Inc., and contributors) is licensed under the
+  <a href="https://github.com/NTLDR2/AvalonDox/blob/master/LICENSE">Microsoft Public License (Ms-PL)</a>
+  (<a href="https://github.com/NTLDR2/AvalonDox/blob/master/ATTRIBUTION.md">Attribution &amp; Credits</a>).
+  &copy; 2007&ndash;2026 Open Source Contributors.
 
 color_scheme: dark
 

@@ -3,7 +3,7 @@ title: Layout Classes
 layout: default
 parent: API Reference
 nav_order: 3
-description: "Complete API reference for AvalonDock.Layout classes, enums, extension methods, ILayoutEngine, and layout interfaces."
+description: "Complete API reference for AvalonDox.Layout classes, enums, extension methods, ILayoutEngine, and layout interfaces."
 ---
 
 # Layout Classes
@@ -12,19 +12,19 @@ description: "Complete API reference for AvalonDock.Layout classes, enums, exten
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
-> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
-> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
-> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+> - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDox.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in `AvalonDox`:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is `VisualStudio2010BlueTheme`.
 
 <!-- fork-guardrails:end -->
 
-All layout tree classes, enums, traversal extension methods, and structural interfaces reside in `AvalonDock.Layout` (with `ILayoutEngine` and `DefaultLayoutEngine` in `AvalonDock`).
+All layout tree classes, enums, traversal extension methods, and structural interfaces reside in `AvalonDox.Layout` (with `ILayoutEngine` and `DefaultLayoutEngine` in `AvalonDox`).
 {: .fs-6 .fw-300 }
 
 ## Table of Contents
@@ -37,7 +37,7 @@ All layout tree classes, enums, traversal extension methods, and structural inte
 
 ## Exact Class Inheritance Hierarchy
 
-**Source:** `source/Components/AvalonDock/Layout/LayoutElement.cs`, `source/Components/AvalonDock/Layout/LayoutGroup.cs`, `source/Components/AvalonDock/Layout/LayoutRoot.cs`
+**Source:** `source/Components/AvalonDox/Layout/LayoutElement.cs`, `source/Components/AvalonDox/Layout/LayoutGroup.cs`, `source/Components/AvalonDox/Layout/LayoutRoot.cs`
 
 ```text
 System.Windows.DependencyObject
@@ -63,14 +63,14 @@ System.Windows.DependencyObject
 
 {: .note }
 > - `LayoutRoot` and `LayoutFloatingWindow` inherit directly from `LayoutElement` (implementing `ILayoutContainer`), **not** from `LayoutGroup<T>`.
-> - `LayoutElement`, `LayoutGroup<T>`, and `LayoutContent` declare `internal` constructors, so custom subclasses outside `AvalonDock.dll` must inherit from concrete leaf classes (`LayoutDocument`, `LayoutAnchorable`, `LayoutPanel`, etc.) if needed.
+> - `LayoutElement`, `LayoutGroup<T>`, and `LayoutContent` declare `internal` constructors, so custom subclasses outside `AvalonDox.dll` must inherit from concrete leaf classes (`LayoutDocument`, `LayoutAnchorable`, `LayoutPanel`, etc.) if needed.
 > - In MVVM applications (`DockLayout` + `IDockLayoutService` or Caliburn.Micro `Conductor<T>`), open, activate, and close items through your ViewModels rather than mutating `Children` collections directly; see [Caliburn.Micro Integration](../guides/caliburn-micro.md).
 
 ---
 
 ## `LayoutElement` (Abstract Base)
 
-**Source:** `source/Components/AvalonDock/Layout/LayoutElement.cs`
+**Source:** `source/Components/AvalonDox/Layout/LayoutElement.cs`
 
 Base class for every node in the layout tree.
 
@@ -85,7 +85,7 @@ Base class for every node in the layout tree.
 
 ## `LayoutRoot`
 
-**Source:** `source/Components/AvalonDock/Layout/LayoutRoot.cs`
+**Source:** `source/Components/AvalonDox/Layout/LayoutRoot.cs`
 
 Root container of the layout tree (`[ContentProperty(nameof(RootPanel))]`).
 
@@ -111,7 +111,7 @@ Root container of the layout tree (`[ContentProperty(nameof(RootPanel))]`).
 
 ## Group & Positionable Base Classes
 
-**Source:** `source/Components/AvalonDock/Layout/LayoutGroupBase.cs`, `source/Components/AvalonDock/Layout/LayoutGroup.cs`, `source/Components/AvalonDock/Layout/LayoutPositionableGroup.cs`
+**Source:** `source/Components/AvalonDox/Layout/LayoutGroupBase.cs`, `source/Components/AvalonDox/Layout/LayoutGroup.cs`, `source/Components/AvalonDox/Layout/LayoutPositionableGroup.cs`
 
 ### `LayoutGroupBase` & `LayoutGroup<T>`
 
@@ -146,7 +146,7 @@ Inherited by `LayoutPanel`, `LayoutDocumentPane`, `LayoutDocumentPaneGroup`, `La
 
 ## `LayoutPanel`
 
-**Source:** `source/Components/AvalonDock/Layout/LayoutPanel.cs`
+**Source:** `source/Components/AvalonDox/Layout/LayoutPanel.cs`
 
 Primary structural split container (`[ContentProperty(nameof(Children))]`).
 
@@ -161,7 +161,7 @@ Primary structural split container (`[ContentProperty(nameof(Children))]`).
 
 ## `LayoutContent`, `LayoutDocument` & `LayoutAnchorable`
 
-**Source:** `source/Components/AvalonDock/Layout/LayoutContent.cs`, `source/Components/AvalonDock/Layout/LayoutDocument.cs`, `source/Components/AvalonDock/Layout/LayoutAnchorable.cs`
+**Source:** `source/Components/AvalonDox/Layout/LayoutContent.cs`, `source/Components/AvalonDox/Layout/LayoutDocument.cs`, `source/Components/AvalonDox/Layout/LayoutAnchorable.cs`
 
 ### `LayoutContent` (Abstract Base)
 
@@ -250,26 +250,26 @@ Primary structural split container (`[ContentProperty(nameof(Children))]`).
 <UserControl x:Class="MyApp.Views.DockHostView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock">
+             xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox">
 
-    <avalonDock:DockingManager x:Name="DockManager">
-        <avalonDock:LayoutRoot>
-            <avalonDock:LayoutPanel Orientation="Horizontal">
-                <avalonDock:LayoutAnchorablePane DockWidth="240">
-                    <avalonDock:LayoutAnchorable Title="Explorer" ContentId="explorer" />
-                </avalonDock:LayoutAnchorablePane>
-                <avalonDock:LayoutDocumentPane>
-                    <avalonDock:LayoutDocument Title="Welcome" ContentId="welcome" />
-                </avalonDock:LayoutDocumentPane>
-            </avalonDock:LayoutPanel>
-        </avalonDock:LayoutRoot>
-    </avalonDock:DockingManager>
+    <avalonDox:DockingManager x:Name="DockManager">
+        <avalonDox:LayoutRoot>
+            <avalonDox:LayoutPanel Orientation="Horizontal">
+                <avalonDox:LayoutAnchorablePane DockWidth="240">
+                    <avalonDox:LayoutAnchorable Title="Explorer" ContentId="explorer" />
+                </avalonDox:LayoutAnchorablePane>
+                <avalonDox:LayoutDocumentPane>
+                    <avalonDox:LayoutDocument Title="Welcome" ContentId="welcome" />
+                </avalonDox:LayoutDocumentPane>
+            </avalonDox:LayoutPanel>
+        </avalonDox:LayoutRoot>
+    </avalonDox:DockingManager>
 </UserControl>
 ```
 
 ```csharp
-using AvalonDock;
-using AvalonDock.Layout;
+using AvalonDox;
+using AvalonDox.Layout;
 
 namespace MyApp.Services;
 
@@ -299,7 +299,7 @@ public static class AnchorableHelpers
 
 ## Pane, Side & Floating Window Classes
 
-**Source:** `source/Components/AvalonDock/Layout/LayoutDocumentPane.cs`, `source/Components/AvalonDock/Layout/LayoutAnchorablePane.cs`, `source/Components/AvalonDock/Layout/LayoutAnchorSide.cs`, `source/Components/AvalonDock/Layout/LayoutAnchorGroup.cs`, `source/Components/AvalonDock/Layout/LayoutFloatingWindow.cs`
+**Source:** `source/Components/AvalonDox/Layout/LayoutDocumentPane.cs`, `source/Components/AvalonDox/Layout/LayoutAnchorablePane.cs`, `source/Components/AvalonDox/Layout/LayoutAnchorSide.cs`, `source/Components/AvalonDox/Layout/LayoutAnchorGroup.cs`, `source/Components/AvalonDox/Layout/LayoutFloatingWindow.cs`
 
 ### `LayoutDocumentPane` & `LayoutAnchorablePane`
 
@@ -326,9 +326,9 @@ public static class AnchorableHelpers
 
 ---
 
-## Enums & Traversal Extensions (`AvalonDock.Layout`)
+## Enums & Traversal Extensions (`AvalonDox.Layout`)
 
-**Source:** `source/Components/AvalonDock/Layout/AnchorSide.cs`, `source/Components/AvalonDock/Layout/AnchorableShowStrategy.cs`, `source/Components/AvalonDock/Layout/Extensions.cs`
+**Source:** `source/Components/AvalonDox/Layout/AnchorSide.cs`, `source/Components/AvalonDox/Layout/AnchorableShowStrategy.cs`, `source/Components/AvalonDox/Layout/Extensions.cs`
 
 ### Enums
 
@@ -338,7 +338,7 @@ public static class AnchorableHelpers
 | `AnchorableShowStrategy` (`[Flags]`) | `Most = 0x01`, `Left = 0x02`, `Right = 0x04`, `Top = 0x10`, `Bottom = 0x20` | Placement flags passed to `LayoutAnchorable.AddToLayout(dockManager, strategy)`. Combine `Most` with a side flag to force a new outer pane. |
 | `ChildrenTreeChange` | `DirectChildrenChanged`, `TreeChanged` | Reported via `ChildrenTreeChangedEventArgs.Change` on `LayoutGroupBase.ChildrenTreeChanged`. Note: `Add` operations report `DirectChildrenChanged` on every ancestor group as well; non-`Add` operations report `DirectChildrenChanged` on the modified group and `TreeChanged` on ancestors. |
 
-### `AvalonDock.Layout.Extensions`
+### `AvalonDox.Layout.Extensions`
 
 | Extension Method | Description |
 |:-----------------|:------------|
@@ -353,9 +353,9 @@ public static class AnchorableHelpers
 
 ## `ILayoutEngine` & Public Layout Interfaces
 
-**Source:** `source/Components/AvalonDock/ILayoutEngine.cs`, `source/Components/AvalonDock/DefaultLayoutEngine.cs`, `source/Components/AvalonDock/Layout/ILayoutUpdateStrategy.cs`
+**Source:** `source/Components/AvalonDox/ILayoutEngine.cs`, `source/Components/AvalonDox/DefaultLayoutEngine.cs`, `source/Components/AvalonDox/Layout/ILayoutUpdateStrategy.cs`
 
-### `AvalonDock.ILayoutEngine` (Implemented by `DefaultLayoutEngine` and `ToggleLayoutEngine`)
+### `AvalonDox.ILayoutEngine` (Implemented by `DefaultLayoutEngine` and `ToggleLayoutEngine`)
 
 `DockingManager.LayoutEngine` (`public virtual ILayoutEngine LayoutEngine { get; }`) returns `DefaultLayoutEngine` by default, and `ToggleDockingManager` overrides it to return `ToggleLayoutEngine` (which adds 6-zone methods such as `InsertPaneForZone` and `FixSplitOrientationForZone`; see [ToggleDockingManager](toggle-docking-manager.md#togglelayoutengine--togglelayoutstrategy)). Subclass `DockingManager` or `ToggleDockingManager` and override `LayoutEngine` to supply a custom implementation.
 
@@ -368,7 +368,7 @@ public static class AnchorableHelpers
 | `EnsureSidesFullHeight` | `void EnsureSidesFullHeight(LayoutRoot root)` | Lifts left/right panes to the outermost horizontal panel so they span full window height. |
 | `GetDesiredOrientation` | `Orientation GetDesiredOrientation(AnchorSide side)` | Returns `Horizontal` for `Top`/`Bottom` and `Vertical` for `Left`/`Right`. |
 
-### Public Interfaces in `AvalonDock.Layout`
+### Public Interfaces in `AvalonDox.Layout`
 
 | Interface | Description |
 |:----------|:------------|
@@ -382,9 +382,9 @@ public static class AnchorableHelpers
 | `ILayoutAnchorablePane` | Marker combining `ILayoutPanelElement` and `ILayoutPane` for anchorable panes/groups. |
 | `ILayoutContentSelector` | Tab selection contract (`SelectedContentIndex`, `SelectedContent`, `IndexOf`). |
 | `ILayoutContentElement` | Exposes a hosted WPF `FrameworkElement Content { get; }`. |
-| `ILayoutControl` | Implemented by visual `AvalonDock.Controls` classes (`ILayoutElement Model { get; }`). |
+| `ILayoutControl` | Implemented by visual `AvalonDox.Controls` classes (`ILayoutElement Model { get; }`). |
 | `ILayoutRoot` | Root contract (`Manager`, `RootPanel`, 4 `LayoutAnchorSide`s, `ActiveContent`, `FloatingWindows`, `Hidden`, `CollectGarbage()`). |
-| `ILayoutUpdateStrategy` | Placement hooks invoked when inserting anchorables or documents: `bool BeforeInsertAnchorable(LayoutRoot layout, LayoutAnchorable anchorableToShow, ILayoutContainer destinationContainer)`, `void AfterInsertAnchorable(LayoutRoot layout, LayoutAnchorable anchorableShown)`, `bool BeforeInsertDocument(LayoutRoot layout, LayoutDocument anchorableToShow, ILayoutContainer destinationContainer)`, and `void AfterInsertDocument(LayoutRoot layout, LayoutDocument anchorableShown)`. Returning `true` from a `BeforeInsert*` method indicates the strategy handled placement itself and skips AvalonDock's default insertion; returning `false` falls back to default placement. |
+| `ILayoutUpdateStrategy` | Placement hooks invoked when inserting anchorables or documents: `bool BeforeInsertAnchorable(LayoutRoot layout, LayoutAnchorable anchorableToShow, ILayoutContainer destinationContainer)`, `void AfterInsertAnchorable(LayoutRoot layout, LayoutAnchorable anchorableShown)`, `bool BeforeInsertDocument(LayoutRoot layout, LayoutDocument anchorableToShow, ILayoutContainer destinationContainer)`, and `void AfterInsertDocument(LayoutRoot layout, LayoutDocument anchorableShown)`. Returning `true` from a `BeforeInsert*` method indicates the strategy handled placement itself and skips AvalonDox's default insertion; returning `false` falls back to default placement. |
 | `ILayoutPreviousContainer` | Tracks `ILayoutContainer PreviousContainer { get; set; }` and `string PreviousContainerId { get; set; }` for re-docking and `Show()`. Implemented **explicitly** on `LayoutContent` and `LayoutAnchorGroup` (requires an `(ILayoutPreviousContainer)` cast). |
 | `ILayoutPaneSerializable` | Assigns a persistent `string Id { get; set; }` to panes/groups referenced by `PreviousContainerId`. Implemented **explicitly** on `LayoutDocumentPane`, `LayoutAnchorablePane`, and `LayoutAnchorGroup` (requires an `(ILayoutPaneSerializable)` cast). |
 | `ILayoutElementWithVisibility` | Exposes `void ComputeVisibility()`. |

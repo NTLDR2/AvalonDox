@@ -1,6 +1,6 @@
 <!--
     ************************************************************************
-    AvalonDock
+    AvalonDox (fork of Dirkster99/AvalonDock)
 
     Copyright (C) 2007-2013 Xceed Software Inc.
 
@@ -12,7 +12,7 @@
 <Window x:Class="TestApp.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"
+    xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:TestApp"
     xmlns:winformsIntegration="clr-namespace:System.Windows.Forms.Integration;assembly=WindowsFormsIntegration"
@@ -85,17 +85,17 @@
             </MenuItem>
         </Menu>
 
-        <DockingManager x:Name="dockManager"
+        <avalonDox:DockingManager x:Name="dockManager"
             Grid.Row="1"
             AllowMixedOrientation="True"
             AutoWindowSizeWhenOpened="True"
             DocumentClosing="DockManager_DocumentClosing"
             IsVirtualizingAnchorable="True"
             IsVirtualizingDocument="True">
-            <DockingManager.Theme>
-                <avalonDock:VS2022DarkTheme />
-            </DockingManager.Theme>
-            <DockingManager.DocumentHeaderTemplate>
+            <avalonDox:DockingManager.Theme>
+                <avalonDox:VS2022DarkTheme />
+            </avalonDox:DockingManager.Theme>
+            <avalonDox:DockingManager.DocumentHeaderTemplate>
                 <DataTemplate>
                     <StackPanel Orientation="Horizontal">
                         <Image Width="16" Height="16" Margin="0,0,4,0" Source="{Binding IconSource}">
@@ -112,22 +112,22 @@
                         <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     </StackPanel>
                 </DataTemplate>
-            </DockingManager.DocumentHeaderTemplate>
-            <LayoutRoot PropertyChanged="OnLayoutRootPropertyChanged">
-                <LayoutPanel Orientation="Horizontal">
-                    <LayoutAnchorablePane DockWidth="50">
-                        <LayoutAnchorable x:Name="WinFormsWindow"
+            </avalonDox:DockingManager.DocumentHeaderTemplate>
+            <avalonDox:LayoutRoot PropertyChanged="OnLayoutRootPropertyChanged">
+                <avalonDox:LayoutPanel Orientation="Horizontal">
+                    <avalonDox:LayoutAnchorablePane DockWidth="50">
+                        <avalonDox:LayoutAnchorable x:Name="WinFormsWindow"
                             Title="WinForms Window"
                             CanClose="False"
                             CanHide="False"
                             ContentId="WinFormsWindow"
                             ToolTip="My WinForms Tool">
                             <winformsIntegration:WindowsFormsHost x:Name="winFormsHost" />
-                        </LayoutAnchorable>
-                    </LayoutAnchorablePane>
-                    <LayoutDocumentPaneGroup>
-                        <LayoutDocumentPane x:Name="LayoutDocumentPane">
-                            <LayoutDocument
+                        </avalonDox:LayoutAnchorable>
+                    </avalonDox:LayoutAnchorablePane>
+                    <avalonDox:LayoutDocumentPaneGroup>
+                        <avalonDox:LayoutDocumentPane x:Name="LayoutDocumentPane">
+                            <avalonDox:LayoutDocument
                                 Title="Document 1"
                                 ContentId="document1"
                                 IconSource="/TestApp;component/Images/alarm-clock-blue.png">
@@ -143,18 +143,18 @@
                                         Content="Click to add 2 documents" />
                                     <TextBox Grid.Row="1" Background="Transparent" Text="Document 1 Content" />
                                 </Grid>
-                            </LayoutDocument>
-                            <LayoutDocument Title="Document 2" ContentId="document2">
+                            </avalonDox:LayoutDocument>
+                            <avalonDox:LayoutDocument Title="Document 2" ContentId="document2">
                                 <TextBox x:Name="tbDocument2Timer"
                                     Background="Transparent"
                                     BorderThickness="0"
                                     Text="{Binding TestTimer, RelativeSource={RelativeSource AncestorType=Window}, Mode=OneWay, StringFormat='Document 2 Attached to Timer ->\{0\}'}" />
-                            </LayoutDocument>
-                        </LayoutDocumentPane>
-                    </LayoutDocumentPaneGroup>
-                    <LayoutAnchorablePaneGroup DockWidth="50">
-                        <LayoutAnchorablePane>
-                            <LayoutAnchorable
+                            </avalonDox:LayoutDocument>
+                        </avalonDox:LayoutDocumentPane>
+                    </avalonDox:LayoutDocumentPaneGroup>
+                    <avalonDox:LayoutAnchorablePaneGroup DockWidth="50">
+                        <avalonDox:LayoutAnchorablePane>
+                            <avalonDox:LayoutAnchorable
                                 Title="Tool Window 1"
                                 ContentId="toolWindow1"
                                 Hiding="OnToolWindow1Hiding">
@@ -162,33 +162,33 @@
                                     <local:TestUserControl />
                                 <TextBox x:Name="tbToolWindow1Timer" Background="Transparent" Text="{Binding TestTimer, RelativeSource={RelativeSource AncestorType=Window}, Mode=OneWay, StringFormat='Tool Window 1 Attached to Timer ->\{0\}'}" />
                                 </StackPanel>
-                            </LayoutAnchorable>
-                            <LayoutAnchorable Title="Tool Window 2" ContentId="toolWindow2">
+                            </avalonDox:LayoutAnchorable>
+                            <avalonDox:LayoutAnchorable Title="Tool Window 2" ContentId="toolWindow2">
                                 <TextBlock Text="{Binding FocusedElement}" />
-                            </LayoutAnchorable>
-                        </LayoutAnchorablePane>
-                    </LayoutAnchorablePaneGroup>
-                </LayoutPanel>
+                            </avalonDox:LayoutAnchorable>
+                        </avalonDox:LayoutAnchorablePane>
+                    </avalonDox:LayoutAnchorablePaneGroup>
+                </avalonDox:LayoutPanel>
 
-                <LayoutRoot.LeftSide>
-                    <LayoutAnchorSide>
-                        <LayoutAnchorGroup>
-                            <LayoutAnchorable
+                <avalonDox:LayoutRoot.LeftSide>
+                    <avalonDox:LayoutAnchorSide>
+                        <avalonDox:LayoutAnchorGroup>
+                            <avalonDox:LayoutAnchorable
                                 Title="AutoHide1 Content"
                                 ContentId="AutoHide1Content"
                                 IconSource="/TestApp;component/Images/address-book--pencil.png">
                                 <TextBox x:Name="tbAutoHide1Timer" Background="Transparent" Text="{Binding TestTimer, RelativeSource={RelativeSource AncestorType=Window}, Mode=OneWay, StringFormat='AutoHide Attached to Timer ->\{0\}'}" />
-                            </LayoutAnchorable>
-                            <LayoutAnchorable Title="AutoHide2 Content" ContentId="AutoHide2Content">
+                            </avalonDox:LayoutAnchorable>
+                            <avalonDox:LayoutAnchorable Title="AutoHide2 Content" ContentId="AutoHide2Content">
                                 <StackPanel x:Name="spAutoHide2" Orientation="Vertical" Background="Transparent">
                                     <TextBox Background="Transparent" />
                                     <TextBox Background="Transparent" />
                                 </StackPanel>
-                            </LayoutAnchorable>
-                        </LayoutAnchorGroup>
-                    </LayoutAnchorSide>
-                </LayoutRoot.LeftSide>
-            </LayoutRoot>
-        </DockingManager>
+                            </avalonDox:LayoutAnchorable>
+                        </avalonDox:LayoutAnchorGroup>
+                    </avalonDox:LayoutAnchorSide>
+                </avalonDox:LayoutRoot.LeftSide>
+            </avalonDox:LayoutRoot>
+        </avalonDox:DockingManager>
     </Grid>
 </Window>

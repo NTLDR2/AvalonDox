@@ -1,4 +1,4 @@
-namespace AvalonDock.FrameWorklessMVVMTestApp.Services
+namespace AvalonDox.FrameWorklessMVVMTestApp.Services
 {
 	/// <summary>
 	/// Decouples <see cref="Workspace.ShowAboutCommand"/> from direct <c>Window.ShowDialog()</c> calls.

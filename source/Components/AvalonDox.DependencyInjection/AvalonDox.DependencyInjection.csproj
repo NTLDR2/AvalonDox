@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>netstandard2.0</TargetFrameworks>
+		<RootNamespace>AvalonDox.DependencyInjection</RootNamespace>
+		<AssemblyName>AvalonDox.DependencyInjection</AssemblyName>
+		<PackageId>AvalonDox.DependencyInjection</PackageId>
+		<Description>Dependency injection extensions for AvalonDox.</Description>
+		<LangVersion>latest</LangVersion>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>disable</ImplicitUsings>
+		<SignAssembly>true</SignAssembly>
+		<AssemblyOriginatorKeyFile>..\AvalonDox.snk</AssemblyOriginatorKeyFile>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<_AvalonDoxVendoredNuGetDir>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\vendor\nuget'))</_AvalonDoxVendoredNuGetDir>
+		<RestoreAdditionalProjectSources Condition="Exists('$(_AvalonDoxVendoredNuGetDir)') and '$(RestoreAdditionalProjectSources)' == ''">$(_AvalonDoxVendoredNuGetDir)</RestoreAdditionalProjectSources>
+		<RestoreAdditionalProjectSources Condition="Exists('$(_AvalonDoxVendoredNuGetDir)') and '$(RestoreAdditionalProjectSources)' != '' and !$(RestoreAdditionalProjectSources.Contains('$(_AvalonDoxVendoredNuGetDir)'))">$(RestoreAdditionalProjectSources);$(_AvalonDoxVendoredNuGetDir)</RestoreAdditionalProjectSources>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\AvalonDox.Core\AvalonDox.Core.csproj" />
+		<ProjectReference Include="..\AvalonDox.Mvvm\AvalonDox.Mvvm.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!--
+			Mandatory exact [2.1.1] lock on both DependencyInjection and Abstractions:
+			2.1.1 is the highest non-deprecated release with zero Microsoft OOB BCL packages and zero binding
+			redirects on netstandard2.0/net48 (Windows 7 SP1 64-bit through Windows 11). Guarded by
+			ComponentDependencyAuditTests and .github/dependabot.yml.
+		-->
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="[2.1.1]" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="[2.1.1]" />
+	</ItemGroup>
+
+</Project>

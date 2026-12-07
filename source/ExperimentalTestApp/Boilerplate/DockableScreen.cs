@@ -1,21 +1,21 @@
-// BOILERPLATE - application-owned glue bridging Caliburn.Micro and AvalonDock.Core (no separate BCIL package ships; Phase 3 in ROADMAP.md is cancelled).
+// BOILERPLATE - application-owned glue bridging Caliburn.Micro and AvalonDox.Core (no separate BCIL package ships; Phase 3 in ROADMAP.md is cancelled).
 // Sample-internal; not a supported NuGet API. Copy and adapt directly in your host application.
-using AvalonDock.Core;
+using AvalonDox.Core;
 using Caliburn.Micro;
 
 namespace ExperimentalTestApp.Boilerplate
 {
 	/// <summary>
-	/// A Caliburn.Micro <see cref="Screen"/> that is also an AvalonDock <see cref="IDockable"/>.
+	/// A Caliburn.Micro <see cref="Screen"/> that is also an AvalonDox <see cref="IDockable"/>.
 	/// </summary>
 	/// <remarks>
-	/// <para><b>Title vs DisplayName.</b> Caliburn.Micro binds <see cref="Screen.DisplayName"/>; AvalonDock binds
+	/// <para><b>Title vs DisplayName.</b> Caliburn.Micro binds <see cref="Screen.DisplayName"/>; AvalonDox binds
 	/// <see cref="IDockable.Title"/>. Both share one backing field and both raise change notification.</para>
 	/// <para><b>Two different "IsActive" flags.</b> <see cref="Screen.IsActive"/> is Caliburn.Micro's lifecycle state
-	/// (private setter, driven by conductors). <see cref="IDockable.IsActive"/> means "has AvalonDock focus"; it is
+	/// (private setter, driven by conductors). <see cref="IDockable.IsActive"/> means "has AvalonDox focus"; it is
 	/// implemented explicitly and surfaces as <see cref="IsDockActive"/>. Never bind <c>LayoutItem.IsActive</c> to
 	/// <c>Model.IsActive</c> - that path resolves to the Caliburn.Micro property.</para>
-	/// <para><b>Who calls the IDockable hooks?</b> AvalonDock's <c>DockingManager</c>/<c>LayoutSyncBridge</c> never calls
+	/// <para><b>Who calls the IDockable hooks?</b> AvalonDox's <c>DockingManager</c>/<c>LayoutSyncBridge</c> never calls
 	/// <see cref="IDockable.OnClose"/> or <see cref="IDockable.OnSelected"/> and never sets <see cref="IDockable.IsActive"/>.
 	/// <see cref="DockLayoutConductor{T}"/> maintains the focus flag and <see cref="IDockable.OnSelected"/>; closing goes
 	/// through Caliburn.Micro's <see cref="Screen.CanCloseAsync"/> pipeline instead of <see cref="IDockable.OnClose"/>.</para>
@@ -59,7 +59,7 @@ namespace ExperimentalTestApp.Boilerplate
 		}
 
 		/// <summary>
-		/// Gets or sets the AvalonDock title (an alias of <see cref="DisplayName"/>).
+		/// Gets or sets the AvalonDox title (an alias of <see cref="DisplayName"/>).
 		/// </summary>
 		public string Title
 		{
@@ -89,7 +89,7 @@ namespace ExperimentalTestApp.Boilerplate
 		}
 
 		/// <summary>
-		/// Gets or sets a value indicating whether AvalonDock may offer a close button. Bound to <c>LayoutItem.CanClose</c>.
+		/// Gets or sets a value indicating whether AvalonDox may offer a close button. Bound to <c>LayoutItem.CanClose</c>.
 		/// </summary>
 		/// <remarks>This is independent of <see cref="Screen.CanCloseAsync"/>, which can still veto a close.</remarks>
 		public bool CanClose
@@ -138,7 +138,7 @@ namespace ExperimentalTestApp.Boilerplate
 		}
 
 		/// <summary>
-		/// Gets a value indicating whether this item currently has AvalonDock focus (<see cref="IDockable.IsActive"/>).
+		/// Gets a value indicating whether this item currently has AvalonDox focus (<see cref="IDockable.IsActive"/>).
 		/// </summary>
 		public bool IsDockActive
 		{
@@ -172,11 +172,11 @@ namespace ExperimentalTestApp.Boilerplate
 		public override string ToString() => $"{GetType().Name} \"{Title}\"";
 
 		/// <summary>
-		/// Called by <see cref="DockLayoutConductor{T}"/> when this item receives AvalonDock focus.
+		/// Called by <see cref="DockLayoutConductor{T}"/> when this item receives AvalonDox focus.
 		/// </summary>
 		protected virtual void OnDockSelected()
 		{
-			// Intentionally empty: derived screens may react to gaining AvalonDock focus.
+			// Intentionally empty: derived screens may react to gaining AvalonDox focus.
 		}
 	}
 }

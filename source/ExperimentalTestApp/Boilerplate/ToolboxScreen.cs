@@ -1,11 +1,11 @@
-// BOILERPLATE - application-owned glue bridging Caliburn.Micro and AvalonDock.Core (no separate BCIL package ships; Phase 3 in ROADMAP.md is cancelled).
+// BOILERPLATE - application-owned glue bridging Caliburn.Micro and AvalonDox.Core (no separate BCIL package ships; Phase 3 in ROADMAP.md is cancelled).
 // Sample-internal; not a supported NuGet API. Copy and adapt directly in your host application.
-using AvalonDock.Core;
+using AvalonDox.Core;
 
 namespace ExperimentalTestApp.Boilerplate
 {
 	/// <summary>
-	/// A Caliburn.Micro screen that is an AvalonDock <see cref="IToolbox"/> (a tool window / anchorable).
+	/// A Caliburn.Micro screen that is an AvalonDox <see cref="IToolbox"/> (a tool window / anchorable).
 	/// </summary>
 	/// <remarks>
 	/// <para>The classic <c>DockingManager</c> consumes only part of <see cref="IToolbox"/> natively (the

@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows.Threading;
-using AvalonDock;
-using AvalonDock.Core;
-using AvalonDock.Layout;
+using AvalonDox;
+using AvalonDox.Core;
+using AvalonDox.Layout;
 using Microsoft.Xaml.Behaviors;
 
 namespace ExperimentalTestApp.Docking
@@ -20,7 +20,7 @@ namespace ExperimentalTestApp.Docking
 	/// <para>Rules:</para>
 	/// <list type="bullet">
 	/// <item>An anchorable that appears in the layout takes its visibility from the toolbox (<c>IsOpen</c> wins) - applied
-	/// on a deferred dispatcher pass so the layout is never mutated while AvalonDock is still inserting content.</item>
+	/// on a deferred dispatcher pass so the layout is never mutated while AvalonDox is still inserting content.</item>
 	/// <item>After a layout is loaded (<see cref="DockingManager.LayoutChanged"/>) the layout wins: <c>IsOpen</c> is set from
 	/// the restored visibility.</item>
 	/// <item>Afterwards, hiding/showing a tool window updates <c>IsOpen</c>, and changing <c>IsOpen</c> shows/hides it.</item>

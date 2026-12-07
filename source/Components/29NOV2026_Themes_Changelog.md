@@ -1,4 +1,4 @@
-# AvalonDock v5 Themes Changelog: 28–29 Nov 2026
+# AvalonDox v5 Themes Changelog: 28–29 Nov 2026
 
 This file summarizes all theme work from 28–29 Nov 2026 in the NTLDR2 fork (`v5.1.0`, `net48`): the audit, the performance fix, the bug fixes, one rename, and the cosmetic changes.
 
@@ -11,7 +11,7 @@ This file summarizes all theme work from 28–29 Nov 2026 in the NTLDR2 fork (`v
 | 5 | [Cosmetics: square corners and taller tabs and title bars](#5-cosmetics-square-corners-and-taller-tabs-and-title-bars) | Done, not committed |
 
 **Verification status (end of day):**
-- Build: `dotnet build source/AvalonDock.sln -c Release --warnaserror` gives 0 warnings and 0 errors.
+- Build: `dotnet build source/AvalonDox.sln -c Release --warnaserror` gives 0 warnings and 0 errors.
 - Unit and STA tests: 616 of 616 pass with `--filter "Category!=FlaUI" -m:1`.
 - ThemeSuperTestApp sweep of all 18 themes: 0 unfrozen Freezables and 57 WPF trace errors. The trace errors were already present before this work.
 - FlaUI UI-automation suite: **not run**. It needs an interactive desktop, and `SendInput` is blocked in the agent environment.
@@ -79,7 +79,7 @@ The theme is the classic Visual Studio 2010 *Blue* skin, so the old name was amb
 | Class | `VS2010Theme` | `VisualStudio2010BlueTheme` |
 | `Theme.Name` (`ThemeManager.ApplyTheme(...)`) | `"VS2010"` | `"VisualStudio2010-Blue"` |
 | Folder and pack URI | `Themes/VS2010/` | `Themes/VisualStudio2010-Blue/` |
-| Resource keys (145) | `AvalonDock_ThemeVS2010_*` | `AvalonDock_ThemeVisualStudio2010Blue_*` |
+| Resource keys (145) | `AvalonDox_ThemeVS2010_*` | `AvalonDox_ThemeVisualStudio2010Blue_*` |
 | Docs page | `documentation/themes/vs2010.md` | `documentation/themes/visualstudio2010-blue.md` |
 
 **Files updated:**
@@ -91,7 +91,7 @@ The theme is the classic Visual Studio 2010 *Blue* skin, so the old name was amb
 
 **Migration:**
 - `breaking-changes.md` has an old → new table.
-- **Warning:** apps that override the old `AvalonDock_ThemeVS2010_*` keys still compile, but the overrides stop applying without any error.
+- **Warning:** apps that override the old `AvalonDox_ThemeVS2010_*` keys still compile, but the overrides stop applying without any error.
 - **Deferred:** renaming the other VS theme families (`VS2015*`, `Vs2013*` and the rest) was postponed.
 
 ---
@@ -104,7 +104,7 @@ The theme is the classic Visual Studio 2010 *Blue* skin, so the old name was amb
   - The drag `OverlayWindow` merged a new theme dictionary on every theme switch and never removed the old one, so the dictionaries piled up.
   - Floating document windows never updated their own overlay, so it kept the old theme.
   - Each window removed "the previous theme" by matching its `Source` URI. That could also remove a dictionary the application had merged itself.
-- **Fix:** new internal helper [`ThemeResourceAttacher`](AvalonDock/Themes/ThemeResourceAttacher.cs). Each window remembers the exact dictionary instance it attached and removes only that one.
+- **Fix:** new internal helper [`ThemeResourceAttacher`](AvalonDox/Themes/ThemeResourceAttacher.cs). Each window remembers the exact dictionary instance it attached and removes only that one.
   - It is used by all five windows that host a theme dictionary: `DockingManager`, `LayoutFloatingWindowControl` (anchorable and document), `NavigatorWindow`, `OverlayWindow` and `DetachedAnchorableWindow`.
   - `LayoutDocumentFloatingWindowControl` now passes theme updates on to its own overlay window.
   - The internal `UpdateThemeResources` methods no longer take a theme argument. The public `DetachedAnchorableWindow.UpdateThemeResources(oldTheme, newTheme)` signature is unchanged.
@@ -146,21 +146,21 @@ The theme is the classic Visual Studio 2010 *Blue* skin, so the old name was amb
   - **Invalid themes:** a `null` theme throws `ArgumentNullException`; a blank name throws `ArgumentException`.
 - **Tests:** `ThemeNamingTests`.
 
-### 4.5 `{avalonDock:VsTheme}` markup extension hardening
+### 4.5 `{avalonDox:VsTheme}` markup extension hardening
 
 - **Bug:**
   - A relative path caused a `NullReferenceException` when there was no entry assembly (add-ins, secondary AppDomains).
   - A missing `Path` failed with an obscure error.
   - The XAML designer tried to read the file.
   - `.json` files were sent to the `.vstheme` parser.
-- **Fix:** [`VsThemeExtension`](AvalonDock.Themes.Type3New/VsThemeExtension.cs):
+- **Fix:** [`VsThemeExtension`](AvalonDox.Themes.Type3New/VsThemeExtension.cs):
   - Relative paths fall back to `AppDomain.CurrentDomain.BaseDirectory`.
   - A missing `Path` throws `InvalidOperationException`.
   - It returns `null` in the designer.
   - `.json` files go to `VsTheme.FromJson`.
-  - New properties: `Name`, and `BasePalette` (new enum [`VsThemeBasePalette`](AvalonDock.Themes.Type3New/VsThemeBasePalette.cs)). A `VS2022*` base palette also selects the `Themes/VS2022/Generic.xaml` control templates (subsequently squared to `CornerRadius="0"` in §5).
+  - New properties: `Name`, and `BasePalette` (new enum [`VsThemeBasePalette`](AvalonDox.Themes.Type3New/VsThemeBasePalette.cs)). A `VS2022*` base palette also selects the `Themes/VS2022/Generic.xaml` control templates (subsequently squared to `CornerRadius="0"` in §5).
 
-  Example: `{avalonDock:VsTheme Path=Themes/ocean.json, BasePalette=VS2022Dark, Name=Ocean}`
+  Example: `{avalonDox:VsTheme Path=Themes/ocean.json, BasePalette=VS2022Dark, Name=Ocean}`
 - **Tests:** `VsThemeExtensionTests`, including a secondary AppDomain with no entry assembly.
 
 ---
@@ -221,7 +221,7 @@ All of these are listed in [documentation/migration/breaking-changes.md](../../d
 
 - **FlaUI suite:** not run here. Run it locally:
   ```powershell
-  dotnet test source/AvalonDock.sln -c Release --no-build --filter "Category=FlaUI" --framework net48 -m:1
+  dotnet test source/AvalonDox.sln -c Release --no-build --filter "Category=FlaUI" --framework net48 -m:1
   ```
 - **Manual checks still to do:**
   - floating-window headers after the padding change;

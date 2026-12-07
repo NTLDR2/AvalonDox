@@ -1,4 +1,4 @@
-using AvalonDock.Core;
+using AvalonDox.Core;
 using Caliburn.Micro;
 using ExperimentalTestApp.Boilerplate;
 using ExperimentalTestApp.Infrastructure;

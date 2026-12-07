@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
-using AvalonDock.Themes;
-using AvalonDock.Themes.Type1Legacy;
-using AvalonDock.Themes.Type2Hybrid;
-using AvalonDock.Themes.Type3New;
+using AvalonDox.Themes;
+using AvalonDox.Themes.Type1Legacy;
+using AvalonDox.Themes.Type2Hybrid;
+using AvalonDox.Themes.Type3New;
 
-namespace AvalonDock.FrameWorklessMVVMTestApp
+namespace AvalonDox.FrameWorklessMVVMTestApp
 {
 	/// <summary>
-	/// Strongly-typed descriptor for an AvalonDock v5 <see cref="Themes.Theme"/> that instantiates and caches
+	/// Strongly-typed descriptor for an AvalonDox v5 <see cref="Themes.Theme"/> that instantiates and caches
 	/// its underlying <see cref="Themes.Theme"/> lazily on first access.
 	/// </summary>
 	public sealed class ThemeOption
@@ -57,7 +57,7 @@ namespace AvalonDock.FrameWorklessMVVMTestApp
 		public string DisplayName { get; }
 
 		/// <summary>
-		/// Gets the AvalonDock v5 theme package category (<c>Type1Legacy</c>, <c>Type2Hybrid</c>, or <c>Type3New</c>).
+		/// Gets the AvalonDox v5 theme package category (<c>Type1Legacy</c>, <c>Type2Hybrid</c>, or <c>Type3New</c>).
 		/// </summary>
 		public string Category { get; }
 
@@ -67,14 +67,14 @@ namespace AvalonDock.FrameWorklessMVVMTestApp
 		public Theme Theme => _cachedTheme ?? (_cachedTheme = _themeFactory());
 
 		/// <summary>
-		/// Builds the complete 18-theme catalog spanning all three AvalonDock v5.1.0 zero-dependency theme packages.
+		/// Builds the complete 18-theme catalog spanning all three AvalonDox v5.1.0 zero-dependency theme packages.
 		/// </summary>
 		/// <returns>A read-only list of all 18 built-in <see cref="ThemeOption"/> descriptors.</returns>
 		public static IReadOnlyList<ThemeOption> CreateBuiltInCatalog()
 		{
 			return new ThemeOption[]
 			{
-				// Tier 1: Classic pack-URI themes (AvalonDock.Themes.Type1Legacy + built-in GenericTheme)
+				// Tier 1: Classic pack-URI themes (AvalonDox.Themes.Type1Legacy + built-in GenericTheme)
 				new ThemeOption(DefaultThemeId, "Visual Studio 2010 Blue", "Type1Legacy", () => new VisualStudio2010BlueTheme()),
 				new ThemeOption("ExpressionDark", "Expression Dark", "Type1Legacy", () => new ExpressionDarkTheme()),
 				new ThemeOption("ExpressionLight", "Expression Light", "Type1Legacy", () => new ExpressionLightTheme()),
@@ -82,12 +82,12 @@ namespace AvalonDock.FrameWorklessMVVMTestApp
 				new ThemeOption("Aero", "Aero", "Type1Legacy", () => new AeroTheme()),
 				new ThemeOption("Generic", "Generic (Built-in)", "Type1Legacy", () => new GenericTheme()),
 
-				// Tier 2: Compressed .vstheme.gz DictionaryTheme palettes (AvalonDock.Themes.Type2Hybrid)
+				// Tier 2: Compressed .vstheme.gz DictionaryTheme palettes (AvalonDox.Themes.Type2Hybrid)
 				new ThemeOption("Vs2013Dark", "VS 2013 Dark", "Type2Hybrid", () => new Vs2013DarkTheme()),
 				new ThemeOption("Vs2013Blue", "VS 2013 Blue", "Type2Hybrid", () => new Vs2013BlueTheme()),
 				new ThemeOption("Vs2013Light", "VS 2013 Light", "Type2Hybrid", () => new Vs2013LightTheme()),
 
-				// Tier 3: Modern VsTheme (.vstheme + pure-C# VS2026 JSON color overrides, AvalonDock.Themes.Type3New)
+				// Tier 3: Modern VsTheme (.vstheme + pure-C# VS2026 JSON color overrides, AvalonDox.Themes.Type3New)
 				new ThemeOption("VS2015Dark", "VS 2015 Dark", "Type3New", () => new VS2015DarkTheme()),
 				new ThemeOption("VS2015Blue", "VS 2015 Blue", "Type3New", () => new VS2015BlueTheme()),
 				new ThemeOption("VS2015Light", "VS 2015 Light", "Type3New", () => new VS2015LightTheme()),

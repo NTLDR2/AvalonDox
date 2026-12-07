@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
-    Admin-only test runner for AvalonDock v5 (Unit/STA + Interactive FlaUI UIA3 Desktop Suites).
+    Admin-only test runner for AvalonDox v5 (Unit/STA + Interactive FlaUI UIA3 Desktop Suites).
 
 .DESCRIPTION
-    Executes the full AvalonDock v5 automated test suite in an
+    Executes the full AvalonDox v5 automated test suite in an
     elevated Administrator Windows PowerShell session:
       1. Unit, Serializer, MVVM, DI & Hosted STA Suite (Category!=FlaUI)
-      2. Interactive FlaUI Desktop Suite - ToggleDock / AvalonDockCodeApp.exe (24 tests)
+      2. Interactive FlaUI Desktop Suite - ToggleDock / AvalonDoxCodeApp.exe (24 tests)
       3. Interactive FlaUI Desktop Suite - Classic DockingManager / TestApp.exe (68 tests)
 
     Why Administrator privileges are required:
@@ -15,8 +15,8 @@
       mouse/keyboard events while an elevated window holds focus or from inside a restricted shell.
       Running elevated at High Integrity mirrors GitHub Actions (windows-latest) 1-for-1.
 
-    Additionally, this script explicitly pins AVALONDOCK_TOGGLE_TESTAPP_PATH and
-    AVALONDOCK_TESTAPP_PATH to bin\<Configuration>\net48\*.exe so stale bin\Debug builds never
+    Additionally, this script explicitly pins AVALONDOX_TOGGLE_TESTAPP_PATH and
+    AVALONDOX_TESTAPP_PATH to bin\<Configuration>\net48\*.exe so stale bin\Debug builds never
     hijack Release test runs.
 
 .PARAMETER Configuration
@@ -32,7 +32,7 @@
     Run only the interactive desktop FlaUI UIA3 suites (ToggleDock + Classic DockingManager).
 
 .PARAMETER ToggleDockOnly
-    Run only the ToggleDockingManager FlaUI suite against AvalonDockCodeApp.exe (24 tests).
+    Run only the ToggleDockingManager FlaUI suite against AvalonDoxCodeApp.exe (24 tests).
 
 .PARAMETER ClassicFlaUIOnly
     Run only the classic DockingManager FlaUI suite against TestApp.exe (68 tests).
@@ -161,7 +161,7 @@ function Read-TrxSummary {
                 $stackLine = ''
                 if ($null -ne $stackNode -and -not [string]::IsNullOrWhiteSpace($stackNode.InnerText)) {
                     $lines = $stackNode.InnerText -split '\r?\n'
-                    $match = $lines | Where-Object { $_ -match 'AvalonDockTest' } | Select-Object -First 1
+                    $match = $lines | Where-Object { $_ -match 'AvalonDoxTest' } | Select-Object -First 1
                     if ($null -ne $match) {
                         $stackLine = $match.Trim()
                     }
@@ -305,7 +305,7 @@ $ResultsDir = Join-Path $RepoRoot 'TestResults'
 if ($ReportOnly) {
     $candidates = @(
         @{ Name = 'Phase 1: Unit, Serializer, MVVM, DI & Hosted STA (Category!=FlaUI)'; File = 'admin-unit-results.trx' },
-        @{ Name = 'Phase 2: FlaUI ToggleDock Suite - AvalonDockCodeApp.exe (24 tests)'; File = 'admin-flaui-toggledock.trx' },
+        @{ Name = 'Phase 2: FlaUI ToggleDock Suite - AvalonDoxCodeApp.exe (24 tests)'; File = 'admin-flaui-toggledock.trx' },
         @{ Name = 'Phase 3: FlaUI Classic Suite - TestApp.exe (68 tests)';              File = 'admin-flaui-classic.trx' },
         @{ Name = 'Custom Filter Run';                                                  File = 'admin-custom-filter.trx' }
     )
@@ -434,17 +434,17 @@ elseif (-not [string]::IsNullOrWhiteSpace($Filter)) {
 
 $runsInteractiveFlaUI = ($runToggleDock -or $runClassic -or $runCustom)
 
-$SlnPath    = Join-Path $RepoRoot 'source\AvalonDock.sln'
-$TestProj   = Join-Path $RepoRoot 'source\AutomationTest\AvalonDockTest\AvalonDockTest.csproj'
-$CodeAppExe = Join-Path $RepoRoot "source\AvalonDockCodeApp\bin\$Configuration\net48\AvalonDockCodeApp.exe"
+$SlnPath    = Join-Path $RepoRoot 'source\AvalonDox.sln'
+$TestProj   = Join-Path $RepoRoot 'source\AutomationTest\AvalonDoxTest\AvalonDoxTest.csproj'
+$CodeAppExe = Join-Path $RepoRoot "source\AvalonDoxCodeApp\bin\$Configuration\net48\AvalonDoxCodeApp.exe"
 $TestAppExe = Join-Path $RepoRoot "source\TestApp\bin\$Configuration\net48\TestApp.exe"
-$TestDll    = Join-Path $RepoRoot "source\AutomationTest\AvalonDockTest\bin\$Configuration\net48\AvalonDockTest.dll"
+$TestDll    = Join-Path $RepoRoot "source\AutomationTest\AvalonDoxTest\bin\$Configuration\net48\AvalonDoxTest.dll"
 
-$prevTestAppEnv       = $env:AVALONDOCK_TESTAPP_PATH
-$prevToggleTestAppEnv = $env:AVALONDOCK_TOGGLE_TESTAPP_PATH
+$prevTestAppEnv       = $env:AVALONDOX_TESTAPP_PATH
+$prevToggleTestAppEnv = $env:AVALONDOX_TOGGLE_TESTAPP_PATH
 
 function Stop-OrphanTargetProcesses {
-    $orphans = @(Get-Process -Name 'TestApp', 'AvalonDockCodeApp' -ErrorAction SilentlyContinue)
+    $orphans = @(Get-Process -Name 'TestApp', 'AvalonDoxCodeApp' -ErrorAction SilentlyContinue)
     if ($orphans.Count -gt 0) {
         foreach ($proc in $orphans) {
             Write-Host "[CLEANUP] Stopping lingering process $($proc.ProcessName) (PID $($proc.Id))..." -ForegroundColor DarkYellow
@@ -506,7 +506,7 @@ $overallStopwatch = [Diagnostics.Stopwatch]::StartNew()
 $phaseResults = New-Object 'System.Collections.Generic.List[psobject]'
 
 try {
-    Write-Banner -Title "AvalonDock v5 Admin Test Runner ($Configuration)" -Color Green
+    Write-Banner -Title "AvalonDox v5 Admin Test Runner ($Configuration)" -Color Green
     Write-Host "  Repository Root : $RepoRoot" -ForegroundColor Gray
     Write-Host "  Integrity Level : Administrator (High Integrity)" -ForegroundColor Green
 
@@ -546,7 +546,7 @@ try {
 
     if ($runsInteractiveFlaUI) {
         if (($runToggleDock -or $runCustom) -and -not (Test-Path -LiteralPath $CodeAppExe)) {
-            Write-Host "[ERROR] AvalonDockCodeApp binary not found: $CodeAppExe" -ForegroundColor Red
+            Write-Host "[ERROR] AvalonDoxCodeApp binary not found: $CodeAppExe" -ForegroundColor Red
             exit 1
         }
         if (($runClassic -or $runCustom) -and -not (Test-Path -LiteralPath $TestAppExe)) {
@@ -555,10 +555,10 @@ try {
         }
 
         # Pin exact configuration binaries so FlaUITestBase never falls back to stale bin\Debug builds
-        $env:AVALONDOCK_TOGGLE_TESTAPP_PATH = (Resolve-Path -LiteralPath $CodeAppExe).Path
-        $env:AVALONDOCK_TESTAPP_PATH        = (Resolve-Path -LiteralPath $TestAppExe).Path
-        Write-Host "  ToggleDock Exe  : $env:AVALONDOCK_TOGGLE_TESTAPP_PATH" -ForegroundColor Gray
-        Write-Host "  Classic Exe     : $env:AVALONDOCK_TESTAPP_PATH" -ForegroundColor Gray
+        $env:AVALONDOX_TOGGLE_TESTAPP_PATH = (Resolve-Path -LiteralPath $CodeAppExe).Path
+        $env:AVALONDOX_TESTAPP_PATH        = (Resolve-Path -LiteralPath $TestAppExe).Path
+        Write-Host "  ToggleDock Exe  : $env:AVALONDOX_TOGGLE_TESTAPP_PATH" -ForegroundColor Gray
+        Write-Host "  Classic Exe     : $env:AVALONDOX_TESTAPP_PATH" -ForegroundColor Gray
     }
 
     # -----------------------------------------------------------------------
@@ -591,7 +591,7 @@ try {
     # -----------------------------------------------------------------------
     if ($runToggleDock) {
         $res = Invoke-TestPhase `
-            -PhaseName 'Phase 2: FlaUI ToggleDock Suite - AvalonDockCodeApp.exe (24 tests)' `
+            -PhaseName 'Phase 2: FlaUI ToggleDock Suite - AvalonDoxCodeApp.exe (24 tests)' `
             -FilterExpr 'Category=FlaUI&Category=ToggleDock' `
             -TrxFileName 'admin-flaui-toggledock.trx' `
             -Net48Explicit
@@ -664,7 +664,7 @@ try {
 }
 finally {
     Stop-OrphanTargetProcesses
-    $env:AVALONDOCK_TESTAPP_PATH        = $prevTestAppEnv
-    $env:AVALONDOCK_TOGGLE_TESTAPP_PATH = $prevToggleTestAppEnv
+    $env:AVALONDOX_TESTAPP_PATH        = $prevTestAppEnv
+    $env:AVALONDOX_TOGGLE_TESTAPP_PATH = $prevToggleTestAppEnv
     Pop-Location
 }

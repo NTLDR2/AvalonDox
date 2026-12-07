@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<!--
-		ExperimentalTestApp - reference sample for AvalonDock v5 (classic DockingManager, DockLayout + IDockLayoutService)
+		ExperimentalTestApp - reference sample for AvalonDox v5 (classic DockingManager, DockLayout + IDockLayoutService)
 		hosted by Caliburn.Micro 6.0.15-beta (SimpleContainer). See README.md for a file-by-file guide.
 	-->
 	<PropertyGroup>
@@ -26,13 +26,13 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\Components\AvalonDock\AvalonDock.csproj" />
-		<ProjectReference Include="..\Components\AvalonDock.Core\AvalonDock.Core.csproj" />
-		<ProjectReference Include="..\Components\AvalonDock.Mvvm\AvalonDock.Mvvm.csproj" />
-		<ProjectReference Include="..\Components\AvalonDock.Serializer.Xml\AvalonDock.Serializer.Xml.csproj" />
-		<ProjectReference Include="..\Components\AvalonDock.Themes.Type1Legacy\AvalonDock.Themes.Type1Legacy.csproj" />
-		<ProjectReference Include="..\Components\AvalonDock.Themes.Type2Hybrid\AvalonDock.Themes.Type2Hybrid.csproj" />
-		<ProjectReference Include="..\Components\AvalonDock.Themes.Type3New\AvalonDock.Themes.Type3New.csproj" />
+		<ProjectReference Include="..\Components\AvalonDox\AvalonDox.csproj" />
+		<ProjectReference Include="..\Components\AvalonDox.Core\AvalonDox.Core.csproj" />
+		<ProjectReference Include="..\Components\AvalonDox.Mvvm\AvalonDox.Mvvm.csproj" />
+		<ProjectReference Include="..\Components\AvalonDox.Serializer.Xml\AvalonDox.Serializer.Xml.csproj" />
+		<ProjectReference Include="..\Components\AvalonDox.Themes.Type1Legacy\AvalonDox.Themes.Type1Legacy.csproj" />
+		<ProjectReference Include="..\Components\AvalonDox.Themes.Type2Hybrid\AvalonDox.Themes.Type2Hybrid.csproj" />
+		<ProjectReference Include="..\Components\AvalonDox.Themes.Type3New\AvalonDox.Themes.Type3New.csproj" />
 	</ItemGroup>
 
 </Project>

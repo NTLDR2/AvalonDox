@@ -4,13 +4,13 @@ using System.ComponentModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Threading;
-using AvalonDock.Layout;
+using AvalonDox.Layout;
 
-namespace AvalonDock.FrameWorklessMVVMTestApp.Services
+namespace AvalonDox.FrameWorklessMVVMTestApp.Services
 {
 	/// <summary>
 	/// Keeps <see cref="ToolViewModel.IsVisible"/> and the effective visibility of its matching
-	/// <see cref="LayoutAnchorable"/> synchronized in both directions using pure WPF / AvalonDock events
+	/// <see cref="LayoutAnchorable"/> synchronized in both directions using pure WPF / AvalonDox events
 	/// (zero external behavior packages).
 	/// </summary>
 	/// <remarks>
@@ -20,7 +20,7 @@ namespace AvalonDock.FrameWorklessMVVMTestApp.Services
 	/// after applying the container style, shadowing any style setter binding.
 	/// </para>
 	/// <para>
-	/// Effective visibility also accounts for AvalonDock v5's standalone <c>DetachedAnchorableWindow</c> ("Window" mode),
+	/// Effective visibility also accounts for AvalonDox v5's standalone <c>DetachedAnchorableWindow</c> ("Window" mode),
 	/// where <c>DetachAnchorableToWindow</c> parks the <see cref="LayoutAnchorable"/> in <c>LayoutRoot.Hidden</c>
 	/// (<c>anchorable.IsVisible == false</c>) while setting <c>anchorable.IsDetached = true</c>.
 	/// </para>

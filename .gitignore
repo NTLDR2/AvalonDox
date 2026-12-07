@@ -27,6 +27,7 @@ tmp/
 /.vscode
 TestResults/
 nupkg/
+/artifacts/
 .nuget/
 .idea/
 

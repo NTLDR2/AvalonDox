@@ -1,4 +1,4 @@
-namespace AvalonDock.FrameWorklessMVVMTestApp.Services
+namespace AvalonDox.FrameWorklessMVVMTestApp.Services
 {
 	/// <summary>
 	/// Decouples ViewModels from modal UI dialogs when closing modified documents.

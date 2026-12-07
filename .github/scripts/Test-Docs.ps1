@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-	Lints the AvalonDock (NTLDR2 fork) documentation site under documentation/.
+	Lints the AvalonDox (NTLDR2 fork of Dirkster99/AvalonDock) documentation site under documentation/.
 
 .DESCRIPTION
 	Enforces the documentation guardrails that keep humans and AI coding agents away from
@@ -150,7 +150,8 @@ $forbidden = @(
 	@{ Msg = 'Install-Package of a Dirkster.AvalonDock* package (resolves upstream)'; Rx = 'Install-Package\s+Dirkster\.AvalonDock' },
 	@{ Msg = 'link to an upstream nuget.org package page'; Rx = 'nuget\.org/packages/Dirkster\.AvalonDock' },
 	@{ Msg = 'PackageReference / PackageVersion for Dirkster.AvalonDock* outside an allow region (use ProjectReference or the documented local feed)'; Rx = '<?Package(Reference|Version)\b[^>]*?Include\s*=\s*"Dirkster\.AvalonDock' },
-	@{ Msg = 'removed upstream XAML namespace (use https://github.com/NTLDR2/AvalonDock)'; Rx = 'xmlns:\w+\s*=\s*"https?://github\.com/Dirkster99/AvalonDock' },
+	@{ Msg = 'removed upstream XAML namespace (use https://github.com/NTLDR2/AvalonDox)'; Rx = 'xmlns:\w+\s*=\s*"https?://github\.com/Dirkster99/AvalonDock' },
+	@{ Msg = 'pre-rebrand XAML namespace (use https://github.com/NTLDR2/AvalonDox)'; Rx = 'xmlns:\w+\s*=\s*"https?://github\.com/NTLDR2/AvalonDock\b' },
 	@{ Msg = 'adding Microsoft.Extensions.* via CLI floats the version (pin [2.1.1] in the csproj instead)'; Rx = '(' + $cliAdd + '|Install-Package\s+)Microsoft\.Extensions\.' },
 	@{ Msg = '"2.1.1+" misstates the exact [2.1.1] pin'; Rx = '2\.1\.1\+' },
 	@{ Msg = '"floor" / "minimum" / ">=" misstates the exact [2.1.1] pin'; Rx = '(floor[^.\r\n]{0,40}2\.1\.1|2\.1\.1`?\s+floor|(minimum|at\s+least|>=|\u2265)\s*`?2\.1\.1|2\.1\.1`?\s+or\s+(later|newer|higher|above))' },
@@ -162,10 +163,12 @@ $forbidden = @(
 # Removed v4 / upstream-only APIs. Checked only inside code fences (prose may name them when explaining
 # a migration); wrap a deliberate v4 "Before" snippet in a docs-lint allow region. Case-sensitive.
 $forbiddenInCode = @(
-	@{ Msg = 'removed namespace AvalonDock.Layout.Serialization (use AvalonDock.Serializer.Xml + AvalonDock.Core)'; Rx = 'AvalonDock\.Layout\.Serialization' },
-	@{ Msg = 'removed upstream theme assembly or namespace (use AvalonDock.Themes.Type1Legacy / Type2Hybrid / Type3New)'; Rx = 'AvalonDock\.Themes\.(VS2013|VS2010|Arc|Aero|Expression|Metro|VS)\b(?![\w.])|/AvalonDock\.Themes\.(VS2013|VS2010|Arc|Aero|Expression|Metro|VS);component' },
+	@{ Msg = 'removed namespace AvalonDock.Layout.Serialization (use AvalonDox.Serializer.Xml + AvalonDox.Core)'; Rx = 'AvalonDock\.Layout\.Serialization' },
+	@{ Msg = 'legacy AvalonDock C# namespace in code fence (use AvalonDox* or wrap deliberate migration "Before" snippet in docs-lint:allow)'; Rx = '\b(using|namespace)\s+AvalonDock(\.|;|\s|$)' },
+	@{ Msg = 'legacy AvalonDock pack URI or clr-namespace in code fence (use AvalonDox*)'; Rx = '(/AvalonDock(\.Themes\.\w+)?;component|clr-namespace:AvalonDock\b)' },
+	@{ Msg = 'removed upstream theme assembly or namespace (use AvalonDox.Themes.Type1Legacy / Type2Hybrid / Type3New)'; Rx = 'AvalonDox?\.Themes\.(VS2013|VS2010|Arc|Aero|Expression|Metro|VS)\b(?![\w.])|/AvalonDox?\.Themes\.(VS2013|VS2010|Arc|Aero|Expression|Metro|VS);component' },
 	@{ Msg = 'removed theme class (VS2010Theme is VisualStudio2010BlueTheme; the Arc themes were removed)'; Rx = '\b(VS2010Theme|ArcDarkTheme|ArcLightTheme)\b' },
-	@{ Msg = 'removed upstream package Serializer.Json / Mvvm.CommunityToolkit'; Rx = 'AvalonDock\.(Serializer\.Json|Mvvm\.CommunityToolkit)' },
+	@{ Msg = 'removed upstream package Serializer.Json / Mvvm.CommunityToolkit'; Rx = 'AvalonDox?\.(Serializer\.Json|Mvvm\.CommunityToolkit)' },
 	@{ Msg = 'obsolete Caliburn.Micro 6 lifecycle hook (override OnInitializedAsync / OnActivatedAsync instead)'; Rx = '\b(OnInitializeAsync|OnActivateAsync)\b' },
 	@{ Msg = 'obsolete single-argument EventAggregator.Subscribe(subscriber) extension (use SubscribeOnUIThread, SubscribeOnPublishedThread, or SubscribeOnBackgroundThread)'; Rx = '\.Subscribe\s*\(\s*[^,)]+\s*\)' },
 	@{ Msg = 'legacy synchronous Caliburn.Micro 3.x / removed API (use the *Async equivalent in Caliburn.Micro 6+)'; Rx = '\b(DisplayRootViewFor\s*(<|\()|OnInitialize\s*\(|OnActivate\s*\(|OnDeactivate\s*\(|ActivateItem\s*\(|DeactivateItem\s*\(|CloseItem\s*\(|TryActivate\s*\(|TryDeactivate\s*\(|CanClose\s*\(\s*Action|TryClose\s*\(|NotifyOfPropertyChange\s*\(\s*\(\s*\)\s*=>|PublishOnUIThread\s*\(|PublishOnBackgroundThread\s*\(|PublishOnCurrentThread\s*\(|IHandleWithTask\b|IHandleWithCoroutine\b|UriFor\s*<)|(?i)windowmanager\.(ShowDialog|ShowWindow|ShowPopup)\s*\(' },
@@ -338,6 +341,9 @@ foreach ($page in $pages) {
 					if ($missing) {
 						Write-Finding warning 'XMLNS' $path $fenceStart ("XAML fence uses undeclared prefix(es): {0}" -f ($missing -join ', '))
 					}
+					if (-not $inAllow -and [regex]::IsMatch($body, '(?m)^\s*</?(DockingManager|ToggleDockingManager)(\b|\.)')) {
+						Write-Finding error 'FORBIDDEN' $path $fenceStart 'unprefixed <DockingManager> / <ToggleDockingManager> in XAML fence (default WPF presentation xmlns is not mapped; use avalonDox: prefix)'
+					}
 				}
 			}
 			continue
@@ -405,7 +411,7 @@ foreach ($page in $pages) {
 			}
 			foreach ($sm in $srcSpans) {
 				$relSrc = $sm.Groups[1].Value
-				if ($relSrc -notmatch '^source/(Components/|AvalonDock\.Components\.slnf$|Directory\.Build\.(props|targets)$)') {
+				if ($relSrc -notmatch '^source/(Components/|AvalonDox\.Components\.slnf$|Directory\.Build\.(props|targets)$)') {
 					Write-Finding error 'SOURCE-PATH' $path $ln ("**Source:** path must point to source/Components/* or shipped build files (found '{0}')" -f $relSrc)
 				}
 				elseif (-not (Test-Path -LiteralPath (Join-Path $RepoRoot $relSrc) -PathType Leaf)) {

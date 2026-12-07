@@ -8,7 +8,7 @@ updates:
     labels:
       - dependencies
     ignore:
-      # NUnit 4.4+ needs a newer C# compiler than the .NET 8 SDK provides (see AvalonDockTest.csproj).
+      # NUnit 4.4+ needs a newer C# compiler than the .NET 8 SDK provides (see AvalonDoxTest.csproj).
       - dependency-name: "NUnit"
         versions: [">=4.4.0"]
       # Locked at 2.1.1: highest non-deprecated release with zero Microsoft OOB BCL dependencies on netstandard2.0/net48

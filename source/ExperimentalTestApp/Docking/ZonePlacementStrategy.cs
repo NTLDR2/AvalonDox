@@ -1,8 +1,8 @@
 using System;
 using System.Linq;
-using AvalonDock;
-using AvalonDock.Core;
-using AvalonDock.Layout;
+using AvalonDox;
+using AvalonDox.Core;
+using AvalonDox.Layout;
 
 namespace ExperimentalTestApp.Docking
 {
@@ -14,7 +14,7 @@ namespace ExperimentalTestApp.Docking
 	/// <para>Assigning a strategy in XAML also stops <see cref="DockingManager"/> from installing its default
 	/// <c>DockAlignmentStrategy</c> for <c>DockLayout</c>. That strategy only knows the side (left/right/bottom) and falls back
 	/// to auto-hide groups when no docked pane is visible on that side yet, which is the case for an empty start-up layout.</para>
-	/// <para>Fallbacks: another <c>Zone_*</c> pane on the same side, then AvalonDock's default placement.</para>
+	/// <para>Fallbacks: another <c>Zone_*</c> pane on the same side, then AvalonDox's default placement.</para>
 	/// </remarks>
 	public sealed class ZonePlacementStrategy : ILayoutUpdateStrategy
 	{
@@ -34,7 +34,7 @@ namespace ExperimentalTestApp.Docking
 			if (layout == null || !(anchorableToShow?.Content is IToolbox toolbox))
 				return false;
 
-			// AvalonDock is inserting into a floating window: let it.
+			// AvalonDox is inserting into a floating window: let it.
 			if (destinationContainer?.FindParent<LayoutFloatingWindow>() != null)
 				return false;
 
@@ -66,7 +66,7 @@ namespace ExperimentalTestApp.Docking
 		/// <inheritdoc/>
 		public void AfterInsertDocument(LayoutRoot layout, LayoutDocument anchorableShown)
 		{
-			// Documents use AvalonDock's default placement (the last focused document pane).
+			// Documents use AvalonDox's default placement (the last focused document pane).
 		}
 	}
 }

@@ -1,4 +1,4 @@
-// BOILERPLATE - application-owned glue bridging Caliburn.Micro and AvalonDock.Core (no separate BCIL package ships; Phase 3 in ROADMAP.md is cancelled).
+// BOILERPLATE - application-owned glue bridging Caliburn.Micro and AvalonDox.Core (no separate BCIL package ships; Phase 3 in ROADMAP.md is cancelled).
 // Sample-internal; not a supported NuGet API. Copy and adapt directly in your host application.
 using System;
 using System.Collections;
@@ -8,13 +8,13 @@ using System.ComponentModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AvalonDock.Core;
+using AvalonDox.Core;
 using Caliburn.Micro;
 
 namespace ExperimentalTestApp.Boilerplate
 {
 	/// <summary>
-	/// A Caliburn.Micro <c>Conductor&lt;T&gt;.Collection.OneActive</c> whose documents live in an AvalonDock
+	/// A Caliburn.Micro <c>Conductor&lt;T&gt;.Collection.OneActive</c> whose documents live in an AvalonDox
 	/// <see cref="IDockLayoutService"/> layout.
 	/// </summary>
 	/// <typeparam name="T">The document screen type.</typeparam>
@@ -25,13 +25,13 @@ namespace ExperimentalTestApp.Boilerplate
 	/// Nothing else mutates <see cref="IDock.VisibleDockables"/>. <c>LayoutSyncBridge</c> turns those changes into its
 	/// <c>DocumentsSource</c>; removing a document there drops its tab silently (no <c>DocumentClosing</c>).</item>
 	/// <item><b>Active document.</b> <see cref="ConductorBaseWithActiveItem{T}.ActiveItem"/> is pushed to
-	/// <see cref="IDockLayoutService.ActiveDockable"/>; AvalonDock focus arriving through <see cref="IRootDock.ActiveDockable"/>
+	/// <see cref="IDockLayoutService.ActiveDockable"/>; AvalonDox focus arriving through <see cref="IRootDock.ActiveDockable"/>
 	/// activates the matching document. Toolboxes and <see langword="null"/> never enter <c>Items</c>. Do not bind
 	/// <c>DockingManager.ActiveContent</c> in XAML: with <c>DockLayout</c> the bridge owns it.</item>
 	/// <item><b>Focus flag.</b> <see cref="IDockable.IsActive"/> / <see cref="IDockable.OnSelected"/> follow
 	/// <see cref="IRootDock.ActiveDockable"/> for documents and toolboxes alike.</item>
 	/// <item><b>Closing.</b> Always through Caliburn.Micro (<c>CloseItemAsync</c> / <c>TryCloseAsync</c> / <see cref="CloseAllDocumentsAsync"/>)
-	/// so <see cref="Screen.CanCloseAsync"/> can veto. <c>Docking/DocumentCloseBehavior</c> routes AvalonDock's tab close here.</item>
+	/// so <see cref="Screen.CanCloseAsync"/> can veto. <c>Docking/DocumentCloseBehavior</c> routes AvalonDox's tab close here.</item>
 	/// </list>
 	/// </remarks>
 	public abstract class DockLayoutConductor<T> : Conductor<T>.Collection.OneActive
@@ -46,7 +46,7 @@ namespace ExperimentalTestApp.Boilerplate
 		/// <summary>
 		/// Initializes a new instance of the <see cref="DockLayoutConductor{T}"/> class.
 		/// </summary>
-		/// <param name="layoutService">The AvalonDock layout service whose document dock hosts the conducted items.</param>
+		/// <param name="layoutService">The AvalonDox layout service whose document dock hosts the conducted items.</param>
 		protected DockLayoutConductor(IDockLayoutService layoutService)
 		{
 			_layoutService = layoutService ?? throw new ArgumentNullException(nameof(layoutService));
@@ -61,12 +61,12 @@ namespace ExperimentalTestApp.Boilerplate
 		}
 
 		/// <summary>
-		/// Gets the AvalonDock layout tree. Bind <c>DockingManager.DockLayout</c> to this property.
+		/// Gets the AvalonDox layout tree. Bind <c>DockingManager.DockLayout</c> to this property.
 		/// </summary>
 		public IRootDock DockLayout => _layoutService.Layout;
 
 		/// <summary>
-		/// Gets the AvalonDock layout service.
+		/// Gets the AvalonDox layout service.
 		/// </summary>
 		protected IDockLayoutService LayoutService => _layoutService;
 
@@ -105,7 +105,7 @@ namespace ExperimentalTestApp.Boilerplate
 		/// <summary>
 		/// Adds a document to <c>Items</c> (and therefore to the layout) without activating it.
 		/// </summary>
-		/// <remarks>Used while a saved layout is being restored, before AvalonDock decides which document is active.</remarks>
+		/// <remarks>Used while a saved layout is being restored, before AvalonDox decides which document is active.</remarks>
 		/// <param name="document">The document to adopt.</param>
 		public void Adopt(T document)
 		{
@@ -171,7 +171,7 @@ namespace ExperimentalTestApp.Boilerplate
 					AddToLayout(Items.ToList());
 					break;
 				default:
-					// Move: document order inside the AvalonDock pane is owned by the user, not by Items.
+					// Move: document order inside the AvalonDox pane is owned by the user, not by Items.
 					break;
 			}
 		}

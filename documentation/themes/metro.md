@@ -11,19 +11,19 @@ description: "Clean, flat Metro light theme with crisp borders and sky-blue acce
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
-> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
-> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
-> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+> - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDox.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in `AvalonDox`:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is `VisualStudio2010BlueTheme`.
 
 <!-- fork-guardrails:end -->
 
-`MetroTheme` (shipped in `Dirkster.AvalonDock.Themes.Type1Legacy`) provides a clean, flat Modern UI / Windows 8 light theme with crisp single-pixel borders, generous whitespace, `#41B1E1` sky-blue accents, and full `IconSource` tab icon rendering.
+`MetroTheme` (shipped in `AvalonDox.Themes.Type1Legacy`) provides a clean, flat Modern UI / Windows 8 light theme with crisp single-pixel borders, generous whitespace, `#41B1E1` sky-blue accents, and full `IconSource` tab icon rendering.
 
 ---
 
@@ -32,15 +32,15 @@ description: "Clean, flat Metro light theme with crisp borders and sky-blue acce
 Reference the project from source (see [Installation](../getting-started/installation.md); this package is not published on nuget.org):
 
 ```xml
-<ProjectReference Include="$(AvalonDockComponents)AvalonDock.Themes.Type1Legacy\AvalonDock.Themes.Type1Legacy.csproj" />
+<ProjectReference Include="$(AvalonDoxComponents)AvalonDox.Themes.Type1Legacy\AvalonDox.Themes.Type1Legacy.csproj" />
 ```
 
 | Property | Value |
 |:---------|:------|
-| **Project** | `source/Components/AvalonDock.Themes.Type1Legacy/AvalonDock.Themes.Type1Legacy.csproj` |
-| **Package ID** | `Dirkster.AvalonDock.Themes.Type1Legacy` *(local feed only; not on nuget.org)* |
-| **Assembly** | `AvalonDock.Themes.Type1Legacy` |
-| **CLR Namespace** | `AvalonDock.Themes.Type1Legacy` |
+| **Project** | `source/Components/AvalonDox.Themes.Type1Legacy/AvalonDox.Themes.Type1Legacy.csproj` |
+| **Package ID** | `AvalonDox.Themes.Type1Legacy` *(local feed only; not on nuget.org)* |
+| **Assembly** | `AvalonDox.Themes.Type1Legacy` |
+| **CLR Namespace** | `AvalonDox.Themes.Type1Legacy` |
 | **Theme Class** | `MetroTheme` |
 | **Default `Theme.Name`** | `Metro` |
 | **Document Tab Icons** | Supported (`IconSource` displayed directly in tab headers) |
@@ -55,23 +55,23 @@ Reference the project from source (see [Installation](../getting-started/install
 <Window x:Class="MyApp.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock">
+        xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox">
 
-    <avalonDock:DockingManager x:Name="dockManager">
-        <avalonDock:DockingManager.Theme>
-            <avalonDock:MetroTheme />
-        </avalonDock:DockingManager.Theme>
+    <avalonDox:DockingManager x:Name="dockManager">
+        <avalonDox:DockingManager.Theme>
+            <avalonDox:MetroTheme />
+        </avalonDox:DockingManager.Theme>
 
         <!-- Layout -->
-    </avalonDock:DockingManager>
+    </avalonDox:DockingManager>
 </Window>
 ```
 
 ### Code-Behind
 
 ```csharp
-using AvalonDock;
-using AvalonDock.Themes.Type1Legacy;
+using AvalonDox;
+using AvalonDox.Themes.Type1Legacy;
 
 namespace MyApp
 {
@@ -89,21 +89,21 @@ namespace MyApp
 
 ## Pack URIs & Compact 7-Brush Palette
 
-**Source:** `source/Components/AvalonDock.Themes.Type1Legacy/MetroTheme.cs`, `source/Components/AvalonDock.Themes.Type1Legacy/Themes/Metro/Brushes.xaml`, `source/Components/AvalonDock.Themes.Type1Legacy/Themes/Metro/Theme.xaml`
+**Source:** `source/Components/AvalonDox.Themes.Type1Legacy/MetroTheme.cs`, `source/Components/AvalonDox.Themes.Type1Legacy/Themes/Metro/Brushes.xaml`, `source/Components/AvalonDox.Themes.Type1Legacy/Themes/Metro/Theme.xaml`
 
-`MetroTheme` uses one of the simplest brush dictionaries in AvalonDock—just seven `SolidColorBrush` keys in `/AvalonDock.Themes.Type1Legacy;component/Themes/Metro/Brushes.xaml`—making it straightforward to re-accent in a custom XAML `ResourceDictionary`:
+`MetroTheme` uses one of the simplest brush dictionaries in AvalonDox—just seven `SolidColorBrush` keys in `/AvalonDox.Themes.Type1Legacy;component/Themes/Metro/Brushes.xaml`—making it straightforward to re-accent in a custom XAML `ResourceDictionary`:
 
 | Resource Key (`x:Key`) | Default Color | Role |
 |:-----------------------|:--------------|:-----|
-| `AvalonDock_ThemeMetro_BaseColor1` | `White` (`#FFFFFFFF`) | Primary surface background |
-| `AvalonDock_ThemeMetro_BaseColor2` | `Black` (`#FF000000`) | Primary foreground text |
-| `AvalonDock_ThemeMetro_BaseColor3` | `#41B1E1` | Primary accent (active headers, tabs, highlights) |
-| `AvalonDock_ThemeMetro_BaseColor4` | `#5EA1C0` | Secondary accent / hover border |
-| `AvalonDock_ThemeMetro_BaseColor5` | `#333333` | Inactive tab and caption text |
-| `AvalonDock_ThemeMetro_BaseColor6` | `#8C8E94` | Floating window border |
-| `AvalonDock_ThemeMetro_BaseColor7` | `#EEEEEE` | Splitter (`LayoutGridResizerControl`), `NavigatorWindow` list surface, and `ToggleDockButton` checked/hover fill |
+| `AvalonDox_ThemeMetro_BaseColor1` | `White` (`#FFFFFFFF`) | Primary surface background |
+| `AvalonDox_ThemeMetro_BaseColor2` | `Black` (`#FF000000`) | Primary foreground text |
+| `AvalonDox_ThemeMetro_BaseColor3` | `#41B1E1` | Primary accent (active headers, tabs, highlights) |
+| `AvalonDox_ThemeMetro_BaseColor4` | `#5EA1C0` | Secondary accent / hover border |
+| `AvalonDox_ThemeMetro_BaseColor5` | `#333333` | Inactive tab and caption text |
+| `AvalonDox_ThemeMetro_BaseColor6` | `#8C8E94` | Floating window border |
+| `AvalonDox_ThemeMetro_BaseColor7` | `#EEEEEE` | Splitter (`LayoutGridResizerControl`), `NavigatorWindow` list surface, and `ToggleDockButton` checked/hover fill |
 
-To override the `#41B1E1` accent, merge `/AvalonDock.Themes.Type1Legacy;component/Themes/Metro/Theme.xaml` into `Themes/TealMetroTheme.xaml` (Build Action `Page`), redefine `AvalonDock_ThemeMetro_BaseColor3` and `AvalonDock_ThemeMetro_BaseColor4` with `po:Freeze="True"`, and return that pack URI from a `Theme` subclass:
+To override the `#41B1E1` accent, merge `/AvalonDox.Themes.Type1Legacy;component/Themes/Metro/Theme.xaml` into `Themes/TealMetroTheme.xaml` (Build Action `Page`), redefine `AvalonDox_ThemeMetro_BaseColor3` and `AvalonDox_ThemeMetro_BaseColor4` with `po:Freeze="True"`, and return that pack URI from a `Theme` subclass:
 
 ```xml
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -113,17 +113,17 @@ To override the `#41B1E1` accent, merge `/AvalonDock.Themes.Type1Legacy;componen
                     mc:Ignorable="po">
 
     <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/AvalonDock.Themes.Type1Legacy;component/Themes/Metro/Theme.xaml" />
+        <ResourceDictionary Source="/AvalonDox.Themes.Type1Legacy;component/Themes/Metro/Theme.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
-    <SolidColorBrush x:Key="AvalonDock_ThemeMetro_BaseColor3" Color="#FF0D9488" po:Freeze="True" />
-    <SolidColorBrush x:Key="AvalonDock_ThemeMetro_BaseColor4" Color="#FF14B8A6" po:Freeze="True" />
+    <SolidColorBrush x:Key="AvalonDox_ThemeMetro_BaseColor3" Color="#FF0D9488" po:Freeze="True" />
+    <SolidColorBrush x:Key="AvalonDox_ThemeMetro_BaseColor4" Color="#FF14B8A6" po:Freeze="True" />
 </ResourceDictionary>
 ```
 
 ```csharp
 using System;
-using AvalonDock.Themes;
+using AvalonDox.Themes;
 
 namespace MyApp.Themes
 {

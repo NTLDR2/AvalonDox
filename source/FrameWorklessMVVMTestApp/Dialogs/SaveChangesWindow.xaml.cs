@@ -1,7 +1,7 @@
 using System.Windows;
-using AvalonDock.FrameWorklessMVVMTestApp.Services;
+using AvalonDox.FrameWorklessMVVMTestApp.Services;
 
-namespace AvalonDock.FrameWorklessMVVMTestApp.Dialogs
+namespace AvalonDox.FrameWorklessMVVMTestApp.Dialogs
 {
 	/// <summary>
 	/// System-default modal confirmation dialog asking whether to save, discard, or cancel closing a modified document.

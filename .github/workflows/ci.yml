@@ -30,14 +30,14 @@ jobs:
             8.0.x
 
       - name: Restore dependencies
-        run: dotnet restore source/AvalonDock.sln
+        run: dotnet restore source/AvalonDox.sln
 
       - name: Build
-        run: dotnet build source/AvalonDock.sln --configuration Release --no-restore --warnaserror
+        run: dotnet build source/AvalonDox.sln --configuration Release --no-restore --warnaserror
 
       - name: Test (Unit Tests)
         run: >
-          dotnet test source/AvalonDock.sln
+          dotnet test source/AvalonDox.sln
           --configuration Release
           --no-build
           --filter "Category!=FlaUI"
@@ -47,7 +47,7 @@ jobs:
 
       - name: Test (FlaUI UI Tests, .NET Framework 4.8)
         run: >
-          dotnet test source/AvalonDock.sln
+          dotnet test source/AvalonDox.sln
           --configuration Release
           --no-build
           --filter "Category=FlaUI"
@@ -68,15 +68,18 @@ jobs:
         shell: bash
         run: |
           mkdir -p nupkg
-          dotnet pack source/AvalonDock.Components.slnf --configuration Release --no-build -o nupkg/
+          dotnet pack source/AvalonDox.Components.slnf --configuration Release --no-build -o nupkg/
 
           echo -e "\nCreated packages:"
-          ls -1 nupkg/*.nupkg
+          ls -1 nupkg/*.nupkg nupkg/*.snupkg
           test "$(ls -1 nupkg/*.nupkg | wc -l)" -eq 8
+          test "$(ls -1 nupkg/*.snupkg | wc -l)" -eq 8
 
       - name: Upload NuGet packages
         uses: actions/upload-artifact@v7
         with:
           name: nuget-packages
-          path: nupkg/*.nupkg
+          path: |
+            nupkg/*.nupkg
+            nupkg/*.snupkg
           retention-days: 14

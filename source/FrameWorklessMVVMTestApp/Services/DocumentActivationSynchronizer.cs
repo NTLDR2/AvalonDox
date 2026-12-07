@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
-using AvalonDock.Controls;
-using AvalonDock.Layout;
+using AvalonDox.Controls;
+using AvalonDox.Layout;
 
-namespace AvalonDock.FrameWorklessMVVMTestApp.Services
+namespace AvalonDox.FrameWorklessMVVMTestApp.Services
 {
 	/// <summary>
 	/// Pure-WPF synchronizer keeping <see cref="DockingManager"/> document tabs,

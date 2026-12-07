@@ -1,16 +1,16 @@
 # AGENTS.md — `FrameWorklessMVVMTestApp` Scoped AI Coding Guide
 
-Scoped architectural rules, activation gate, and anti-hallucination guardrails for **`source/FrameWorklessMVVMTestApp/`** (`net48` WPF, **AvalonDock 5.1.0**, **100% pure .NET BCL**, **zero MVVM frameworks**, **zero `System.Text.Json`**).
+Scoped architectural rules, activation gate, and anti-hallucination guardrails for **`source/FrameWorklessMVVMTestApp/`** (`net48` WPF, **AvalonDox 5.1.0**, **100% pure .NET BCL**, **zero MVVM frameworks**, **zero `System.Text.Json`**).
 
 > [!CAUTION]
 > **STRICT AI AGENT ACTIVATION GATE — READ BEFORE READING OR APPLYING THIS FOLDER:**  
 > Code and documentation in `source/FrameWorklessMVVMTestApp/` **MUST ONLY** be used by AI coding agents if and only if the user **explicitly prompts or instructs** the AI agent to:  
-> 1. **Go FrameWorkless** (pure .NET BCL `INotifyPropertyChanged` + `ICommand` + WPF, without `Caliburn.Micro`, `CommunityToolkit.Mvvm`, `AvalonDock.Mvvm`, or any MVVM library), **OR**  
-> 2. **Circumvent `Caliburn.Micro`** in an existing application that uses `Caliburn.Micro` in order to implement a unique feature or fix a peculiar AvalonDock/WPF edge case.  
+> 1. **Go FrameWorkless** (pure .NET BCL `INotifyPropertyChanged` + `ICommand` + WPF, without `Caliburn.Micro`, `CommunityToolkit.Mvvm`, `AvalonDox.Mvvm`, or any MVVM library), **OR**  
+> 2. **Circumvent `Caliburn.Micro`** in an existing application that uses `Caliburn.Micro` in order to implement a unique feature or fix a peculiar AvalonDox/WPF edge case.  
 >
 > **If neither condition was explicitly requested by the user, STOP and use:**  
-> - `../AvalonDockCodeApp/`, `../ExperimentalTestApp/`, `../CaliburnDockTestApp/`, and `../../documentation/guides/caliburn-micro.md` for **Caliburn.Micro** apps, or  
-> - `../../documentation/guides/mvvm.md` for zero-dependency **`AvalonDock.Mvvm`** apps.
+> - `../AvalonDoxCodeApp/`, `../ExperimentalTestApp/`, `../CaliburnDockTestApp/`, and `../../documentation/guides/caliburn-micro.md` for **Caliburn.Micro** apps, or  
+> - `../../documentation/guides/mvvm.md` for zero-dependency **`AvalonDox.Mvvm`** apps.
 
 ---
 
@@ -28,8 +28,8 @@ When working inside `source/FrameWorklessMVVMTestApp/` (or applying its patterns
 | **Unified Document Close Pipeline (`D-04`)** | Binding `<Setter Property="CloseCommand" .../>` on `LayoutDocumentItem` *(bypasses `DockingManager.DocumentClosing`!)* or leaving `MainWindow.Closing` unguarded | Leave `LayoutItem.CloseCommand` unset; route `DockingManager.DocumentClosing` (`ConfirmCanClose` → `e.Cancel = true`) and `DocumentClosed` (`RemoveClosedDocument`) via `DocumentCloseSynchronizer`, and guard `MainWindow.Closing` via `Workspace.ConfirmCloseAllDocuments()`. |
 | **Composition & Dialog Seams (`D-20`, `D-21`, `D-23`)** | Static `Workspace.This`, `App.xaml` `StartupUri`, two-comma `pack://application:,,/` URIs, or calling `MessageBox` / `OpenFileDialog` / `SaveFileDialog` inside ViewModels | Compose `Workspace` in `App.OnStartup`, assign `MainWindow.DataContext = workspace` **before** `InitializeComponent()`, load frozen icons via 3-comma `PackIconHelper.TryLoadFrozenIcon` (`/FrameWorklessMVVMTestApp;component/...`), and inject `IFileDialogService`, `IDocumentClosePromptService`, `ILayoutPersistenceService`, and `IAboutDialogService`. |
 | **File Save & Dirty State (`D-06`–`D-10`)** | `dlg.SafeFileName`, mutating `FilePath` before `File.WriteAllText` *(clobbers `Save As` buffer!)*, or clearing `ActiveDocument.IsDirty` instead of `fileToSave.IsDirty` | Return full `dlg.FileName` (`RestoreDirectory = true`), write `File.WriteAllText` **before** calling `fileToSave.ApplySavedPath(normalizedPath)`, clear `IsDirty` on `fileToSave`, and keep `Title = FileName` (`*` dirty suffix) dynamic. |
-| **XML Layout Persistence (`D-12`–`D-15`, `D-22`)** | Cargo-cult `args.Content = args.Content;`, saving in `Window.Unloaded` *(after floating/detached teardown)*, or writing relative `./AvalonDock.Layout.config` files | Use `WpfLayoutPersistenceService` under `%LOCALAPPDATA%\AvalonDock\FrameWorklessMVVMTestApp\`, save in `MainWindow.Closing`, capture a `MemoryStream` startup snapshot for `ResetLayout()`, resolve by `ContentId` (`UnresolvedContentHandling.Remove`), and call `ReattachMissingOpenDocuments()` so unsaved buffers are never orphaned. |
-| **XAML Namespace & Themes (`D-16`, `D-17`)** | `https://github.com/Dirkster99/AvalonDock`, unprefixed `<DockingManager>`, eager theme instantiation, or `Tuple<string, Theme>` | Use `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`, `IgnoreTabControlKeyBindings="True"`, `AllowFloatingWindows="True"`, `AllowDetachedWindows="True"`, and `ThemeOption.CreateBuiltInCatalog()` (all 18 themes, lazy cached, `VisualStudio2010BlueTheme` default). |
+| **XML Layout Persistence (`D-12`–`D-15`, `D-22`)** | Cargo-cult `args.Content = args.Content;`, saving in `Window.Unloaded` *(after floating/detached teardown)*, or writing relative `./AvalonDox.Layout.config` files | Use `WpfLayoutPersistenceService` under `%LOCALAPPDATA%\AvalonDox\FrameWorklessMVVMTestApp\`, save in `MainWindow.Closing`, capture a `MemoryStream` startup snapshot for `ResetLayout()`, resolve by `ContentId` (`UnresolvedContentHandling.Remove`), and call `ReattachMissingOpenDocuments()` so unsaved buffers are never orphaned. |
+| **XAML Namespace & Themes (`D-16`, `D-17`)** | `https://github.com/Dirkster99/AvalonDock`, unprefixed `<DockingManager>`, eager theme instantiation, or `Tuple<string, Theme>` | Use `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`, `IgnoreTabControlKeyBindings="True"`, `AllowFloatingWindows="True"`, `AllowDetachedWindows="True"`, and `ThemeOption.CreateBuiltInCatalog()` (all 18 themes, lazy cached, `VisualStudio2010BlueTheme` default). |
 | **UI Chrome & System Defaults (`D-21`, `D-24`)** | Custom fonts, `FontSize`, `FontWeight`, hex colors (`#RRGGBB`), or hard-coded dialog brushes | Strictly WPF / Windows OS system defaults (`0` `BaseValueSource.Local` font/color overrides on `SaveChangesWindow` and `AboutWindow`; `AboutText` `< 300` words). |
 
 ---
@@ -37,12 +37,12 @@ When working inside `source/FrameWorklessMVVMTestApp/` (or applying its patterns
 ## 2. Build, Formatting & STA Test Verification (`net48`)
 
 - **Formatting (`../.editorconfig`):** Tabs (`indent_style = tab`), UTF-8 without BOM, `LF` line endings, no final newline, `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`, `<TargetFramework>net48</TargetFramework>` (singular).
-- **Critical STA Test Rule:** `FrameWorklessMVVMTestAppTests` (`../AutomationTest/AvalonDockTest/FrameWorklessMVVMTestAppTests.cs`) runs headless ViewModel tests plus off-screen hosted STA tests on `await TestHost.SwitchToAppThread()` using isolated per-test `%TEMP%` directories. **Never** call `Application.Current.Shutdown()` in tests, and always pass **`-m:1`**.
+- **Critical STA Test Rule:** `FrameWorklessMVVMTestAppTests` (`../AutomationTest/AvalonDoxTest/FrameWorklessMVVMTestAppTests.cs`) runs headless ViewModel tests plus off-screen hosted STA tests on `await TestHost.SwitchToAppThread()` using isolated per-test `%TEMP%` directories. **Never** call `Application.Current.Shutdown()` in tests, and always pass **`-m:1`**.
 
 ```powershell
 dotnet build source/FrameWorklessMVVMTestApp/FrameWorklessMVVMTestApp.csproj --configuration Debug --warnaserror
 dotnet build source/FrameWorklessMVVMTestApp/FrameWorklessMVVMTestApp.csproj --configuration Release --warnaserror
-dotnet test source/AutomationTest/AvalonDockTest/AvalonDockTest.csproj --configuration Release --framework net48 --filter "FullyQualifiedName~FrameWorklessMVVMTestApp" -m:1
+dotnet test source/AutomationTest/AvalonDoxTest/AvalonDoxTest.csproj --configuration Release --framework net48 --filter "FullyQualifiedName~FrameWorklessMVVMTestApp" -m:1
 ```
 
 ---
@@ -51,4 +51,4 @@ dotnet test source/AutomationTest/AvalonDockTest/AvalonDockTest.csproj --configu
 
 - **Sample Overview, FrameWorkless Disclaimer & Mode B vs. Mode A Guide:** [README.md](README.md)
 - **Complete Technical Spec & Applied Fixes (Iterations 1–11.2):** [99_FrameWorklessMVVMTestApp-Updated-Technicals-and-Applied-Fixes.md](99_FrameWorklessMVVMTestApp-Updated-Technicals-and-Applied-Fixes.md)
-- **Repository Guide & AvalonDock v5 Docs:** [../../AGENTS.md](../../AGENTS.md), [../../documentation/guides/mvvm.md](../../documentation/guides/mvvm.md), [../../documentation/tutorials/layout-persistence.md](../../documentation/tutorials/layout-persistence.md)
+- **Repository Guide & AvalonDox v5 Docs:** [../../AGENTS.md](../../AGENTS.md), [../../documentation/guides/mvvm.md](../../documentation/guides/mvvm.md), [../../documentation/tutorials/layout-persistence.md](../../documentation/tutorials/layout-persistence.md)

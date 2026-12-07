@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+	<PropertyGroup>
+		<AssemblyName>AvalonDox.Themes.Type1Legacy</AssemblyName>
+		<RootNamespace>AvalonDox.Themes.Type1Legacy</RootNamespace>
+		<PackageId>AvalonDox.Themes.Type1Legacy</PackageId>
+		<Description>Classic URI-based WPF themes (Aero, Expression Dark/Light, Metro, Visual Studio 2010 Blue) for AvalonDox.</Description>
+		<TargetFrameworks>$(ComponentTargetFrameworks)</TargetFrameworks>
+		<UseWPF>true</UseWPF>
+		<AssemblyOriginatorKeyFile>..\AvalonDox.snk</AssemblyOriginatorKeyFile>
+		<SignAssembly>true</SignAssembly>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Resource Include="**\*.png" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\AvalonDox\AvalonDox.csproj" />
+	</ItemGroup>
+</Project>

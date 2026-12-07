@@ -1,4 +1,4 @@
-namespace AvalonDock.FrameWorklessMVVMTestApp.Services
+namespace AvalonDox.FrameWorklessMVVMTestApp.Services
 {
 	/// <summary>
 	/// Decouples <see cref="Workspace"/> layout persistence commands from <c>DockingManager</c> view code-behind.

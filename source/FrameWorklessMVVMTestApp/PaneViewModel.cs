@@ -1,12 +1,12 @@
 using System.Windows.Media;
 
-namespace AvalonDock.FrameWorklessMVVMTestApp
+namespace AvalonDox.FrameWorklessMVVMTestApp
 {
 	/// <summary>
 	/// Base ViewModel for dockable document and tool panes.
 	/// </summary>
 	/// <remarks>
-	/// Intentionally omits <c>IsSelected</c> and <c>IsActive</c> style-bound properties: in AvalonDock v5,
+	/// Intentionally omits <c>IsSelected</c> and <c>IsActive</c> style-bound properties: in AvalonDox v5,
 	/// <c>LayoutItem.SetDefaultBindings()</c> assigns <c>IsSelected</c> and <c>IsActive</c> as local dependency property
 	/// values (<c>BaseValueSource.Local</c>), which shadow two-way <c>Style</c> setters. Active document tracking
 	/// is instead driven through <c>DockingManager.ActiveContent</c> + <see cref="Converters.ActiveDocumentConverter"/>.

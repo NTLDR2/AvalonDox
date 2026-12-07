@@ -3,7 +3,7 @@ title: Caliburn.Micro Integration
 layout: default
 parent: Guides
 nav_order: 1
-description: "Reference guide for hosting AvalonDock v5 in a modern async Caliburn.Micro 6.0.15-beta+ WPF application on .NET Framework 4.8."
+description: "Reference guide for hosting AvalonDox v5 in a modern async Caliburn.Micro 6.0.15-beta+ WPF application on .NET Framework 4.8."
 ---
 
 # Caliburn.Micro Integration
@@ -11,30 +11,30 @@ description: "Reference guide for hosting AvalonDock v5 in a modern async Calibu
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
-> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
-> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
-> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+> - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDox.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in `AvalonDox`:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is `VisualStudio2010BlueTheme`.
 
 <!-- fork-guardrails:end -->
 
-This guide is the authoritative human and AI coding reference for integrating **AvalonDock v5** (`DockingManager` and [`ToggleDockingManager`](toggle-docking-manager.md), driven via `DockLayout` and `IDockLayoutService`) with **Caliburn.Micro `6.0.15-beta`+** (upstream commit `718b6ced`) on **`.NET Framework 4.8` (`net48`) WPF**.
+This guide is the authoritative human and AI coding reference for integrating **AvalonDox v5** (`DockingManager` and [`ToggleDockingManager`](toggle-docking-manager.md), driven via `DockLayout` and `IDockLayoutService`) with **Caliburn.Micro `6.0.15-beta`+** (upstream commit `718b6ced`) on **`.NET Framework 4.8` (`net48`) WPF**.
 
 {: .important }
 > **Full MVVM Framework vs. Thin Helper Libraries (and Why No BCIL Package Ships):**
 > - **Caliburn.Micro** is a full, opinionated MVVM application framework owning async screen lifecycles (`IActivate`, `IDeactivate`, `IGuardClose`), hierarchical composition (`Conductor<T>`), convention-based View/action binding (`ViewLocator`, `ViewModelBinder`, `ActionMessage`, `Can*` guards), `IViewAware` view caching, `IEventAggregator`, and `BootstrapperBase` / `IoC` startup. Never model a Caliburn.Micro integration after a thin `INotifyPropertyChanged` / `ICommand` helper library.
-> - No dedicated `AvalonDock.Mvvm.CaliburnMicro*` integration package (BCIL) ships in this fork (`ROADMAP.md` Phase 3 is cancelled). Instead, host applications drop the four small, transparent seam classes on this page directly over `AvalonDock.Core` and `AvalonDock.Mvvm`. Every snippet below is self-contained and compiles on `net48` with `<LangVersion>12</LangVersion>` and `<Nullable>enable</Nullable>`.
+> - No dedicated `AvalonDox.Mvvm.CaliburnMicro*` integration package (BCIL) ships in this fork (`ROADMAP.md` Phase 3 is cancelled). Instead, host applications drop the four small, transparent seam classes on this page directly over `AvalonDox.Core` and `AvalonDox.Mvvm`. Every snippet below is self-contained and compiles on `net48` with `<LangVersion>12</LangVersion>` and `<Nullable>enable</Nullable>`.
 
 ---
 
 ## 1. Project Setup & Compiler Enforcement (`CS0612` / `CS0618` / `CS0672`)
 
-Reference the AvalonDock component projects from source (see [Installation](../getting-started/installation.md); never install `Dirkster.AvalonDock*` from nuget.org). **`Caliburn.Micro` (`6.0.15-beta`)** is the only package restored from nuget.org:
+Reference the AvalonDox component projects from source (see [Installation](../getting-started/installation.md); never install `Dirkster.AvalonDock*` from nuget.org). **`Caliburn.Micro` (`6.0.15-beta`)** is the only package restored from nuget.org:
 
 - `Caliburn.Micro.Core` targets `netstandard2.0` with **zero** external dependencies.
 - `Caliburn.Micro` (`net462` target consumed by `net48`) adds only `Microsoft.Xaml.Behaviors.Wpf` (`1.1.135`), with **zero `System.Text.Json`** and **zero Microsoft out-of-band (OOB) BCL assemblies**.
@@ -47,10 +47,10 @@ Promote obsolete-member warnings (`CS0612`, `CS0618`, and obsolete-override warn
 </PropertyGroup>
 
 <ItemGroup>
-  <ProjectReference Include="$(AvalonDockComponents)AvalonDock\AvalonDock.csproj" />
-  <ProjectReference Include="$(AvalonDockComponents)AvalonDock.Mvvm\AvalonDock.Mvvm.csproj" />
-  <ProjectReference Include="$(AvalonDockComponents)AvalonDock.Serializer.Xml\AvalonDock.Serializer.Xml.csproj" />
-  <ProjectReference Include="$(AvalonDockComponents)AvalonDock.Themes.Type3New\AvalonDock.Themes.Type3New.csproj" />
+  <ProjectReference Include="$(AvalonDoxComponents)AvalonDox\AvalonDox.csproj" />
+  <ProjectReference Include="$(AvalonDoxComponents)AvalonDox.Mvvm\AvalonDox.Mvvm.csproj" />
+  <ProjectReference Include="$(AvalonDoxComponents)AvalonDox.Serializer.Xml\AvalonDox.Serializer.Xml.csproj" />
+  <ProjectReference Include="$(AvalonDoxComponents)AvalonDox.Themes.Type3New\AvalonDox.Themes.Type3New.csproj" />
   <PackageReference Include="Caliburn.Micro" Version="6.0.15-beta" />
 </ItemGroup>
 ```
@@ -93,7 +93,7 @@ Never emit Caliburn.Micro 3.x synchronous methods, `#if CALIBURN_ASYNC` shims, o
 
 ### `Screen` Activation & Deactivation Timing
 
-`OnInitializedAsync` and `OnActivatedAsync` execute **after** `IsInitialized` and `IsActive` transition to `true` (unlike the obsolete hooks, which ran beforehand). Account for this when coordinating AvalonDock focus and conductor state:
+`OnInitializedAsync` and `OnActivatedAsync` execute **after** `IsInitialized` and `IsActive` transition to `true` (unlike the obsolete hooks, which ran beforehand). Account for this when coordinating AvalonDox focus and conductor state:
 
 ```text
 IActivate.ActivateAsync(cancellationToken)
@@ -118,7 +118,7 @@ IDeactivate.DeactivateAsync(close, cancellationToken)
 
 ## 3. `Bootstrapper` and `SimpleContainer` Composition Root
 
- Unlike `AvalonDock.DependencyInjection` (which targets `Microsoft.Extensions.DependencyInjection`), a `SimpleContainer` composition root constructs `DockLayoutService` and `SideToggleManager` directly and configures window policy on `IDockLayoutService.Layout`:
+ Unlike `AvalonDox.DependencyInjection` (which targets `Microsoft.Extensions.DependencyInjection`), a `SimpleContainer` composition root constructs `DockLayoutService` and `SideToggleManager` directly and configures window policy on `IDockLayoutService.Layout`:
 
 ```csharp
 using System;
@@ -126,8 +126,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Windows;
-using AvalonDock.Core;
-using AvalonDock.Mvvm;
+using AvalonDox.Core;
+using AvalonDox.Mvvm;
 using Caliburn.Micro;
 
 namespace MyApp
@@ -223,12 +223,12 @@ namespace MyApp
 
 Two different properties are named `IsActive` and must never collide:
 - **`Screen.IsActive`** (`public bool IsActive { get; private set; }`) is Caliburn.Micro's lifecycle state driven by `ActivateAsync` / `DeactivateAsync`.
-- **`IDockable.IsActive`** (`bool IsActive { get; set; }`) represents keyboard/pane focus inside AvalonDock.
+- **`IDockable.IsActive`** (`bool IsActive { get; set; }`) represents keyboard/pane focus inside AvalonDox.
 
 Implement `bool IDockable.IsActive` **explicitly** on `Screen` subclasses (exposing `IsDockActive` if bindings need focus state), and share one backing field between `Screen.DisplayName` and `IDockable.Title`:
 
 ```csharp
-using AvalonDock.Core;
+using AvalonDox.Core;
 using Caliburn.Micro;
 
 namespace MyApp.Boilerplate
@@ -368,7 +368,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AvalonDock.Core;
+using AvalonDox.Core;
 using Caliburn.Micro;
 
 namespace MyApp.Boilerplate
@@ -420,7 +420,7 @@ namespace MyApp.Boilerplate
         {
             await base.ActivateItemAsync(item, cancellationToken);
 
-            // Ensure AvalonDock returns focus to this document even if it was already ActiveItem while a toolbox had focus:
+            // Ensure AvalonDox returns focus to this document even if it was already ActiveItem while a toolbox had focus:
             if (!_syncingActive && item != null && !ReferenceEquals(DockService.ActiveDockable, item))
             {
                 _syncingActive = true;
@@ -563,7 +563,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
-using AvalonDock;
+using AvalonDox;
 using Caliburn.Micro;
 using Microsoft.Xaml.Behaviors;
 
@@ -589,7 +589,7 @@ namespace MyApp.Docking
         {
             if (e.Document?.Content is not IChild { Parent: IConductor conductor } child)
             {
-                return; // Non-conducted content: let AvalonDock close it normally
+                return; // Non-conducted content: let AvalonDox close it normally
             }
 
             e.Cancel = true;
@@ -710,7 +710,7 @@ Switch on the **WPF container type** (`LayoutAnchorableItem` vs. `LayoutDocument
 ```csharp
 using System.Windows;
 using System.Windows.Controls;
-using AvalonDock.Controls;
+using AvalonDox.Controls;
 
 namespace MyApp.Docking
 {
@@ -742,9 +742,9 @@ If you host `IToolbox` screens inside a **classic `DockingManager`** with named 
 using System;
 using System.ComponentModel;
 using System.Linq;
-using AvalonDock;
-using AvalonDock.Core;
-using AvalonDock.Layout;
+using AvalonDox;
+using AvalonDox.Core;
+using AvalonDox.Layout;
 using Microsoft.Xaml.Behaviors;
 
 namespace MyApp.Docking
@@ -946,7 +946,7 @@ namespace MyApp.Docking
 <!-- ShellView.xaml -->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"
+        xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"
         xmlns:cal="http://caliburnmicro.com"
         xmlns:docking="clr-namespace:MyApp.Docking"
         xmlns:i="http://schemas.microsoft.com/xaml/behaviors">
@@ -954,7 +954,7 @@ namespace MyApp.Docking
     <Window.Resources>
         <docking:PanesStyleSelector x:Key="PanesStyleSelector">
             <docking:PanesStyleSelector.ToolboxStyle>
-                <Style TargetType="{x:Type avalonDock:LayoutAnchorableItem}">
+                <Style TargetType="{x:Type avalonDox:LayoutAnchorableItem}">
                     <Setter Property="Title" Value="{Binding Model.Title}" />
                     <Setter Property="ContentId" Value="{Binding Model.Id}" />
                     <Setter Property="ToolTip" Value="{Binding Model.ToolTipText}" />
@@ -963,7 +963,7 @@ namespace MyApp.Docking
                 </Style>
             </docking:PanesStyleSelector.ToolboxStyle>
             <docking:PanesStyleSelector.DocumentStyle>
-                <Style TargetType="{x:Type avalonDock:LayoutDocumentItem}">
+                <Style TargetType="{x:Type avalonDox:LayoutDocumentItem}">
                     <Setter Property="Title" Value="{Binding Model.Title}" />
                     <Setter Property="ContentId" Value="{Binding Model.Id}" />
                     <Setter Property="ToolTip" Value="{Binding Model.ToolTip}" />
@@ -985,28 +985,28 @@ namespace MyApp.Docking
             </i:Interaction.Triggers>
         </FrameworkElement>
 
-        <avalonDock:DockingManager x:Name="dockManager"
+        <avalonDox:DockingManager x:Name="dockManager"
                                    DockLayout="{Binding DockLayout}"
                                    LayoutItemContainerStyleSelector="{StaticResource PanesStyleSelector}">
-            <avalonDock:DockingManager.Theme>
-                <avalonDock:VS2026DarkTheme />
-            </avalonDock:DockingManager.Theme>
+            <avalonDox:DockingManager.Theme>
+                <avalonDox:VS2026DarkTheme />
+            </avalonDox:DockingManager.Theme>
             <i:Interaction.Behaviors>
                 <docking:DocumentCloseBehavior />
                 <docking:ToolboxVisibilityBehavior />
             </i:Interaction.Behaviors>
-            <avalonDock:DockingManager.LayoutUpdateStrategy>
+            <avalonDox:DockingManager.LayoutUpdateStrategy>
                 <docking:ZonePlacementStrategy />
-            </avalonDock:DockingManager.LayoutUpdateStrategy>
+            </avalonDox:DockingManager.LayoutUpdateStrategy>
 
-            <avalonDock:LayoutRoot>
-                <avalonDock:LayoutPanel Orientation="Horizontal">
+            <avalonDox:LayoutRoot>
+                <avalonDox:LayoutPanel Orientation="Horizontal">
                     <!-- Use Name (not x:Name): LayoutElement has no [RuntimeNameProperty], so x:Name leaves pane.Name null -->
-                    <avalonDock:LayoutAnchorablePane Name="Zone_LeftTop" DockWidth="240" />
-                    <avalonDock:LayoutDocumentPane />
-                </avalonDock:LayoutPanel>
-            </avalonDock:LayoutRoot>
-        </avalonDock:DockingManager>
+                    <avalonDox:LayoutAnchorablePane Name="Zone_LeftTop" DockWidth="240" />
+                    <avalonDox:LayoutDocumentPane />
+                </avalonDox:LayoutPanel>
+            </avalonDox:LayoutRoot>
+        </avalonDox:DockingManager>
     </DockPanel>
 </Window>
 ```
@@ -1041,8 +1041,8 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AvalonDock.Core;
-using AvalonDock.Serializer.Xml;
+using AvalonDox.Core;
+using AvalonDox.Serializer.Xml;
 
 namespace MyApp.Boilerplate
 {
@@ -1123,7 +1123,7 @@ namespace MyApp.Boilerplate
 
 ### Caliburn.Micro Runtime Behavior Inside `DockingManager`
 
-| Topic | Verified `6.0.15-beta` + AvalonDock v5 Behavior |
+| Topic | Verified `6.0.15-beta` + AvalonDox v5 Behavior |
 |:------|:------------------------------------------------|
 | **View caching (`IViewAware`)** | `cal:View.Model` reuses the view cached in `Screen.Views` (`WeakValueDictionary`). The view moves intact inside the single `LayoutItem.View` presenter across docked panes, tear-off `LayoutFloatingWindowControl`s, and standalone `DetachedAnchorableWindow`s. `OnViewLoaded` runs once per view instance; `Views.Clear()` runs when `DeactivateAsync(close: true, ct)` completes. |
 | **Dialog ownership (`WindowManager`)** | `WindowManager.ShowDialogAsync` chooses the currently active `Application.Windows` entry as `Owner`, which may be a floating or detached tool window. |
@@ -1135,6 +1135,6 @@ namespace MyApp.Boilerplate
 ## See Also
 
 - [Tutorial: Build an MVVM IDE Application](../tutorials/mvvm-ide.md) — End-to-end `ToggleDockingManager` + Caliburn.Micro `6.0.15-beta` IDE walkthrough with conducted documents and `CanCloseAsync`.
-- [MVVM Integration](mvvm.md) — Overview of `IDockLayoutService`, `DockLayout`, and `AvalonDock.Mvvm` primitives.
+- [MVVM Integration](mvvm.md) — Overview of `IDockLayoutService`, `DockLayout`, and `AvalonDox.Mvvm` primitives.
 - [Layout Serialization](serialization.md) and [Theming](theming.md).
-- Companion repository references *(optional)*: `source/ExperimentalTestApp` (classic `DockingManager` + Caliburn.Micro), `source/AvalonDockCodeApp` (`ToggleDockingManager` + Caliburn.Micro), and [NTLDR2/Caliburn.Micro](https://github.com/NTLDR2/Caliburn.Micro).
+- Companion repository references *(optional)*: `source/ExperimentalTestApp` (classic `DockingManager` + Caliburn.Micro), `source/AvalonDoxCodeApp` (`ToggleDockingManager` + Caliburn.Micro), and [NTLDR2/Caliburn.Micro](https://github.com/NTLDR2/Caliburn.Micro).

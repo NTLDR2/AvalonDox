@@ -1,4 +1,4 @@
-using AvalonDock;
+using AvalonDox;
 using Caliburn.Micro;
 using Microsoft.Xaml.Behaviors;
 using System;
@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace CaliburnDockTestApp
 {
 	/// <summary>
-	/// Routes AvalonDock document closes (tab X, middle-click, context menu Close / Close All / Close All But This,
+	/// Routes AvalonDox document closes (tab X, middle-click, context menu Close / Close All / Close All But This,
 	/// and floating document window close) through the parent Caliburn.Micro <see cref="IConductor"/> so
 	/// <see cref="Screen.CanCloseAsync"/> can prompt asynchronously.
 	/// </summary>

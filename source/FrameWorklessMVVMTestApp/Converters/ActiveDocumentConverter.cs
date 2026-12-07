@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using System.Windows.Data;
 
-namespace AvalonDock.FrameWorklessMVVMTestApp.Converters
+namespace AvalonDox.FrameWorklessMVVMTestApp.Converters
 {
 	/// <summary>
 	/// Filters <c>DockingManager.ActiveContent</c> bindings so only <see cref="FileViewModel"/> instances update <c>ActiveDocument</c>.

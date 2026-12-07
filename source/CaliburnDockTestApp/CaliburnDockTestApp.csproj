@@ -11,7 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Components\AvalonDock\AvalonDock.csproj" />
+    <ProjectReference Include="..\Components\AvalonDox\AvalonDox.csproj" />
   </ItemGroup>
 
 </Project>

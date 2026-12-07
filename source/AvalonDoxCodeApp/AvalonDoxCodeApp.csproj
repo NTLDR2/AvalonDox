@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFrameworks>net48</TargetFrameworks>
+		<UseWPF>true</UseWPF>
+		<UseWindowsForms>true</UseWindowsForms>
+		<!-- Caliburn.Micro resolves pack URIs from the root namespace: keep RootNamespace == AssemblyName. -->
+		<RootNamespace>AvalonDoxCodeApp</RootNamespace>
+		<AssemblyName>AvalonDoxCodeApp</AssemblyName>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>disable</ImplicitUsings>
+		<IsPackable>false</IsPackable>
+		<PackageId>AvalonDoxCodeApp</PackageId>
+		<ApplicationManifest>app.manifest</ApplicationManifest>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Components\AvalonDox\AvalonDox.csproj" />
+		<ProjectReference Include="..\Components\AvalonDox.Core\AvalonDox.Core.csproj" />
+		<ProjectReference Include="..\Components\AvalonDox.Mvvm\AvalonDox.Mvvm.csproj" />
+		<ProjectReference Include="..\Components\AvalonDox.Serializer.Xml\AvalonDox.Serializer.Xml.csproj" />
+		<ProjectReference Include="..\Components\AvalonDox.Themes.Type3New\AvalonDox.Themes.Type3New.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="AvalonEdit" Version="6.3.1.120" />
+		<PackageReference Include="Caliburn.Micro" Version="6.0.15-beta" />
+	</ItemGroup>
+
+</Project>

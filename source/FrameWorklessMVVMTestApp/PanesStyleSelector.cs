@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 
-namespace AvalonDock.FrameWorklessMVVMTestApp
+namespace AvalonDox.FrameWorklessMVVMTestApp
 {
 	/// <summary>
 	/// Selects the <see cref="Style"/> applied to generated <c>LayoutDocumentItem</c> and <c>LayoutAnchorableItem</c>
@@ -9,7 +9,7 @@ namespace AvalonDock.FrameWorklessMVVMTestApp
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// In AvalonDock v5, <c>LayoutItem.DataContext</c> is the <c>LayoutItem</c> wrapper itself while <c>LayoutItem.Model</c>
+	/// In AvalonDox v5, <c>LayoutItem.DataContext</c> is the <c>LayoutItem</c> wrapper itself while <c>LayoutItem.Model</c>
 	/// holds the bound ViewModel. Container styles therefore bind metadata properties via <c>{Binding Model.Title}</c>,
 	/// <c>{Binding Model.ContentId}</c>, <c>{Binding Model.CanClose}</c>, etc.
 	/// </para>

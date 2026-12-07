@@ -5,9 +5,9 @@ using System.Collections.Specialized;
 using System.IO;
 using System.Linq;
 using System.Windows.Input;
-using AvalonDock.FrameWorklessMVVMTestApp.Services;
+using AvalonDox.FrameWorklessMVVMTestApp.Services;
 
-namespace AvalonDock.FrameWorklessMVVMTestApp
+namespace AvalonDox.FrameWorklessMVVMTestApp
 {
 	/// <summary>
 	/// Root application workspace ViewModel coordinating open documents, multiple tool panes, layout commands, and themes without static global state.
@@ -15,15 +15,15 @@ namespace AvalonDock.FrameWorklessMVVMTestApp
 	public class Workspace : ViewModelBase
 	{
 		private const string WelcomeDocumentText =
-			"# Welcome to FrameWorklessMVVMTestApp (AvalonDock v5)\n\n" +
-			"CAUTION: Going FrameWorkless (without Caliburn.Micro, CommunityToolkit.Mvvm, or AvalonDock.Mvvm)\n" +
+			"# Welcome to FrameWorklessMVVMTestApp (AvalonDox v5)\n\n" +
+			"CAUTION: Going FrameWorkless (without Caliburn.Micro, CommunityToolkit.Mvvm, or AvalonDox.Mvvm)\n" +
 			"is ONLY for bold software engineers who deliberately choose to own all MVVM/docking plumbing\n" +
 			"directly on pure .NET Framework 4.8 BCL (INotifyPropertyChanged + ICommand) and WPF.\n\n" +
-			"Six core AvalonDock v5 concepts demonstrated here:\n\n" +
+			"Six core AvalonDox v5 concepts demonstrated here:\n\n" +
 			"1. DocumentsSource & AnchorablesSource bound to observable ViewModel collections.\n" +
 			"2. LayoutItemTemplateSelector (PanesTemplateSelector) resolving views per ViewModel type.\n" +
 			"3. LayoutItemContainerStyleSelector (PanesStyleSelector) bridging ViewModel metadata to LayoutItems.\n" +
-			"4. Three-way sync across AvalonDock tabs, active-blue Open Documents (double-click), & dynamic Window menu.\n" +
+			"4. Three-way sync across AvalonDox tabs, active-blue Open Documents (double-click), & dynamic Window menu.\n" +
 			"5. ILayoutUpdateStrategy (LayoutInitializer) routing multiple tools into named panes.\n" +
 			"6. XmlLayoutSerializer (Save / Load / Reset Layout) + live 18-theme switching (defaulting to VS 2010).\n\n" +
 			"Try opening several tabs (Ctrl+N), cycling tabs or picking from the Window menu (watch Open Documents\n" +
@@ -223,12 +223,12 @@ namespace AvalonDock.FrameWorklessMVVMTestApp
 		}
 
 		/// <summary>
-		/// Gets the catalog of all 18 built-in AvalonDock v5.1.0 themes across <c>Type1Legacy</c>, <c>Type2Hybrid</c>, and <c>Type3New</c>.
+		/// Gets the catalog of all 18 built-in AvalonDox v5.1.0 themes across <c>Type1Legacy</c>, <c>Type2Hybrid</c>, and <c>Type3New</c>.
 		/// </summary>
 		public IReadOnlyList<ThemeOption> Themes { get; }
 
 		/// <summary>
-		/// Gets or sets the currently selected AvalonDock theme descriptor (defaults to <c>VS 2010</c>).
+		/// Gets or sets the currently selected AvalonDox theme descriptor (defaults to <c>VS 2010</c>).
 		/// </summary>
 		public ThemeOption SelectedTheme
 		{

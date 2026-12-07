@@ -1,21 +1,21 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using AvalonDock;
-using AvalonDock.Core;
+using AvalonDox;
+using AvalonDox.Core;
 using Caliburn.Micro;
 using Microsoft.Xaml.Behaviors;
 
 namespace ExperimentalTestApp.Docking
 {
 	/// <summary>
-	/// Routes every AvalonDock document close (tab X, middle click, "Close", "Close All", "Close All But This")
+	/// Routes every AvalonDox document close (tab X, middle click, "Close", "Close All", "Close All But This")
 	/// through Caliburn.Micro's close pipeline so <see cref="Screen.CanCloseAsync"/> can veto asynchronously.
 	/// </summary>
 	/// <remarks>
-	/// <para>AvalonDock raises <see cref="DockingManager.DocumentClosing"/> synchronously and expects an immediate answer,
+	/// <para>AvalonDox raises <see cref="DockingManager.DocumentClosing"/> synchronously and expects an immediate answer,
 	/// while Caliburn.Micro's guard is asynchronous (it may show a dialog). The behavior therefore always cancels the
-	/// AvalonDock close and asks the document's conductor (<see cref="IConductor"/>) to close it instead. If the
+	/// AvalonDox close and asks the document's conductor (<see cref="IConductor"/>) to close it instead. If the
 	/// conductor removes the document from its items, the layout service removes the tab - silently, without raising
 	/// <see cref="DockingManager.DocumentClosing"/> again.</para>
 	/// <para>Requests are queued so that "Close All" over several modified documents asks one question at a time.</para>
@@ -61,7 +61,7 @@ namespace ExperimentalTestApp.Docking
 		private void OnDocumentClosing(object? sender, DocumentClosingEventArgs e)
 		{
 			if (!(e.Document?.Content is IChild child) || !(child.Parent is IConductor conductor))
-				return; // not a conducted Caliburn.Micro screen: let AvalonDock close it as usual
+				return; // not a conducted Caliburn.Micro screen: let AvalonDox close it as usual
 
 			e.Cancel = true;
 			if (child is IDockable { CanClose: false })

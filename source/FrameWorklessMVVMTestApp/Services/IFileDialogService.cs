@@ -1,4 +1,4 @@
-namespace AvalonDock.FrameWorklessMVVMTestApp.Services
+namespace AvalonDox.FrameWorklessMVVMTestApp.Services
 {
 	/// <summary>
 	/// Decouples ViewModels from OS open/save file dialogs for headless testability.

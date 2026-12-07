@@ -1,5 +1,5 @@
 /************************************************************************
-   AvalonDock
+   AvalonDox
 
    Copyright (C) 2007-2013 Xceed Software Inc.
 
@@ -17,15 +17,15 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
-using AvalonDock.Core;
-using AvalonDock.Layout;
+using AvalonDox.Core;
+using AvalonDox.Layout;
 using System.Diagnostics;
 using System.IO;
-using AvalonDock.Serializer.Xml;
-using AvalonDock;
-using AvalonDock.Themes;
-using AvalonDock.Themes.Type1Legacy;
-using AvalonDock.Themes.Type3New;
+using AvalonDox.Serializer.Xml;
+using AvalonDox;
+using AvalonDox.Themes;
+using AvalonDox.Themes.Type1Legacy;
+using AvalonDox.Themes.Type3New;
 using System.Diagnostics.CodeAnalysis;
 
 namespace TestApp
@@ -145,7 +145,7 @@ namespace TestApp
 			//        if (prevContent != null)
 			//            args.Content = prevContent.Content;
 			//    };
-			using (var stream = new StreamReader(string.Format(@".\AvalonDock_{0}.config", fileName)))
+			using (var stream = new StreamReader(string.Format(@".\AvalonDox_{0}.config", fileName)))
 				serializer.Deserialize(stream);
 		}
 
@@ -154,7 +154,7 @@ namespace TestApp
 		{
 			string fileName = (sender as MenuItem).Header.ToString();
 			var serializer = new XmlLayoutSerializer(dockManager);
-			using (var stream = new StreamWriter(string.Format(@".\AvalonDock_{0}.config", fileName)))
+			using (var stream = new StreamWriter(string.Format(@".\AvalonDox_{0}.config", fileName)))
 				serializer.Serialize(stream);
 		}
 
@@ -220,13 +220,13 @@ namespace TestApp
 
 		private void DockManager_DocumentClosing(object sender, DocumentClosingEventArgs e)
 		{
-			if (MessageBox.Show("Are you sure you want to close the document?", "AvalonDock Sample", MessageBoxButton.YesNo) == MessageBoxResult.No)
+			if (MessageBox.Show("Are you sure you want to close the document?", "AvalonDox Sample", MessageBoxButton.YesNo) == MessageBoxResult.No)
 				e.Cancel = true;
 		}
 
 		private void OnDumpToConsole(object sender, RoutedEventArgs e)
 		{
-			// Uncomment when TRACE is activated on AvalonDock project
+			// Uncomment when TRACE is activated on AvalonDox project
 			// dockManager.Layout.ConsoleDump(0);
 		}
 
@@ -248,7 +248,7 @@ namespace TestApp
 
 		private void OnToolWindow1Hiding(object sender, System.ComponentModel.CancelEventArgs e)
 		{
-			if (MessageBox.Show("Are you sure you want to hide this tool?", "AvalonDock", MessageBoxButton.YesNo) == MessageBoxResult.No)
+			if (MessageBox.Show("Are you sure you want to hide this tool?", "AvalonDox", MessageBoxButton.YesNo) == MessageBoxResult.No)
 				e.Cancel = true;
 		}
 

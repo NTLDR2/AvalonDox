@@ -1,7 +1,7 @@
 using System;
 using System.Windows.Input;
 
-namespace AvalonDock.FrameWorklessMVVMTestApp
+namespace AvalonDox.FrameWorklessMVVMTestApp
 {
 	/// <summary>
 	/// Framework-neutral <see cref="ICommand"/> implementation supporting both WPF <see cref="CommandManager.RequerySuggested"/>

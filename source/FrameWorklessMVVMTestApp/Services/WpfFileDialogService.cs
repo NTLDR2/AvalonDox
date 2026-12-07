@@ -1,7 +1,7 @@
 using System.IO;
 using Microsoft.Win32;
 
-namespace AvalonDock.FrameWorklessMVVMTestApp.Services
+namespace AvalonDox.FrameWorklessMVVMTestApp.Services
 {
 	/// <summary>
 	/// WPF implementation of <see cref="IFileDialogService"/> wrapping <see cref="OpenFileDialog"/> and <see cref="SaveFileDialog"/>.

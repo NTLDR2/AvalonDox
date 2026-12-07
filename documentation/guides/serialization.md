@@ -3,7 +3,7 @@ title: Layout Serialization
 layout: default
 parent: Guides
 nav_order: 4
-description: "Save and restore AvalonDock v5 docking layouts using XmlLayoutSerializer or custom DTO serializers with Caliburn.Micro 6.0.15-beta+ and AvalonDock.Mvvm."
+description: "Save and restore AvalonDox v5 docking layouts using XmlLayoutSerializer or custom DTO serializers with Caliburn.Micro 6.0.15-beta+ and AvalonDox.Mvvm."
 ---
 
 # Layout Serialization
@@ -12,19 +12,19 @@ description: "Save and restore AvalonDock v5 docking layouts using XmlLayoutSeri
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
-> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
-> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
-> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+> - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDox.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in `AvalonDox`:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is `VisualStudio2010BlueTheme`.
 
 <!-- fork-guardrails:end -->
 
-AvalonDock v5 persists and restores complete docking layouts—including split orientations, proportional and pixel pane sizes, tab order, auto-hide groups, floating windows, standalone detached windows, and `ToggleDockingManager` sidebar sides—through a UI-agnostic DTO pipeline with zero third-party serializer dependencies.
+AvalonDox v5 persists and restores complete docking layouts—including split orientations, proportional and pixel pane sizes, tab order, auto-hide groups, floating windows, standalone detached windows, and `ToggleDockingManager` sidebar sides—through a UI-agnostic DTO pipeline with zero third-party serializer dependencies.
 {: .fs-6 .fw-300 }
 
 ## Table of Contents
@@ -37,27 +37,27 @@ AvalonDock v5 persists and restores complete docking layouts—including split o
 
 ## Reference the XML Serializer
 
-`Dirkster.AvalonDock.Serializer.Xml` targets `netstandard2.0`, depends only on `Dirkster.AvalonDock.Core` (`System.Xml.Serialization` is inbox on `.NET Framework 4.8`), and implements `AvalonDock.Core.ILayoutSerializer` via `LayoutSerializerBase`:
+`AvalonDox.Serializer.Xml` targets `netstandard2.0`, depends only on `AvalonDox.Core` (`System.Xml.Serialization` is inbox on `.NET Framework 4.8`), and implements `AvalonDox.Core.ILayoutSerializer` via `LayoutSerializerBase`:
 
 | Format | Library (`source/Components/…`) | Class & Namespace | Best For |
 |:-------|:--------------------------------|:------------------|:---------|
-| **XML** | `AvalonDock.Serializer.Xml` | `AvalonDock.Serializer.Xml.XmlLayoutSerializer` | Human-readable configs, zero external dependencies, migrating legacy AvalonDock v4 XML layouts |
-| **Custom** | `AvalonDock.Core` | Subclass `AvalonDock.Core.LayoutSerializerBase` | Custom binary, YAML, SQLite, or app-specific DTO persistence |
+| **XML** | `AvalonDox.Serializer.Xml` | `AvalonDox.Serializer.Xml.XmlLayoutSerializer` | Human-readable configs, zero external dependencies, migrating legacy AvalonDock v4 XML layouts |
+| **Custom** | `AvalonDox.Core` | Subclass `AvalonDox.Core.LayoutSerializerBase` | Custom binary, YAML, SQLite, or app-specific DTO persistence |
 
 Reference the project from source (see [Installation](../getting-started/installation.md); never install from nuget.org):
 
 ```xml
-<ProjectReference Include="$(AvalonDockComponents)AvalonDock.Serializer.Xml\AvalonDock.Serializer.Xml.csproj" />
+<ProjectReference Include="$(AvalonDoxComponents)AvalonDox.Serializer.Xml\AvalonDox.Serializer.Xml.csproj" />
 ```
 
 {: .note }
-> **Fork Scope (`NTLDR2 Fork v5.1.0` vs. Upstream `v5.0.0`):** Upstream `Dirkster99/AvalonDock v5.0.0` also introduced `Dirkster.AvalonDock.Serializer.Json`. In **`NTLDR2/AvalonDock` (`v5.1.0` fork)**, `Serializer.Json` is omitted to guarantee zero `System.Text.Json` assembly conflicts on `.NET Framework 4.8`. Applications requiring custom wire formats can subclass `AvalonDock.Core.LayoutSerializerBase` directly against `LayoutRootDto`.
+> **Fork Scope (`NTLDR2 Fork v5.1.0` vs. Upstream `v5.0.0`):** Upstream `Dirkster99/AvalonDock v5.0.0` also introduced `Dirkster.AvalonDock.Serializer.Json`. In **`NTLDR2/AvalonDox` (`v5.1.0` fork)**, `Serializer.Json` is omitted to guarantee zero `System.Text.Json` assembly conflicts on `.NET Framework 4.8`. Applications requiring custom wire formats can subclass `AvalonDox.Core.LayoutSerializerBase` directly against `LayoutRootDto`.
 
 ---
 
 ## Serialize and Deserialize Overloads
 
-**Source:** `source/Components/AvalonDock.Core/Interfaces/ILayoutSerializer.cs`, `source/Components/AvalonDock.Core/Serialization/LayoutSerializerBase.cs`, `source/Components/AvalonDock.Core/Serialization/LayoutSerializerExtensions.cs`
+**Source:** `source/Components/AvalonDox.Core/Interfaces/ILayoutSerializer.cs`, `source/Components/AvalonDox.Core/Serialization/LayoutSerializerBase.cs`, `source/Components/AvalonDox.Core/Serialization/LayoutSerializerExtensions.cs`
 
 `ILayoutSerializer`, `LayoutSerializerBase`, and `LayoutSerializerExtensions` provide overloads for file paths, streams, and text readers/writers (snippets below assume the [Canonical Consumer Project](../getting-started/installation.md#canonical-consumer-project) with `<LangVersion>12</LangVersion>` and `<Nullable>enable</Nullable>`):
 
@@ -74,8 +74,8 @@ Reference the project from source (see [Installation](../getting-started/install
 using System;
 using System.IO;
 using System.Windows.Controls;
-using AvalonDock;
-using AvalonDock.Serializer.Xml;
+using AvalonDox;
+using AvalonDox.Serializer.Xml;
 
 namespace MySerializationSamples
 {
@@ -137,7 +137,7 @@ namespace MySerializationSamples
 
 ## Legacy v4 XML Compatibility
 
-**Source:** `source/Components/AvalonDock.Serializer.Xml/XmlLayoutSerializer.cs`, `source/Components/AvalonDock/Serialization/LayoutDtoMapper.cs`
+**Source:** `source/Components/AvalonDox.Serializer.Xml/XmlLayoutSerializer.cs`, `source/Components/AvalonDox/Serialization/LayoutDtoMapper.cs`
 
 `XmlLayoutSerializer` and `LayoutDtoMapper` include built-in compatibility handling so XML layout files saved by AvalonDock v4.x load cleanly in v5 without manual migration scripts:
 
@@ -149,7 +149,7 @@ namespace MySerializationSamples
 
 ## `LayoutSerializationCallback`, Pre-Seeding & Unresolved Content
 
-**Source:** `source/Components/AvalonDock.Core/Serialization/LayoutSerializerBase.cs`, `source/Components/AvalonDock/Layout/LayoutAnchorable.cs`
+**Source:** `source/Components/AvalonDox.Core/Serialization/LayoutSerializerBase.cs`, `source/Components/AvalonDox/Layout/LayoutAnchorable.cs`
 
 ### Pre-Seeded `args.Content` & No-Callback Fallback
 
@@ -177,9 +177,9 @@ Before reconstructing the layout, `LayoutSerializerBase.CaptureCurrentState()` s
 ```csharp
 using System;
 using System.Linq;
-using AvalonDock;
-using AvalonDock.Core;
-using AvalonDock.Serializer.Xml;
+using AvalonDox;
+using AvalonDox.Core;
+using AvalonDox.Serializer.Xml;
 
 namespace MySerializationSamples
 {
@@ -229,7 +229,7 @@ namespace MySerializationSamples
 
 ---
 
-## MVVM Serialization (`Caliburn.Micro` & `AvalonDock.Mvvm`)
+## MVVM Serialization (`Caliburn.Micro` & `AvalonDox.Mvvm`)
 
 {: .warning }
 > **Mandatory `ContentId="{Binding Model.Id}"` in Container Styles:**
@@ -239,15 +239,15 @@ namespace MySerializationSamples
 ```xml
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock">
+                    xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox">
 
-    <Style x:Key="ToolItemStyle" TargetType="{x:Type avalonDock:LayoutAnchorableItem}">
+    <Style x:Key="ToolItemStyle" TargetType="{x:Type avalonDox:LayoutAnchorableItem}">
         <Setter Property="Title" Value="{Binding Model.Title}" />
         <Setter Property="ContentId" Value="{Binding Model.Id}" />
         <Setter Property="CanClose" Value="{Binding Model.CanClose}" />
     </Style>
 
-    <Style x:Key="DocumentItemStyle" TargetType="{x:Type avalonDock:LayoutDocumentItem}">
+    <Style x:Key="DocumentItemStyle" TargetType="{x:Type avalonDox:LayoutDocumentItem}">
         <Setter Property="Title" Value="{Binding Model.Title}" />
         <Setter Property="ContentId" Value="{Binding Model.Id}" />
         <Setter Property="CanClose" Value="{Binding Model.CanClose}" />
@@ -262,14 +262,14 @@ In a conducted Caliburn.Micro shell (`DockLayoutConductor<TDocument>`; see [Cali
 1. **Adopt re-created documents without activating:** In `LayoutSerializationCallback`, call `shell.AdoptDocument(recreated)` (`Items.Add(recreated)`) so `IChild.Parent` points to the conductor (`CanCloseAsync` works!) and `IDocumentDock.VisibleDockables` stays synchronized. When `DockingManager` re-attaches `DocumentsSource` after the layout swap, items whose `Content` is already in `Layout` are skipped without creating duplicates.
 2. **Save in `OnDeactivateAsync(close: true, ct)` *before* `base.OnDeactivateAsync`:** Deactivating a `Conductor` with `close: true` closes and removes every conducted document from `Items`—so serialize the layout **first**!
 
-### 2. `ToggleDockingManager` + `IDockLayoutService` (`AvalonDock.Mvvm`)
+### 2. `ToggleDockingManager` + `IDockLayoutService` (`AvalonDox.Mvvm`)
 
 ```csharp
 using System.IO;
 using System.Linq;
-using AvalonDock;
-using AvalonDock.Core;
-using AvalonDock.Serializer.Xml;
+using AvalonDox;
+using AvalonDox.Core;
+using AvalonDox.Serializer.Xml;
 
 namespace MySerializationSamples
 {
@@ -346,22 +346,22 @@ When `serializer.Deserialize(path)` runs **after `ToggleDockingManager` has load
 
 ## Architecture: DTO-Based Serialization & Extension Points
 
-**Source:** `source/Components/AvalonDock.Core/Serialization/LayoutSerializerBase.cs`, `source/Components/AvalonDock/Serialization/LayoutDtoMapper.cs`, `source/Components/AvalonDock.Core/Serialization/Dto/LayoutRootDto.cs`
+**Source:** `source/Components/AvalonDox.Core/Serialization/LayoutSerializerBase.cs`, `source/Components/AvalonDox/Serialization/LayoutDtoMapper.cs`, `source/Components/AvalonDox.Core/Serialization/Dto/LayoutRootDto.cs`
 
 ```text
 Save:  LayoutRoot ──► LayoutDtoMapper.ToDto() ──► LayoutRootDto ──► Serializer.SerializeCore() ──► Stream / File
 Load:  Stream / File ──► Serializer.DeserializeCore() ──► LayoutRootDto ──► LayoutDtoMapper.FromDto() ──► FixupLayout() ──► LayoutRoot
 ```
 
-Key extension points on `AvalonDock.Core.LayoutSerializerBase`:
+Key extension points on `AvalonDox.Core.LayoutSerializerBase`:
 - **`public IDockingManager Manager { get; }`** — target docking manager passed at construction.
 - **`protected abstract void SerializeCore(Stream, LayoutRootDto)` / `protected abstract LayoutRootDto DeserializeCore(Stream)`** — override in custom binary/YAML/SQLite serializers.
 - **`protected virtual void FixupLayout(ISerializableLayoutRoot layout)`** — virtual post-DTO fixup hook (relinks `PreviousContainer`, runs `LayoutSerializationCallback`, applies `UnresolvedContentHandling`, and calls `CollectGarbage()`).
-- **`ILayoutDtoMapper`** — implemented in WPF by `AvalonDock.Serialization.LayoutDtoMapper` and exposed explicitly via `ISerializableDockingManager.DtoMapper` (built-in, not replaceable via DI).
+- **`ILayoutDtoMapper`** — implemented in WPF by `AvalonDox.Serialization.LayoutDtoMapper` and exposed explicitly via `ISerializableDockingManager.DtoMapper` (built-in, not replaceable via DI).
 
-### Complete DTO Class Hierarchy (`AvalonDock.Core.Serialization.Dto`)
+### Complete DTO Class Hierarchy (`AvalonDox.Core.Serialization.Dto`)
 
-All 17 DTO classes live in `AvalonDock.Core.Serialization.Dto` (`Dirkster.AvalonDock.Core`):
+All 17 DTO classes live in `AvalonDox.Core.Serialization.Dto` (`AvalonDox.Core`):
 
 | DTO Class | Kind | Base Class | XML Element | Maps To / Purpose |
 |:----------|:-----|:-----------|:------------|:------------------|
@@ -387,8 +387,8 @@ All 17 DTO classes live in `AvalonDock.Core.Serialization.Dto` (`Dirkster.Avalon
 
 ```csharp
 using System.IO;
-using AvalonDock.Core;
-using AvalonDock.Core.Serialization.Dto;
+using AvalonDox.Core;
+using AvalonDox.Core.Serialization.Dto;
 
 namespace MySerializationSamples
 {
@@ -422,9 +422,9 @@ Because `Serialize(string filepath)` opens the destination with `File.Create` (t
 ```csharp
 using System;
 using System.IO;
-using AvalonDock;
-using AvalonDock.Core;
-using AvalonDock.Serializer.Xml;
+using AvalonDox;
+using AvalonDox.Core;
+using AvalonDox.Serializer.Xml;
 
 namespace MySerializationSamples
 {

@@ -1,19 +1,19 @@
 # ExperimentalTestApp
 
-A reference sample for **AvalonDock v5** (NTLDR2 fork, `v5.1.0`) hosted by **Caliburn.Micro 6.0.15-beta**.
+A reference sample for **AvalonDox v5** (NTLDR2 fork, `v5.1.0`) hosted by **Caliburn.Micro 6.0.15-beta**.
 
 It uses the **classic `DockingManager`** driven through the modern v5 MVVM surface: `DockLayout` bound to an `IDockLayoutService`, with ViewModels that implement `IDockable` / `IToolbox`. Caliburn.Micro provides the conductor, the screen lifecycle, actions, the event aggregator and `SimpleContainer`.
 
 > [!NOTE]
-> **Scope.** This is an *NTLDR2 Fork v5.1.0* sample. It does not use `ToggleDockingManager`, `AvalonDock.DependencyInjection` or `Microsoft.Extensions.*`. There is also no `System.Text.Json` anywhere in its dependency graph, including on `net48`.
+> **Scope.** This is an *NTLDR2 Fork v5.1.0* sample. It does not use `ToggleDockingManager`, `AvalonDox.DependencyInjection` or `Microsoft.Extensions.*`. There is also no `System.Text.Json` anywhere in its dependency graph, including on `net48`.
 
 | | |
 |:--|:--|
 | **Target framework** | `net48` |
 | **Caliburn.Micro** | NuGet `Caliburn.Micro` **6.0.15-beta**. It is built from upstream commit `83e93b34`, which is part of the [NTLDR2/Caliburn.Micro](https://github.com/NTLDR2/Caliburn.Micro) fork history; the fork adds documentation only. Dependencies: `Caliburn.Micro.Core` (no dependencies) and `Microsoft.Xaml.Behaviors.Wpf` (no dependencies). |
-| **AvalonDock** | `AvalonDock`, `AvalonDock.Core`, `AvalonDock.Mvvm` (for `DockLayoutService`), `AvalonDock.Serializer.Xml`, and all three theme category packages (`Type1Legacy` [Visual Studio 2010 Blue, Metro, Expression, Aero], `Type2Hybrid` [VS2013], `Type3New` [VS 2015/2022/2026], plus built-in `GenericTheme` — 18 themes total) |
+| **AvalonDox** | `AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm` (for `DockLayoutService`), `AvalonDox.Serializer.Xml`, and all three theme category packages (`Type1Legacy` [Visual Studio 2010 Blue, Metro, Expression, Aero], `Type2Hybrid` [VS2013], `Type3New` [VS 2015/2022/2026], plus built-in `GenericTheme` — 18 themes total) |
 | **Container** | Caliburn.Micro `SimpleContainer` |
-| **Default theme** | `VisualStudio2010-Blue` (`AvalonDock.Themes.Type1Legacy.VisualStudio2010BlueTheme`) |
+| **Default theme** | `VisualStudio2010-Blue` (`AvalonDox.Themes.Type1Legacy.VisualStudio2010BlueTheme`) |
 
 ## Running it
 
@@ -35,11 +35,11 @@ The layout is saved to `%LOCALAPPDATA%\ExperimentalTestApp\layout.xml` when the 
 | [Boilerplate/DockableScreen.cs](Boilerplate/DockableScreen.cs) | `Screen` + `IDockable`. `Title` and `DisplayName` share one backing field. `IDockable.IsActive` is implemented **explicitly** and surfaces as `IsDockActive`, so it never clashes with `Screen.IsActive`. |
 | [Boilerplate/ToolboxScreen.cs](Boilerplate/ToolboxScreen.cs) | `Screen` + `IToolbox` (zone, shortcut, open state). |
 | [Boilerplate/DocumentScreen.cs](Boilerplate/DocumentScreen.cs) | Base class for documents. |
-| [Boilerplate/DockLayoutConductor.cs](Boilerplate/DockLayoutConductor.cs) | `Conductor<T>.Collection.OneActive` synchronized with `IDockLayoutService`: `Items` ↔ `IDocumentDock.VisibleDockables`, `ActiveItem` ↔ `IRootDock.ActiveDockable`, plus the AvalonDock focus flag (`IDockable.IsActive` / `OnSelected`). |
+| [Boilerplate/DockLayoutConductor.cs](Boilerplate/DockLayoutConductor.cs) | `Conductor<T>.Collection.OneActive` synchronized with `IDockLayoutService`: `Items` ↔ `IDocumentDock.VisibleDockables`, `ActiveItem` ↔ `IRootDock.ActiveDockable`, plus the AvalonDox focus flag (`IDockable.IsActive` / `OnSelected`). |
 | [Docking/DockingResources.xaml](Docking/DockingResources.xaml) | An **implicit `DataTemplate` for `DockableScreen`** = `<ContentControl cal:View.Model="{Binding}"/>` (instead of `LayoutItemTemplate`; see rule 7); the document header with the "modified" dot; container styles binding `Title ← Model.Title` and `ContentId ← Model.Id`. |
 | [Docking/PanesStyleSelector.cs](Docking/PanesStyleSelector.cs) | Chooses the container style per ViewModel kind. |
 | [Docking/ZonePlacementStrategy.cs](Docking/ZonePlacementStrategy.cs) | An `ILayoutUpdateStrategy` that places each `IToolbox` into the pane named after its `Zone`. |
-| [Docking/DocumentCloseBehavior.cs](Docking/DocumentCloseBehavior.cs) | Cancels AvalonDock's `DocumentClosing` and routes the close to the Caliburn.Micro conductor. Closes are queued. |
+| [Docking/DocumentCloseBehavior.cs](Docking/DocumentCloseBehavior.cs) | Cancels AvalonDox's `DocumentClosing` and routes the close to the Caliburn.Micro conductor. Closes are queued. |
 | [Docking/ToolboxVisibilityBehavior.cs](Docking/ToolboxVisibilityBehavior.cs) | Keeps `IToolbox.IsOpen` and the anchorable's visibility in sync. |
 | [Docking/ToolboxShortcutBehavior.cs](Docking/ToolboxShortcutBehavior.cs) | Honours `IToolbox.Shortcut` on the classic manager. |
 | [Services/LayoutPersistenceService.cs](Services/LayoutPersistenceService.cs) | `XmlLayoutSerializer` save, load and reset, with a content resolver supplied by the ViewModel. |
@@ -54,12 +54,12 @@ The layout is saved to `%LOCALAPPDATA%\ExperimentalTestApp\layout.xml` when the 
 
 ## Synchronization rules (read these before changing the docking code)
 
-1. **The conductor's `Items` is the single source of truth for open documents.** `DockLayoutConductor` mirrors `Items` into the `IDocumentDock`. Nothing else may add to or remove from `VisibleDockables`. When a document leaves the bridge's `DocumentsSource`, AvalonDock drops its tab **silently**, without raising `DocumentClosing` again.
-2. **Never bind `DockingManager.ActiveContent` when `DockLayout` is bound.** `LayoutSyncBridge` owns it. `ActiveItem` → `IDockLayoutService.ActiveDockable` → `ActiveContent`; AvalonDock focus → `IRootDock.ActiveDockable` → `ActivateItemAsync` (documents already in `Items` only). Toolboxes and `null` never enter `Items`.
+1. **The conductor's `Items` is the single source of truth for open documents.** `DockLayoutConductor` mirrors `Items` into the `IDocumentDock`. Nothing else may add to or remove from `VisibleDockables`. When a document leaves the bridge's `DocumentsSource`, AvalonDox drops its tab **silently**, without raising `DocumentClosing` again.
+2. **Never bind `DockingManager.ActiveContent` when `DockLayout` is bound.** `LayoutSyncBridge` owns it. `ActiveItem` → `IDockLayoutService.ActiveDockable` → `ActiveContent`; AvalonDox focus → `IRootDock.ActiveDockable` → `ActivateItemAsync` (documents already in `Items` only). Toolboxes and `null` never enter `Items`.
 3. **Every close goes through Caliburn.Micro.** `DocumentCloseBehavior` cancels `DocumentClosing` and calls `IConductor.CloseItemAsync`, so `CanCloseAsync` can veto asynchronously. This applies to the tab ✕, a middle click on the tab, the document context menu ("Close", "Close All", "Close All But This"), Ctrl+W, *Close All Documents*, and application exit.
-4. **AvalonDock never calls `IDockable.OnClose()` or `OnSelected()`, and never sets `IDockable.IsActive`.** `DockLayoutConductor` maintains the focus flag and calls `OnSelected()`. `OnClose()` only reports `CanClose`.
-5. **Two "IsActive" flags.** `Screen.IsActive` is Caliburn.Micro's lifecycle state; `IsDockActive` (`IDockable.IsActive`) is AvalonDock focus. Never bind `LayoutItem.IsActive` to `Model.IsActive`.
-6. **Bind `Title` and `ContentId` in the container styles.** AvalonDock never copies `IDockable.Title` or `Id` onto documents. Without the `ContentId` binding, layouts cannot be restored.
+4. **AvalonDox never calls `IDockable.OnClose()` or `OnSelected()`, and never sets `IDockable.IsActive`.** `DockLayoutConductor` maintains the focus flag and calls `OnSelected()`. `OnClose()` only reports `CanClose`.
+5. **Two "IsActive" flags.** `Screen.IsActive` is Caliburn.Micro's lifecycle state; `IsDockActive` (`IDockable.IsActive`) is AvalonDox focus. Never bind `LayoutItem.IsActive` to `Model.IsActive`.
+6. **Bind `Title` and `ContentId` in the container styles.** AvalonDox never copies `IDockable.Title` or `Id` onto documents. Without the `ContentId` binding, layouts cannot be restored.
 7. **Host the views with an implicit `DataTemplate` for the ViewModel base type, not with `DockingManager.LayoutItemTemplate`.**
    - The theme templates show `LayoutItem.View` (a `ContentPresenter` whose `Content` is the ViewModel) inside an *outer* `ContentPresenter` that also receives `LayoutItem.View.ContentTemplate`.
    - A `LayoutItemTemplate` is therefore applied with `DataContext` = that inner `ContentPresenter` in docked and floating panes, but with `DataContext` = the ViewModel in a `DetachedAnchorableWindow`. Neither `{Binding}` nor `{Binding Content}` works in every host.
@@ -81,7 +81,7 @@ The layout is saved to `%LOCALAPPDATA%\ExperimentalTestApp\layout.xml` when the 
 
 ## Why is there a `Boilerplate` folder?
 
-No Caliburn.Micro ↔ AvalonDock base class or integration library (BCIL) ships in this fork—Phase 3 in [ROADMAP.md](../../ROADMAP.md) is officially **cancelled** for the upcoming release because a general-purpose BCIL suite proved too complex and therefore too risky to implement. Instead, applications write and own this small, transparent glue layer themselves; this folder (and its siblings in `AvalonDockCodeApp` and [NTLDR2/AvalonDox.Diagnostics](https://github.com/NTLDR2/AvalonDox.Diagnostics) `ThemeSuperTestApp`) is that reference glue. It is **sample-internal and not a supported NuGet API**.
+No Caliburn.Micro ↔ AvalonDox base class or integration library (BCIL) ships in this fork—Phase 3 in [ROADMAP.md](../../ROADMAP.md) is officially **cancelled** for the upcoming release because a general-purpose BCIL suite proved too complex and therefore too risky to implement. Instead, applications write and own this small, transparent glue layer themselves; this folder (and its siblings in `AvalonDoxCodeApp` and [NTLDR2/AvalonDox.Diagnostics](https://github.com/NTLDR2/AvalonDox.Diagnostics) `ThemeSuperTestApp`) is that reference glue. It is **sample-internal and not a supported NuGet API**.
 
 ## Caliburn.Micro notes that matter inside a docking manager
 
@@ -97,5 +97,5 @@ No Caliburn.Micro ↔ AvalonDock base class or integration library (BCIL) ships 
 
 ## Documentation
 
-- AvalonDock: [documentation/guides/caliburn-micro.md](../../documentation/guides/caliburn-micro.md), [documentation/guides/mvvm.md](../../documentation/guides/mvvm.md), [AGENTS.md](../../AGENTS.md)
+- AvalonDox: [documentation/guides/caliburn-micro.md](../../documentation/guides/caliburn-micro.md), [documentation/guides/mvvm.md](../../documentation/guides/mvvm.md), [AGENTS.md](../../AGENTS.md)
 - Caliburn.Micro: [NTLDR2/Caliburn.Micro](https://github.com/NTLDR2/Caliburn.Micro) (`docs/` and `AGENTS.md`)

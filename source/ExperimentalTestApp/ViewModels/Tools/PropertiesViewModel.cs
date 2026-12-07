@@ -1,7 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using AvalonDock.Core;
+using AvalonDox.Core;
 using Caliburn.Micro;
 using ExperimentalTestApp.Boilerplate;
 using ExperimentalTestApp.Messages;
@@ -10,7 +10,7 @@ namespace ExperimentalTestApp.ViewModels.Tools
 {
 	/// <summary>
 	/// Shows the properties of the active document, including both "active" flags:
-	/// Caliburn.Micro's <see cref="Screen.IsActive"/> and AvalonDock's focus (<see cref="DockableScreen.IsDockActive"/>).
+	/// Caliburn.Micro's <see cref="Screen.IsActive"/> and AvalonDox's focus (<see cref="DockableScreen.IsDockActive"/>).
 	/// </summary>
 	public sealed class PropertiesViewModel : ToolboxScreen, IHandle<DocumentsChangedMessage>
 	{

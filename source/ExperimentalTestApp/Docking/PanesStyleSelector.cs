@@ -8,7 +8,7 @@ namespace ExperimentalTestApp.Docking
 	/// Picks the <c>LayoutItem</c> container style by ViewModel kind (<see cref="ToolboxScreen"/> or <see cref="DocumentScreen"/>).
 	/// </summary>
 	/// <remarks>
-	/// The styles bind <c>Title</c> and <c>ContentId</c> live. Nothing in AvalonDock copies <c>IDockable.Title</c>/<c>Id</c>
+	/// The styles bind <c>Title</c> and <c>ContentId</c> live. Nothing in AvalonDox copies <c>IDockable.Title</c>/<c>Id</c>
 	/// onto documents, so without these bindings tabs would be untitled and layouts could not be restored.
 	/// </remarks>
 	public sealed class PanesStyleSelector : StyleSelector

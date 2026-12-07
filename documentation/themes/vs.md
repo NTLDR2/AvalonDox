@@ -11,22 +11,22 @@ description: "Visual Studio 2015, 2022, and 2026 themes plus custom .vstheme, .v
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDock `v5.1.0`.** Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Consume from source, never from nuget.org.** Use a `ProjectReference` to `source/Components/*/*.csproj`, or a local feed packed from this repository. `dotnet add package Dirkster.AvalonDock*` against nuget.org resolves the **upstream** Dirkster99 packages. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
-> - **XAML namespace:** `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`. The `Dirkster99` URI does not resolve in this fork.
-> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDock.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
-> - **Removed in this fork:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is now `VisualStudio2010BlueTheme`.
+> - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
+> - **MVVM:** Caliburn.Micro `6.0.15-beta`+ is the application framework, and `AvalonDox.Mvvm` is the primitive layer underneath it. Do not use `CommunityToolkit.Mvvm`.
+> - **Removed in `AvalonDox`:** `Serializer.Json`, `Themes.Arc`, `Mvvm.CommunityToolkit`. `VS2010Theme` is `VisualStudio2010BlueTheme`.
 
 <!-- fork-guardrails:end -->
 
-`Dirkster.AvalonDock.Themes.Type3New` (`AvalonDock.Themes.Type3New`) brings authentic Visual Studio 2015, Visual Studio 2022, and Visual Studio 2026 docking themes to AvalonDock, along with a runtime theme engine (`VsTheme : DictionaryTheme`) capable of loading custom `.vstheme` XML files, gzip-compressed `.vstheme.gz` resources, and Visual Studio 2026 JSON override files — targeting `.NET Framework 4.8` (`net48`) exclusively with **zero external NuGet dependencies**.
+`AvalonDox.Themes.Type3New` (`AvalonDox.Themes.Type3New`) brings authentic Visual Studio 2015, Visual Studio 2022, and Visual Studio 2026 docking themes to AvalonDox, along with a runtime theme engine (`VsTheme : DictionaryTheme`) capable of loading custom `.vstheme` XML files, gzip-compressed `.vstheme.gz` resources, and Visual Studio 2026 JSON override files — targeting `.NET Framework 4.8` (`net48`) exclusively with **zero external NuGet dependencies**.
 
 {: .note }
-> <span class="label label-yellow">Changed in fork</span> Renamed from upstream's `Dirkster.AvalonDock.Themes.VS` (`AvalonDock.Themes.VS`), refactored to zero-dependency pure-C# `VsJsonThemeParser` (removing `System.Text.Json`), and mapped onto `https://github.com/NTLDR2/AvalonDock` via `[XmlnsDefinition]`. See [Fork Differences](../fork-differences.md#2-package-lineup-14-upstream--8-fork-libraries--xaml-namespace).
+> <span class="label label-yellow">Changed in fork</span> Renamed from upstream's `Dirkster.AvalonDock.Themes.VS`, refactored to zero-dependency pure-C# `VsJsonThemeParser` (removing `System.Text.Json`), and mapped exclusively onto `https://github.com/NTLDR2/AvalonDox` via `[XmlnsDefinition]`. See [Fork Differences](../fork-differences.md#2-package-lineup-14-upstream--8-fork-libraries--xaml-namespace).
 
 ---
 
@@ -35,35 +35,35 @@ description: "Visual Studio 2015, 2022, and 2026 themes plus custom .vstheme, .v
 Reference the project from source (see [Installation](../getting-started/installation.md); this package is not published on nuget.org):
 
 ```xml
-<ProjectReference Include="$(AvalonDockComponents)AvalonDock.Themes.Type3New\AvalonDock.Themes.Type3New.csproj" />
+<ProjectReference Include="$(AvalonDoxComponents)AvalonDox.Themes.Type3New\AvalonDox.Themes.Type3New.csproj" />
 ```
 
 | Property | Value |
 |:---------|:------|
-| **Project** | `source/Components/AvalonDock.Themes.Type3New/AvalonDock.Themes.Type3New.csproj` |
-| **Package ID** | `Dirkster.AvalonDock.Themes.Type3New` *(local feed only; not on nuget.org)* |
-| **Assembly** | `AvalonDock.Themes.Type3New` |
+| **Project** | `source/Components/AvalonDox.Themes.Type3New/AvalonDox.Themes.Type3New.csproj` |
+| **Package ID** | `AvalonDox.Themes.Type3New` *(local feed only; not on nuget.org)* |
+| **Assembly** | `AvalonDox.Themes.Type3New` |
 | **Target Framework** | `net48` *(zero external NuGet dependencies)* |
-| **CLR Namespace** | **`AvalonDock.Themes.Type3New`** |
-| **Resource Keys Class** | `AvalonDock.Themes.Type3New.Themes.ResourceKeys` |
+| **CLR Namespace** | **`AvalonDox.Themes.Type3New`** |
+| **Resource Keys Class** | `AvalonDox.Themes.Type3New.Themes.ResourceKeys` |
 | **Built-in Variants** | `VS2026DarkTheme`, `VS2026LightTheme`, `VS2026BlueTheme`, `VS2022DarkTheme`, `VS2022LightTheme`, `VS2022BlueTheme`, `VS2015DarkTheme`, `VS2015LightTheme`, `VS2015BlueTheme` |
 
 {: .important }
-> In C#, all types in this package reside in **`AvalonDock.Themes.Type3New`** (`using AvalonDock.Themes.Type3New;`). In XAML on **`NTLDR2 Fork v5.1.0`**, `AvalonDock.Themes.Type3New` is registered via `[assembly: XmlnsDefinition("https://github.com/NTLDR2/AvalonDock", "AvalonDock.Themes.Type3New")]`, so `<avalonDock:VS2026DarkTheme />` and `{avalonDock:VsTheme Path=...}` resolve directly under `xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock"`.
+> In C#, all types in this package reside in **`AvalonDox.Themes.Type3New`** (`using AvalonDox.Themes.Type3New;`). In XAML on **`NTLDR2 Fork v5.1.0`**, `AvalonDox.Themes.Type3New` is registered via `[assembly: XmlnsDefinition("https://github.com/NTLDR2/AvalonDox", "AvalonDox.Themes.Type3New")]`, so `<avalonDox:VS2026DarkTheme />` and `{avalonDox:VsTheme Path=...}` resolve directly under `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`.
 
 ---
 
 ## Built-in Theme Variants
 
-**Source:** `source/Components/AvalonDock.Themes.Type3New/VS2026DarkTheme.cs`, `source/Components/AvalonDock.Themes.Type3New/VS2022DarkTheme.cs`, `source/Components/AvalonDock.Themes.Type3New/VS2015DarkTheme.cs`
+**Source:** `source/Components/AvalonDox.Themes.Type3New/VS2026DarkTheme.cs`, `source/Components/AvalonDox.Themes.Type3New/VS2022DarkTheme.cs`, `source/Components/AvalonDox.Themes.Type3New/VS2015DarkTheme.cs`
 
 ### Visual Studio 2026 (`VS2026*Theme`)
 
-Visual Studio 2026 introduced Fluent accents and independent color tokens for tool headers and tab strips (`EnvironmentHeader`, `EnvironmentHeaderInactive`, `EnvironmentTab`, `EnvironmentTabInactive`) layered via JSON overrides on top of modern VS2022 control templates (`/AvalonDock.Themes.Type3New;component/Themes/VS2022/Generic.xaml`, refined in **`NTLDR2 Fork v5.1.0`** with crisp square `CornerRadius="0"` geometry and generous `4px` tab / `5px` title-bar padding):
+Visual Studio 2026 introduced Fluent accents and independent color tokens for tool headers and tab strips (`EnvironmentHeader`, `EnvironmentHeaderInactive`, `EnvironmentTab`, `EnvironmentTabInactive`) layered via JSON overrides on top of modern VS2022 control templates (`/AvalonDox.Themes.Type3New;component/Themes/VS2022/Generic.xaml`, refined in **`NTLDR2 Fork v5.1.0`** with crisp square `CornerRadius="0"` geometry and generous `4px` tab / `5px` title-bar padding):
 
 ```csharp
-using AvalonDock;
-using AvalonDock.Themes.Type3New;
+using AvalonDox;
+using AvalonDox.Themes.Type3New;
 
 namespace MyApp
 {
@@ -78,7 +78,7 @@ namespace MyApp
 
         public static void ApplyVs2022(DockingManager dockManager)
         {
-            // Uses /AvalonDock.Themes.Type3New;component/Themes/VS2022/Generic.xaml
+            // Uses /AvalonDox.Themes.Type3New;component/Themes/VS2022/Generic.xaml
             dockManager.Theme = new VS2022DarkTheme();
             dockManager.Theme = new VS2022LightTheme();
             dockManager.Theme = new VS2022BlueTheme();
@@ -86,7 +86,7 @@ namespace MyApp
 
         public static void ApplyVs2015(DockingManager dockManager)
         {
-            // Uses classic /AvalonDock.Themes.Type3New;component/Themes/Generic.xaml
+            // Uses classic /AvalonDox.Themes.Type3New;component/Themes/Generic.xaml
             dockManager.Theme = new VS2015DarkTheme();
             dockManager.Theme = new VS2015LightTheme();
             dockManager.Theme = new VS2015BlueTheme();
@@ -101,15 +101,15 @@ namespace MyApp
 <Window x:Class="MyApp.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock">
+        xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox">
 
-    <avalonDock:DockingManager x:Name="dockManager">
-        <avalonDock:DockingManager.Theme>
-            <avalonDock:VS2026DarkTheme />
-        </avalonDock:DockingManager.Theme>
+    <avalonDox:DockingManager x:Name="dockManager">
+        <avalonDox:DockingManager.Theme>
+            <avalonDox:VS2026DarkTheme />
+        </avalonDox:DockingManager.Theme>
 
         <!-- Layout -->
-    </avalonDock:DockingManager>
+    </avalonDox:DockingManager>
 </Window>
 ```
 
@@ -117,11 +117,11 @@ namespace MyApp
 
 ## Template Selection Matrix (`VS2015` vs. `VS2022`)
 
-**Source:** `source/Components/AvalonDock.Themes.Type3New/VsTheme.cs`, `source/Components/AvalonDock.Themes.Type3New/Themes/Generic.xaml`, `source/Components/AvalonDock.Themes.Type3New/Themes/VS2022/Generic.xaml`
+**Source:** `source/Components/AvalonDox.Themes.Type3New/VsTheme.cs`, `source/Components/AvalonDox.Themes.Type3New/Themes/Generic.xaml`, `source/Components/AvalonDox.Themes.Type3New/Themes/VS2022/Generic.xaml`
 
-`AvalonDock.Themes.Type3New` ships two compiled control-template dictionaries:
-- **Classic VS2015 templates:** `/AvalonDock.Themes.Type3New;component/Themes/Generic.xaml`
-- **Modern VS2022 / VS2026 templates:** `/AvalonDock.Themes.Type3New;component/Themes/VS2022/Generic.xaml`
+`AvalonDox.Themes.Type3New` ships two compiled control-template dictionaries:
+- **Classic VS2015 templates:** `/AvalonDox.Themes.Type3New;component/Themes/Generic.xaml`
+- **Modern VS2022 / VS2026 templates:** `/AvalonDox.Themes.Type3New;component/Themes/VS2022/Generic.xaml`
 
 Every public `VsTheme` constructor, factory, and markup-extension option selects one of those two template sets as follows:
 
@@ -132,15 +132,15 @@ Every public `VsTheme` constructor, factory, and markup-extension option selects
 | `new VsTheme(Stream \| string \| byte[] \| VsThemeColorPalette)` | **VS2015** (`Themes/Generic.xaml`) | Eager; no public constructor overload takes a `Uri` (`VsTheme(Stream, Uri)` is `protected`) |
 | `VsTheme.FromJson(pathOrStream, basePalette, genericXamlUri: null)` | **VS2015** (`Themes/Generic.xaml`) | Pass `genericXamlUri` explicitly for VS2022 templates |
 | `VsTheme.FromJson(pathOrStream, basePalette, vs2022Uri)` | **VS2022** (`Themes/VS2022/Generic.xaml`) | Eager |
-| `{avalonDock:VsTheme BasePalette=VS2022Dark\|VS2022Light\|VS2022Blue}` | **VS2022** (`Themes/VS2022/Generic.xaml`) | Works for `.vstheme`, `.vstheme.gz`, and `.json` files |
-| `{avalonDock:VsTheme BasePalette=None\|VS2015Dark\|VS2015Light\|VS2015Blue}` | **VS2015** (`Themes/Generic.xaml`) | `None` is the default |
+| `{avalonDox:VsTheme BasePalette=VS2022Dark\|VS2022Light\|VS2022Blue}` | **VS2022** (`Themes/VS2022/Generic.xaml`) | Works for `.vstheme`, `.vstheme.gz`, and `.json` files |
+| `{avalonDox:VsTheme BasePalette=None\|VS2015Dark\|VS2015Light\|VS2015Blue}` | **VS2015** (`Themes/Generic.xaml`) | `None` is the default |
 | `VsThemeResourceBuilder.Build(palette, vs2022Uri)` inside a `DictionaryTheme` | **VS2022** (`Themes/VS2022/Generic.xaml`) | Recommended C# route when combining a `VsThemeColorPalette` with VS2022 templates |
 
 ---
 
 ## Loading Custom `.vstheme` and `.vstheme.gz` Files
 
-**Source:** `source/Components/AvalonDock.Themes.Type3New/VsTheme.cs`, `source/Components/AvalonDock.Themes.Type3New/VsThemeExtension.cs`, `source/Components/AvalonDock.Themes.Type3New/VsThemeParser.cs`
+**Source:** `source/Components/AvalonDox.Themes.Type3New/VsTheme.cs`, `source/Components/AvalonDox.Themes.Type3New/VsThemeExtension.cs`, `source/Components/AvalonDox.Themes.Type3New/VsThemeParser.cs`
 
 `VsTheme` extends `DictionaryTheme` and constructs a complete WPF `ResourceDictionary` of frozen `SolidColorBrush` entries at runtime from Visual Studio `Environment` category tokens (including `ToggleDockButton.ForegroundBrushKey` for [`ToggleDockingManager`](../guides/toggle-docking-manager.md)).
 
@@ -153,8 +153,8 @@ Every public `VsTheme` constructor, factory, and markup-extension option selects
 
 ```csharp
 using System.IO;
-using AvalonDock;
-using AvalonDock.Themes.Type3New;
+using AvalonDox;
+using AvalonDox.Themes.Type3New;
 
 namespace MyApp
 {
@@ -182,8 +182,8 @@ Embed GZIP-compressed themes as `<EmbeddedResource Include="Resources\mytheme.vs
 
 ```csharp
 using System.Reflection;
-using AvalonDock;
-using AvalonDock.Themes.Type3New;
+using AvalonDox;
+using AvalonDox.Themes.Type3New;
 
 namespace MyApp
 {
@@ -203,14 +203,14 @@ namespace MyApp
 
 ### XAML Markup Extension (`VsThemeExtension`)
 
-Load a `.vstheme` file directly in XAML using `{avalonDock:VsTheme Path=...}` (paths may be absolute or relative to the entry assembly directory):
+Load a `.vstheme` file directly in XAML using `{avalonDox:VsTheme Path=...}` (paths may be absolute or relative to the entry assembly directory):
 
 ```xml
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock">
+        xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox">
 
-    <avalonDock:DockingManager Theme="{avalonDock:VsTheme Path=Themes/custom.vstheme}" />
+    <avalonDox:DockingManager Theme="{avalonDox:VsTheme Path=Themes/custom.vstheme}" />
 </Window>
 ```
 
@@ -225,10 +225,10 @@ Load a `.vstheme` file directly in XAML using `{avalonDock:VsTheme Path=...}` (p
 ```xml
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:avalonDock="https://github.com/NTLDR2/AvalonDock">
+        xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox">
 
-    <avalonDock:DockingManager
-        Theme="{avalonDock:VsTheme Path=Themes/ocean.json, BasePalette=VS2022Dark, Name=Ocean}" />
+    <avalonDox:DockingManager
+        Theme="{avalonDox:VsTheme Path=Themes/ocean.json, BasePalette=VS2022Dark, Name=Ocean}" />
 </Window>
 ```
 
@@ -238,7 +238,7 @@ In the Visual Studio XAML designer the extension returns `null` instead of readi
 
 ## Loading Custom Visual Studio 2026 JSON Overrides
 
-**Source:** `source/Components/AvalonDock.Themes.Type3New/VsTheme.cs`, `source/Components/AvalonDock.Themes.Type3New/VsJsonThemeParser.cs`, `source/Components/AvalonDock.Themes.Type3New/Vs2026ThemeFactory.cs`
+**Source:** `source/Components/AvalonDox.Themes.Type3New/VsTheme.cs`, `source/Components/AvalonDox.Themes.Type3New/VsJsonThemeParser.cs`, `source/Components/AvalonDox.Themes.Type3New/Vs2026ThemeFactory.cs`
 
 Visual Studio 2026 stores custom themes as flat JSON arrays of override entries (`Name`, optional `Category`, and 8-digit `AARRGGBB` `Background` / `Foreground` hex strings):
 
@@ -251,25 +251,25 @@ Visual Studio 2026 stores custom themes as flat JSON arrays of override entries 
 ]
 ```
 
-Because VS2026 JSON files are override-only, layer them onto a full base palette. In XAML, `{avalonDock:VsTheme BasePalette=VS2022Dark}` loads the embedded base palette automatically. In C#, open one of the embedded `.vstheme` manifest resources shipped inside `AvalonDock.Themes.Type3New.dll` (`AvalonDock.Themes.Type3New.Resources.vs2022{dark,light,blue}.vstheme` or `vs2015{dark,light,blue}.vstheme`)—or parse your own `.vstheme` file—and pass the VS2022 `Generic.xaml` URI to `VsTheme.FromJson`:
+Because VS2026 JSON files are override-only, layer them onto a full base palette. In XAML, `{avalonDox:VsTheme BasePalette=VS2022Dark}` loads the embedded base palette automatically. In C#, open one of the embedded `.vstheme` manifest resources shipped inside `AvalonDox.Themes.Type3New.dll` (`AvalonDox.Themes.Type3New.Resources.vs2022{dark,light,blue}.vstheme` or `vs2015{dark,light,blue}.vstheme`)—or parse your own `.vstheme` file—and pass the VS2022 `Generic.xaml` URI to `VsTheme.FromJson`:
 
 ```csharp
 using System;
-using AvalonDock;
-using AvalonDock.Themes.Type3New;
+using AvalonDox;
+using AvalonDox.Themes.Type3New;
 
 namespace MyApp
 {
     public static class Vs2026JsonSample
     {
         private static readonly Uri Vs2022TemplatesUri = new Uri(
-            "/AvalonDock.Themes.Type3New;component/Themes/VS2022/Generic.xaml",
+            "/AvalonDox.Themes.Type3New;component/Themes/VS2022/Generic.xaml",
             UriKind.Relative);
 
         public static void ApplyOneDarkJson(DockingManager dockManager, string jsonFilePath)
         {
             using (var baseStream = typeof(VsTheme).Assembly.GetManifestResourceStream(
-                "AvalonDock.Themes.Type3New.Resources.vs2022dark.vstheme")!)
+                "AvalonDox.Themes.Type3New.Resources.vs2022dark.vstheme")!)
             {
                 var basePalette = VsThemeParser.Parse(baseStream);
 
@@ -292,9 +292,9 @@ If `basePalette` is `null`, `VsThemeResourceBuilder` supplies dark-theme fallbac
 
 ## Public Parsing & Resource Builder API
 
-**Source:** `source/Components/AvalonDock.Themes.Type3New/VsThemeParser.cs`, `source/Components/AvalonDock.Themes.Type3New/VsThemeResourceBuilder.cs`, `source/Components/AvalonDock.Themes.Type3New/Themes/ResourceKeys.cs`, `source/Components/AvalonDock.Themes.Type3New/Themes/Menu/MenuKeys.cs`
+**Source:** `source/Components/AvalonDox.Themes.Type3New/VsThemeParser.cs`, `source/Components/AvalonDox.Themes.Type3New/VsThemeResourceBuilder.cs`, `source/Components/AvalonDox.Themes.Type3New/Themes/ResourceKeys.cs`, `source/Components/AvalonDox.Themes.Type3New/Themes/Menu/MenuKeys.cs`
 
-For advanced scenarios—such as inspecting theme colors to style your own application's `Menu`, `ToolBar`, or `StatusBar`, building a palette in code, or merging multiple override layers—use the public parser and builder types in `AvalonDock.Themes.Type3New`:
+For advanced scenarios—such as inspecting theme colors to style your own application's `Menu`, `ToolBar`, or `StatusBar`, building a palette in code, or merging multiple override layers—use the public parser and builder types in `AvalonDox.Themes.Type3New`:
 
 | Type | Key Public Members | Purpose |
 |:-----|:-------------------|:--------|
@@ -303,22 +303,22 @@ For advanced scenarios—such as inspecting theme colors to style your own appli
 | `VsThemeColorPalette` | `VsThemeColorPalette(Dictionary<string, VsThemeColorEntry>)`, `GetBackground(string)`, `GetForeground(string)`, `GetBackgroundOrDefault(string, Color)`, `GetForegroundOrDefault(string, Color)`, `Merge(VsThemeColorPalette)`, `Contains(string)`, `Count` | Lookup table of parsed VS color tokens (`Merge` allocates and returns a new palette without modifying either input; note that the constructor stores the passed `Dictionary` reference directly without copying) |
 | `VsThemeColorEntry` | `VsThemeColorEntry(Color? background, Color? foreground)`, `Background` (`Color?`), `Foreground` (`Color?`) | Single token's background and foreground colors |
 | `VsThemeResourceLoader` | `Load(Assembly, string)` | Reads an embedded manifest resource into a `byte[]` (throws `FileNotFoundException` if missing) |
-| `VsThemeResourceBuilder` | `Build(VsThemeColorPalette)`, `Build(VsThemeColorPalette, Uri)` | Maps a `VsThemeColorPalette` to `AvalonDock.Themes.Type3New.Themes.ResourceKeys` (and `MenuKeys`) and merges the default VS2015 `Themes/Generic.xaml` or a caller-supplied `genericXamlUri` |
+| `VsThemeResourceBuilder` | `Build(VsThemeColorPalette)`, `Build(VsThemeColorPalette, Uri)` | Maps a `VsThemeColorPalette` to `AvalonDox.Themes.Type3New.Themes.ResourceKeys` (and `MenuKeys`) and merges the default VS2015 `Themes/Generic.xaml` or a caller-supplied `genericXamlUri` |
 
 ```csharp
 using System;
 using System.Windows;
 using System.Windows.Media;
-using AvalonDock;
-using AvalonDock.Themes;
-using AvalonDock.Themes.Type3New;
+using AvalonDox;
+using AvalonDox.Themes;
+using AvalonDox.Themes.Type3New;
 
 namespace MyApp
 {
     public sealed class MergedPaletteVs2022Theme : DictionaryTheme
     {
         private static readonly Uri Vs2022TemplatesUri = new Uri(
-            "/AvalonDock.Themes.Type3New;component/Themes/VS2022/Generic.xaml",
+            "/AvalonDox.Themes.Type3New;component/Themes/VS2022/Generic.xaml",
             UriKind.Relative);
 
         private readonly VsThemeColorPalette _palette;
@@ -338,7 +338,7 @@ namespace MyApp
         public static void ApplyMergedPalette(DockingManager dockManager, string userJsonPath)
         {
             using (var baseStream = typeof(VsTheme).Assembly.GetManifestResourceStream(
-                "AvalonDock.Themes.Type3New.Resources.vs2022dark.vstheme")!)
+                "AvalonDox.Themes.Type3New.Resources.vs2022dark.vstheme")!)
             {
                 var basePalette = VsThemeParser.Parse(baseStream);
                 var userOverrides = VsJsonThemeParser.ParseFile(userJsonPath);

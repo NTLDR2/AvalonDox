@@ -1,7 +1,7 @@
 <ResourceDictionary
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-	xmlns:ad="https://github.com/NTLDR2/AvalonDock"
+	xmlns:ad="https://github.com/NTLDR2/AvalonDox"
 	xmlns:cal="http://caliburnmicro.com"
 	xmlns:boilerplate="clr-namespace:ExperimentalTestApp.Boilerplate"
 	xmlns:docking="clr-namespace:ExperimentalTestApp.Docking">
@@ -42,7 +42,7 @@
 
 	<!--
 		Container styles: the DataContext of a LayoutItem is the LayoutItem itself and Model is the ViewModel.
-		Title and ContentId MUST be bound live - AvalonDock never copies IDockable.Title/Id onto documents.
+		Title and ContentId MUST be bound live - AvalonDox never copies IDockable.Title/Id onto documents.
 		Do not bind IsActive to Model.IsActive: on a Caliburn.Micro Screen that is the lifecycle flag.
 	-->
 	<Style x:Key="DocumentItemStyle" TargetType="{x:Type ad:LayoutItem}">
