@@ -11,10 +11,10 @@ description: "High-level layered and package architecture of AvalonDox v5."
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.1** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*` (`5.1.1`), never upstream `Dirkster.AvalonDock*` from nuget.org.** Install `AvalonDox*` (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`) from `nuget.org`, consume via vendored `ProjectReference` to `source/Components/*/*.csproj`, or restore packed `.nupkg` artifacts from a local feed. `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
 > - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
@@ -65,18 +65,18 @@ flowchart TB
 
 ---
 
-## Package Architecture (`NTLDR2 Fork v5.1.0`)
+## Package Architecture (`NTLDR2 Fork v5.1.1`)
 
 **Source:** `source/Directory.Build.props`, `source/AvalonDox.Components.slnf`
 
-**[NTLDR2/AvalonDox](https://github.com/NTLDR2/AvalonDox) (`v5.1.0` fork)** ships as **8 focused libraries** with strict dependency boundaries:
+**[NTLDR2/AvalonDox](https://github.com/NTLDR2/AvalonDox) (`v5.1.1` fork)** ships as **8 focused libraries** with strict dependency boundaries:
 
 {: .note }
-**Fork vs. Upstream `v5.0.0` Scope:** Upstream [Dirkster99/AvalonDock](https://github.com/Dirkster99/AvalonDock) `v5.0.0` introduced this layered architecture across 14 packages. `NTLDR2 Fork v5.1.0` omits `Serializer.Json`, `Themes.Arc`, and upstream's thin-library `Mvvm.CommunityToolkit` wrapper (standardizing instead on full-framework **Caliburn.Micro** + zero-dep `AvalonDox.Mvvm`), locks `DependencyInjection` to `Microsoft.Extensions.DependencyInjection*` `[2.1.1]` (zero transitive OOB dependencies), consolidates the remaining themes into 3 category packages (`Themes.{Type1Legacy,Type2Hybrid,Type3New}`) refactored to zero `System.Text.Json` dependencies, and maps XAML to `https://github.com/NTLDR2/AvalonDox` so all 8 libraries deploy cleanly on `.NET Framework 4.8` with zero binding-redirect conflicts.
+**Fork vs. Upstream `v5.0.0` Scope:** Upstream [Dirkster99/AvalonDock](https://github.com/Dirkster99/AvalonDock) `v5.0.0` introduced this layered architecture across 14 packages. `NTLDR2 Fork v5.1.1` omits `Serializer.Json`, `Themes.Arc`, and upstream's thin-library `Mvvm.CommunityToolkit` wrapper (standardizing instead on full-framework **Caliburn.Micro** + zero-dep `AvalonDox.Mvvm`), locks `DependencyInjection` to `Microsoft.Extensions.DependencyInjection*` `[2.1.1]` (zero transitive OOB dependencies), consolidates the remaining themes into 3 category packages (`Themes.{Type1Legacy,Type2Hybrid,Type3New}`) refactored to zero `System.Text.Json` dependencies, and maps XAML to `https://github.com/NTLDR2/AvalonDox` so all 8 libraries deploy cleanly on `.NET Framework 4.8` with zero binding-redirect conflicts.
 
 ### Core & WPF Host Packages
 
-The package IDs below are not published on nuget.org for this fork (the same IDs on nuget.org are the upstream Dirkster99 packages). Reference the projects under `source/Components/` as described in [Installation](../getting-started/installation.md).
+All 8 `AvalonDox*` (`5.1.1`) package IDs below are published on `nuget.org` (completely distinct from the upstream `Dirkster.AvalonDock*` packages on `nuget.org`) and can also be referenced directly from `source/Components/` when vendored, as described in [Installation](../getting-started/installation.md).
 
 | Package | Target Frameworks | Purpose |
 |:--------|:------------------|:--------|

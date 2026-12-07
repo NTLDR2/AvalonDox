@@ -11,10 +11,10 @@ description: "Build your first AvalonDox v5 docking layout in 5 minutes."
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.1** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*` (`5.1.1`), never upstream `Dirkster.AvalonDock*` from nuget.org.** Install `AvalonDox*` (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`) from `nuget.org`, consume via vendored `ProjectReference` to `source/Components/*/*.csproj`, or restore packed `.nupkg` artifacts from a local feed. `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
 > - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
@@ -27,9 +27,9 @@ This guide walks you through creating a complete WPF docking layout with tool wi
 
 ---
 
-## Step 1: Add AvalonDox to Your Source Tree
+## Step 1: Install AvalonDox (NuGet.org or Vendored Source)
 
-This fork is consumed from source, not from nuget.org (see [Installation](installation.md)). Create a solution folder and vendor the repository:
+You can either install the `AvalonDox*` (`5.1.1`) packages directly from `nuget.org` in Step 2 (see [Installation](installation.md#install-from-nugetorg)) or vendor the repository into your source tree for a `ProjectReference` setup:
 
 ```powershell
 mkdir MyDockingSolution
@@ -39,7 +39,7 @@ git submodule add https://github.com/NTLDR2/AvalonDox.git vendor/AvalonDox
 ```
 
 {: .note }
-> If you consume a local NuGet feed instead, follow [Installation, Path 2](installation.md#path-2-local-nuget-feed-alternative) and use its `PackageReference` items in Step 2.
+> If you install from `nuget.org`, skip Step 1 and replace the two `<ProjectReference>` lines in Step 2 with `<PackageReference Include="AvalonDox" Version="5.1.1" />` and `<PackageReference Include="AvalonDox.Themes.Type3New" Version="5.1.1" />` (or follow [Installation, Path 2](installation.md#path-2-local-nuget-feed-alternative) for an air-gapped local feed).
 
 ## Step 2: Create a net48 WPF Project
 

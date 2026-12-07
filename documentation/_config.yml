@@ -1,9 +1,9 @@
 title: "AvalonDox"
 description: >-
-  AvalonDox (v5.1.0) — Specialized WPF Document and Tool Window docking layout
+  AvalonDox (v5.1.1) — Specialized WPF Document and Tool Window docking layout
   library (fork of Dirkster99/AvalonDock), hardened for .NET Framework 4.8 with
-  top-level AvalonDox* packages, NGEN readiness, and zero System.Text.Json or
-  OOB BCL dependencies.
+  top-level AvalonDox* packages on NuGet.org, NGEN readiness, and zero
+  System.Text.Json or OOB BCL dependencies.
 url: "https://ntldr2.github.io"
 baseurl: "/AvalonDox"
 
@@ -27,6 +27,8 @@ remote_theme: just-the-docs/just-the-docs@v0.10.0
 permalink: pretty
 
 aux_links:
+  "NuGet (AvalonDox)":
+    - "https://www.nuget.org/packages?q=AvalonDox"
   "GitHub (NTLDR2/AvalonDox)":
     - "https://github.com/NTLDR2/AvalonDox"
   "Upstream (Dirkster99/AvalonDock)":
@@ -49,7 +51,7 @@ back_to_top: true
 back_to_top_text: "Back to top"
 
 footer_content: >-
-  <strong>AvalonDox</strong> (specialized v5.1.0 fork of
+  <strong>AvalonDox</strong> (specialized v5.1.1 fork of
   <a href="https://github.com/Dirkster99/AvalonDock">Dirkster99/AvalonDock</a> by Dirk Bahle,
   Stefan Kneidl, Adolfo Marinucci, Xceed Software Inc., and contributors) is licensed under the
   <a href="https://github.com/NTLDR2/AvalonDox/blob/master/LICENSE">Microsoft Public License (Ms-PL)</a>

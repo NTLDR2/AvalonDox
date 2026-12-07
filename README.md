@@ -40,13 +40,22 @@ Before installing or migrating code from upstream tutorials, note the deliberate
 | **Layout Persistence** | XML (`Serializer.Xml`) + JSON (`Serializer.Json`) | **XML DTO persistence (`AvalonDox.Serializer.Xml`)** using inbox `System.Xml.Serialization` (backward-compatible with v4 XML) + `LayoutSerializerBase` for custom formats |
 | **XAML Namespace URI** | `https://github.com/Dirkster99/AvalonDock` (+ default WPF presentation `xmlns`) | **Exclusive `https://github.com/NTLDR2/AvalonDox`** (`avalonDox:`) across core `AvalonDox` and all 18 built-in themes (default WPF presentation `xmlns` mappings omitted for 100% side-by-side `AppDomain` isolation) |
 | **Available Themes** | `Arc`, `VS` (2015/2022/2026), `VS2013`, `VS2010`, `Expression`, `Metro`, `Aero`, `Generic` | **3 theme category packages (`Type1Legacy` [Aero, Expression, Metro, VisualStudio2010-Blue], `Type2Hybrid` [VS2013], `Type3New` [VS 2015/2022/2026 + `VsTheme`]) + `GenericTheme`** (18 built-in themes, all zero-dependency on `net48`) |
-| **Primary Runtime Focus** | Modern `.NET` + `net48` published via `nuget.org` | **Strict `.NET Framework 4.8` (`net48`) + WPF** (plus `netstandard2.0` UI-agnostic packages), built from source / local NuGet pack / vendored directly (targeting [SomaFrameQD](https://github.com/NTLDR2/SomaFrameQD)) |
-| **Package & Brand Identity** | `Dirkster.AvalonDock*` on `nuget.org` (RSA-1024 `3e4669d2f30244f4`) | **Top-level `AvalonDox*` (`5.1.0`)** `<PackageId>`s, `<AssemblyName>`s, and `AvalonDox.*` namespaces signed with a dedicated RSA-2048 strong-name key (`PublicKeyToken=8450d0a5e6bfe430`, 32/64-bit `ngen.exe` verified) |
+| **Primary Runtime Focus** | Modern `.NET` + `net48` published via `nuget.org` | **Strict `.NET Framework 4.8` (`net48`) + WPF** (plus `netstandard2.0` UI-agnostic packages), published on `nuget.org` (`AvalonDox*` `5.1.1`) and engineered for direct vendored integration (targeting [SomaFrameQD](https://github.com/NTLDR2/SomaFrameQD)) |
+| **Package & Brand Identity** | `Dirkster.AvalonDock*` on `nuget.org` (RSA-1024 `3e4669d2f30244f4`) | **Top-level `AvalonDox*` (`5.1.1`)** `<PackageId>`s on `nuget.org`, `<AssemblyName>`s, and `AvalonDox.*` namespaces signed with a dedicated RSA-2048 strong-name key (`PublicKeyToken=8450d0a5e6bfe430`, 32/64-bit `ngen.exe` verified) |
 | **Documentation & AI Tooling** | Docs site & GitHub Wiki | **43-page [documentation/](documentation/index.md) site** (`Test-Docs.ps1 -Strict`) + **[AGENTS.md](AGENTS.md)** + **4 `.agents/skills/*` skills** (`avalondox-internals`, `caliburn-micro-internals`, `somaframe-reference`, `theme-super-test-bridge`) + **[ROADMAP.md](ROADMAP.md)** |
 
-### Step 1: Consume This Fork (Vendored Source or Local NuGet Feed)
+### Step 1: Install from NuGet.org (or Consume from Vendored Source)
 
-Because this fork removes upstream `System.Text.Json` dependencies and targets vendored/source integration, consume it by referencing the projects under `source/Components/` (submodule, subtree, or vendored folder) or packing local `.nupkg` artifacts:
+Install the `AvalonDox*` (`5.1.1`) packages directly from **`nuget.org`** (never install `Dirkster.AvalonDock*`, which resolves the upstream library):
+
+```powershell
+dotnet add package AvalonDox --version 5.1.1
+dotnet add package AvalonDox.Themes.Type3New --version 5.1.1
+dotnet add package AvalonDox.Mvvm --version 5.1.1
+dotnet add package AvalonDox.Serializer.Xml --version 5.1.1
+```
+
+Or consume directly from source by referencing the projects under `source/Components/` (submodule, subtree, or vendored folder):
 
 ```powershell
 # Clone this fork (or add as a submodule in your host repository)
@@ -57,14 +66,22 @@ cd AvalonDox
 dotnet restore source/AvalonDox.sln
 dotnet build source/AvalonDox.sln --configuration Release --no-restore --warnaserror
 
-# Optional: pack local AvalonDox*.5.1.0.nupkg + .snupkg packages (8 component libraries)
+# Optional: pack local AvalonDox*.5.1.1.nupkg + .snupkg packages (8 component libraries)
 dotnet pack source/AvalonDox.Components.slnf --configuration Release --no-build --output ./artifacts/nupkgs
 ```
 
-In a `.NET Framework 4.8` (`net48`) WPF host project, reference only the modules your app needs:
+In a `.NET Framework 4.8` (`net48`) WPF host project, reference only the modules your app needs (`PackageReference` from `nuget.org` or vendored `ProjectReference`):
 
 ```xml
-<!-- Direct vendored ProjectReference example (net48 WPF + netstandard2.0 core/MVVM/XML) -->
+<!-- Option A: NuGet.org PackageReference (net48 WPF + netstandard2.0 core/MVVM/XML) -->
+<ItemGroup>
+  <PackageReference Include="AvalonDox" Version="5.1.1" />
+  <PackageReference Include="AvalonDox.Mvvm" Version="5.1.1" />
+  <PackageReference Include="AvalonDox.Serializer.Xml" Version="5.1.1" />
+  <PackageReference Include="AvalonDox.Themes.Type3New" Version="5.1.1" />
+</ItemGroup>
+
+<!-- Option B: Direct vendored ProjectReference -->
 <ItemGroup>
   <ProjectReference Include="..\vendor\AvalonDox\source\Components\AvalonDox\AvalonDox.csproj" />
   <ProjectReference Include="..\vendor\AvalonDox\source\Components\AvalonDox.Core\AvalonDox.Core.csproj" />
@@ -74,7 +91,7 @@ In a `.NET Framework 4.8` (`net48`) WPF host project, reference only the modules
 </ItemGroup>
 ```
 
-*(If consuming from a local NuGet feed, the package IDs are `AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, and `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`.)*
+*(The 8 `nuget.org` package IDs are `AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, and `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`.)*
 
 ### Step 2: Declare a Docking Layout in XAML
 

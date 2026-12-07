@@ -2,7 +2,7 @@
 title: Fork Differences
 layout: default
 nav_order: 9
-description: "Consumer summary of all package, target-framework, XAML namespace, API, serialization, theme, and dependency differences between NTLDR2/AvalonDox v5.1.0 and upstream Dirkster99/AvalonDock."
+description: "Consumer summary of all package, target-framework, XAML namespace, API, serialization, theme, and dependency differences between NTLDR2/AvalonDox v5.1.1 and upstream Dirkster99/AvalonDock."
 permalink: /fork-differences/
 ---
 
@@ -12,10 +12,10 @@ permalink: /fork-differences/
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.1** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*` (`5.1.1`), never upstream `Dirkster.AvalonDock*` from nuget.org.** Install `AvalonDox*` (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`) from `nuget.org`, consume via vendored `ProjectReference` to `source/Components/*/*.csproj`, or restore packed `.nupkg` artifacts from a local feed. `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
 > - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
@@ -24,7 +24,7 @@ permalink: /fork-differences/
 
 <!-- fork-guardrails:end -->
 
-**[NTLDR2/AvalonDox](https://github.com/NTLDR2/AvalonDox) (`v5.1.0`)** preserves upstream `Dirkster99/AvalonDock` v5's core docking engine while isolating its package/assembly identity (`AvalonDox*`) and hardening dependencies, themes, NGEN native-image compilation, and MVVM conventions exclusively for **`.NET Framework 4.8` (`net48`) WPF** applications. This page summarizes every consumer-visible difference across the 8 shipped component libraries compared to upstream [Dirkster99/AvalonDock](https://github.com/Dirkster99/AvalonDock) (`v5.0.0`–`v5.1.0`).
+**[NTLDR2/AvalonDox](https://github.com/NTLDR2/AvalonDox) (`v5.1.1`)** preserves upstream `Dirkster99/AvalonDock` v5's core docking engine while isolating its package/assembly identity (`AvalonDox*`) and hardening dependencies, themes, NGEN native-image compilation, and MVVM conventions exclusively for **`.NET Framework 4.8` (`net48`) WPF** applications. This page summarizes every consumer-visible difference across the 8 shipped component libraries compared to upstream [Dirkster99/AvalonDock](https://github.com/Dirkster99/AvalonDock) (`v5.0.0`–`v5.1.0`).
 {: .fs-6 .fw-300 }
 
 ## Table of Contents
@@ -41,7 +41,7 @@ Throughout this documentation site, three compact labels distinguish fork policy
 
 | Badge | Meaning |
 |:------|:--------|
-| <span class="label label-purple">Fork-only</span> | Added only in `NTLDR2/AvalonDox` (`v5.1.0`). |
+| <span class="label label-purple">Fork-only</span> | Added only in `NTLDR2/AvalonDox` (`v5.1.1`). |
 | <span class="label label-yellow">Changed in fork</span> | Exists in upstream v5, but renamed, narrowed, or behaviorally refined in this fork. |
 | <span class="label label-blue">Upstream v5</span> | Introduced in upstream `Dirkster99/AvalonDock` (`v5.0.0`–`v5.1.0`) and retained unchanged here. |
 
@@ -51,9 +51,9 @@ Throughout this documentation site, three compact labels distinguish fork policy
 
 **Source:** `source/Directory.Build.props`, `source/Directory.Build.targets`, `source/AvalonDox.Components.slnf`
 
-| Area | Upstream `Dirkster99` (`v5.0.0`–`v5.1.0`) | `NTLDR2/AvalonDox` (`v5.1.0`) | Badge |
+| Area | Upstream `Dirkster99` (`v5.0.0`–`v5.1.0`) | `NTLDR2/AvalonDox` (`v5.1.1`) | Badge |
 |:-----|:------------------------------------------|:-------------------------------|:------|
-| **Distribution & Identity** | Published to `nuget.org` as `Dirkster.AvalonDock*` (`5.1.0`, RSA-1024 `PublicKeyToken=3e4669d2f30244f4`). | **Top-level `AvalonDox*` (`5.1.0`)** package IDs, assembly names, and `AvalonDox.*` namespaces signed with a dedicated RSA-2048 key (`PublicKeyToken=8450d0a5e6bfe430`, 32/64-bit `ngen.exe` verified). **Not published to `nuget.org`**—consume via `ProjectReference` to `source/Components/*` or packed `AvalonDox*.5.1.0.nupkg` / `.snupkg` artifacts from a local feed or GitHub Releases (see [Installation](getting-started/installation.md)). | <span class="label label-yellow">Changed in fork</span> |
+| **Distribution & Identity** | Published to `nuget.org` as `Dirkster.AvalonDock*` (`5.1.0`, RSA-1024 `PublicKeyToken=3e4669d2f30244f4`). | **Published to `nuget.org` under top-level `AvalonDox*` (`5.1.1`)** package IDs, assembly names, and `AvalonDox.*` namespaces signed with a dedicated RSA-2048 key (`PublicKeyToken=8450d0a5e6bfe430`, 32/64-bit `ngen.exe` verified, `.snupkg` SourceLink symbols). Consume from **`nuget.org`** (`AvalonDox*` `5.1.1`), via vendored `ProjectReference` to `source/Components/*`, or from an offline local feed / GitHub Releases (see [Installation](getting-started/installation.md)). | <span class="label label-yellow">Changed in fork</span> |
 | **WPF Target Frameworks** | `net48`, `net8.0-windows`, `net9.0-windows`, `net10.0-windows`, `net11.0-windows`. | **`net48` exclusively** (Windows 7 SP1 64-bit – Windows 11), compiled with the `.NET 8.0+` SDK and `<LangVersion>12</LangVersion>`. | <span class="label label-yellow">Changed in fork</span> |
 | **UI-Agnostic Target Frameworks** | `netstandard2.0` (`Core`, `Mvvm`, `DependencyInjection`, `Serializer.Xml`). | `netstandard2.0` (unchanged). | <span class="label label-blue">Upstream v5</span> |
 | **`System.Text.Json` & OOB BCL** | Referenced (`System.Text.Json 10.x`) by `Serializer.Json` and `Themes.VS`, pulling `System.Memory`, `Unsafe`, `Threading.Tasks.Extensions`, and `Microsoft.Bcl.AsyncInterfaces` onto `net48`. | **Zero `System.Text.Json` and zero Microsoft out-of-band (OOB) BCL dependencies** across all 8 libraries—eliminating `.exe.config` binding-redirect conflicts on `net48`. | <span class="label label-yellow">Changed in fork</span> |

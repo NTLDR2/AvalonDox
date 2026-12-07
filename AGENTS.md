@@ -1,6 +1,6 @@
 # AGENTS.md — AvalonDox v5 Guide for Humans & AI Coding Agents
 
-Authoritative orientation for **AvalonDox v5** (`v5.1.0` on `master` — top-level `AvalonDox*` packages/assemblies, `AvalonDox.*` namespaces, RSA-2048 `PublicKeyToken=8450d0a5e6bfe430`, fork of `Dirkster99/AvalonDock`).
+Authoritative orientation for **AvalonDox v5** (`v5.1.1` on `master` — top-level `AvalonDox*` packages/assemblies on `nuget.org`, `AvalonDox.*` namespaces, RSA-2048 `PublicKeyToken=8450d0a5e6bfe430`, fork of `Dirkster99/AvalonDock`).
 
 > [!IMPORTANT]
 > **Sources of Truth:**
@@ -29,7 +29,7 @@ WPF document and tool-window docking system (`https://github.com/NTLDR2/AvalonDo
 
 | Area | Wrong / Legacy Pattern (DO NOT USE) | `NTLDR2/AvalonDox` v5 Pattern (USE THIS) |
 | :--- | :--- | :--- |
-| **Identity, Consumption & `nuget.org`** | `using AvalonDock*`, `dotnet add package Dirkster.AvalonDock*`, `Install-Package`, or bare `nuget.org` `<PackageReference>` *(pulls upstream `5.1.0` / `AvalonDock.*` / `M.E.DI 10.x` OOB / `System.Text.Json`)* | **Not on `nuget.org`.** Use `using AvalonDox*` + vendored `<ProjectReference>` to `source/Components/*/*.csproj` (keep `source/Directory.Build.*`, `.editorconfig`, `vendor/nuget/`), or local/GitHub-Release `AvalonDox*` (`[5.1.0]`) feed + `<packageSourceMapping>` (`M.E.DI*` `[2.1.1]`) |
+| **Identity, Consumption & `nuget.org`** | `using AvalonDock*`, `dotnet add package Dirkster.AvalonDock*`, `Install-Package Dirkster.AvalonDock*`, or `<PackageReference Include="Dirkster.AvalonDock*" />` *(pulls upstream `5.1.0` / `AvalonDock.*` / `M.E.DI 10.x` OOB / `System.Text.Json`)* | **Published on `nuget.org` as `AvalonDox*` (`5.1.1`).** Use `using AvalonDox*` + `<PackageReference Include="AvalonDox*" Version="5.1.1" />` (keeping `M.E.DI*` at `[2.1.1]`), vendored `<ProjectReference>` to `source/Components/*/*.csproj` (keep `source/Directory.Build.*`, `.editorconfig`, `vendor/nuget/`), or an offline local feed + `<packageSourceMapping>` |
 | **Root Control Default** | Picking `ToggleDockingManager` by default in new apps/samples just because `IDockLayoutService` / `IToolbox` is used | **Always default to classic `DockingManager`** unless the user explicitly specifies a VS Code / Rider 6-zone sidebar UI. Classic `DockingManager` is battle-tested and more stable—pair it with `ZonePlacementStrategy` + `ToolboxVisibilityBehavior` (`guides/caliburn-micro.md` / `ExperimentalTestApp`) when using `IToolbox` |
 | **TFMs & `System.Text.Json`** | `net40`/`net452`/`netcoreapp3.1`/`net5.0+`/`net8.0-windows`, `System.Text.Json`, or `Serializer.Json` | **`net48` only** (WPF/samples/tests) & **`netstandard2.0`** (Core/MVVM/DI/Xml). `System.Text.Json` banned; use `AvalonDox.Serializer.Xml` (`AvalonDox.Serializer.Xml` + `AvalonDox.Core`) |
 | **Serialization & Unresolved Items** | `IXmlSerializable` on layout nodes; `args.Model` typed `LayoutContent`; XML `ToolTip`; `Hide` for documents | Subclass `LayoutSerializerBase` (`LayoutRootDto`); `args.Model` is `ISerializableLayoutContent`. Anchorables default to `Remove` (`RemoveFromLayout()`) or opt-in `Hide` (`ParkInHidden()`); unresolved documents always `Close()`. Restore `ToggleDockButton` tooltips via `ToggleDock.SetToolTip((DependencyObject)args.Model, ...)` |

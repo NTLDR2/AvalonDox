@@ -3,7 +3,7 @@ title: Installation
 layout: default
 parent: Getting Started
 nav_order: 1
-description: "Consume the NTLDR2 AvalonDox fork from source (vendored ProjectReference) or a local NuGet feed in a net48 WPF project, without upstream nuget.org packages."
+description: "Install the NTLDR2 AvalonDox v5.1.1 packages from NuGet.org, consume from vendored source (ProjectReference), or use a local offline NuGet feed in a net48 WPF project."
 ---
 
 # Installation
@@ -11,10 +11,10 @@ description: "Consume the NTLDR2 AvalonDox fork from source (vendored ProjectRef
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.1** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*` (`5.1.1`), never upstream `Dirkster.AvalonDock*` from nuget.org.** Install `AvalonDox*` (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`) from `nuget.org`, consume via vendored `ProjectReference` to `source/Components/*/*.csproj`, or restore packed `.nupkg` artifacts from a local feed. `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
 > - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
@@ -23,12 +23,41 @@ description: "Consume the NTLDR2 AvalonDox fork from source (vendored ProjectRef
 
 <!-- fork-guardrails:end -->
 
-**[NTLDR2/AvalonDox](https://github.com/NTLDR2/AvalonDox) `v5.1.0`** ships **8 component libraries** with distinct top-level `AvalonDox*` package IDs, assembly names, and `AvalonDox.*` namespaces (eliminating any identity or NuGet global-cache collision with upstream `Dirkster.AvalonDock*`). `AvalonDox` is **not published on nuget.org**—consume it either from vendored source (`ProjectReference`) or from packed `AvalonDox*` `.nupkg` artifacts in a local feed / GitHub Release. Never install `Dirkster.AvalonDock*` from `nuget.org` (which resolves the upstream Dirkster99 packages instead of `AvalonDox`).
+**[NTLDR2/AvalonDox](https://github.com/NTLDR2/AvalonDox) `v5.1.1`** ships **8 component libraries** with distinct top-level `AvalonDox*` package IDs, assembly names, and `AvalonDox.*` namespaces (eliminating any identity or NuGet global-cache collision with upstream `Dirkster.AvalonDock*`). Consume `AvalonDox` directly from **`nuget.org`** (`AvalonDox*` `5.1.1`), from **vendored source (`ProjectReference`)**, or from packed `.nupkg` artifacts in an offline local feed / GitHub Release. Never install `Dirkster.AvalonDock*` from `nuget.org` (which resolves the upstream Dirkster99 packages instead of `AvalonDox`).
 
 | Path | Use it when | Result |
 |:-----|:------------|:-------|
-| **1. Vendored `ProjectReference`** *(canonical)* | You can add this repository to your source tree (git submodule, subtree, or copy) | The components build inside your solution from `source/Components/*` |
-| **2. Local NuGet feed** *(alternative)* | You need binary packages (shared build agents, many consuming solutions) | `AvalonDox*.5.1.0.nupkg` (or `5.1.0-ntldr2`) restored exclusively from your local feed |
+| **NuGet.org `PackageReference`** *(fastest binary setup)* | Your build has standard `nuget.org` access | `AvalonDox*` (`5.1.1`) + `.snupkg` symbols restored directly from `nuget.org` with no custom `NuGet.Config` |
+| **1. Vendored `ProjectReference`** *(canonical source integration)* | You want hermetic source-tree integration (git submodule, subtree, or copy) | The components build inside your solution from `source/Components/*` |
+| **2. Local NuGet feed** *(air-gapped / offline)* | Build agents have no external internet access | `AvalonDox*.5.1.1.nupkg` + vendored `M.E.DI*` `2.1.1` restored exclusively from your local feed |
+
+---
+
+## Install from NuGet.org
+
+Install the packages your application needs from **`nuget.org`** (targeting `net48` with `<UseWPF>true</UseWPF>` and `<LangVersion>12</LangVersion>`):
+
+```powershell
+dotnet add package AvalonDox --version 5.1.1
+dotnet add package AvalonDox.Themes.Type3New --version 5.1.1
+dotnet add package AvalonDox.Mvvm --version 5.1.1
+dotnet add package AvalonDox.Serializer.Xml --version 5.1.1
+```
+
+Or add the `<PackageReference>` items directly to your `.csproj`:
+
+```xml
+<ItemGroup>
+  <PackageReference Include="AvalonDox" Version="5.1.1" />
+  <PackageReference Include="AvalonDox.Themes.Type3New" Version="5.1.1" />
+  <PackageReference Include="AvalonDox.Mvvm" Version="5.1.1" />
+  <PackageReference Include="AvalonDox.Serializer.Xml" Version="5.1.1" />
+  <PackageReference Include="Caliburn.Micro" Version="6.0.15-beta" />
+</ItemGroup>
+```
+
+{: .note }
+> **Preserving the `[2.1.1]` DI Lock on `nuget.org`:** If you also reference `AvalonDox.DependencyInjection` (`5.1.1`), NuGet automatically restores `Microsoft.Extensions.DependencyInjection` and `Microsoft.Extensions.DependencyInjection.Abstractions` **`[2.1.1]`** directly from `nuget.org`—no custom `NuGet.Config` or local vendor folder is needed. Do **not** install a newer `Microsoft.Extensions.DependencyInjection*` version in your application or `Directory.Packages.props` (`NU1608`), as versions above `2.1.1` pull out-of-band BCL assemblies and `<bindingRedirect>` entries onto `net48`.
 
 ---
 
@@ -100,7 +129,7 @@ Vendor the **whole `source/` folder**, not only `source/Components/`. The compon
 
 | File or folder | Role |
 |:---------------|:-----|
-| `source/Directory.Build.props` | Defines `ComponentTargetFrameworks` (`net48`), `LangVersion` 12, the `5.1.0` version, `TreatWarningsAsErrors`, and the analyzers. Without it the WPF component projects have no target framework and do not build. |
+| `source/Directory.Build.props` | Defines `ComponentTargetFrameworks` (`net48`), `LangVersion` 12, the `5.1.1` version, `TreatWarningsAsErrors`, and the analyzers. Without it the WPF component projects have no target framework and do not build. |
 | `source/Directory.Build.targets` | Stops MSBuild from importing your repository's `Directory.Build.targets`. |
 | `source/vendor/nuget/` | Signed `Microsoft.Extensions.DependencyInjection` / `.Abstractions` `2.1.1` packages, used by `AvalonDox.DependencyInjection`. |
 | `source/.editorconfig` | `root = true` code style for the component sources. |
@@ -173,7 +202,7 @@ Restore notes:
 dotnet pack source/AvalonDox.Components.slnf -c Release -o C:\nuget\avalondox
 ```
 
-This packs the 8 component libraries (`AvalonDox.Components.slnf`) into `AvalonDox*.5.1.0.nupkg` and `.snupkg` symbol packages (embedding `LICENSE`, `README.md`, `ATTRIBUTION.md`, and XML IntelliSense docs), or you can copy the pre-built `AvalonDox*.5.1.0.nupkg` assets attached to a GitHub Release of `NTLDR2/AvalonDox`. Because `AvalonDox*` package IDs are completely distinct from upstream `Dirkster.AvalonDock*`, they never collide in `%UserProfile%\.nuget\packages` (you may still pass `--version-suffix ntldr2` if your internal feed uses prerelease stamps).
+This packs the 8 component libraries (`AvalonDox.Components.slnf`) into `AvalonDox*.5.1.1.nupkg` and `.snupkg` symbol packages (embedding `LICENSE`, `README.md`, `ATTRIBUTION.md`, and XML IntelliSense docs), or you can copy the pre-built `AvalonDox*.5.1.1.nupkg` assets attached to a GitHub Release of `NTLDR2/AvalonDox`. Because `AvalonDox*` package IDs are completely distinct from upstream `Dirkster.AvalonDock*`, they never collide in `%UserProfile%\.nuget\packages` (you may still pass `--version-suffix ntldr2` if your internal feed uses prerelease stamps).
 
 ### Step 2: Map the IDs to the Local Feed
 
@@ -210,10 +239,10 @@ Then add a `nuget.config` next to your solution. `<packageSourceMapping>` makes 
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="AvalonDox" Version="[5.1.0]" />
-  <PackageReference Include="AvalonDox.Themes.Type3New" Version="[5.1.0]" />
-  <PackageReference Include="AvalonDox.Mvvm" Version="[5.1.0]" />
-  <PackageReference Include="AvalonDox.Serializer.Xml" Version="[5.1.0]" />
+  <PackageReference Include="AvalonDox" Version="[5.1.1]" />
+  <PackageReference Include="AvalonDox.Themes.Type3New" Version="[5.1.1]" />
+  <PackageReference Include="AvalonDox.Mvvm" Version="[5.1.1]" />
+  <PackageReference Include="AvalonDox.Serializer.Xml" Version="[5.1.1]" />
   <PackageReference Include="Caliburn.Micro" Version="6.0.15-beta" />
 </ItemGroup>
 ```

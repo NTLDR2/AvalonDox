@@ -30,8 +30,13 @@ jobs:
         shell: bash
         run: |
           if [[ $GITHUB_REF == refs/tags/v* ]]; then
-            # Stable release from tag (e.g. refs/tags/v5.1.0)
+            # Stable release from tag (e.g. refs/tags/v5.1.1)
             version="${GITHUB_REF#refs/tags/v}"
+            props_version=$(sed -n 's/.*<VersionPrefix>\([^<]*\)<\/VersionPrefix>.*/\1/p' source/Directory.Build.props | tr -d '\r')
+            if [ "$props_version" != "$version" ]; then
+              echo "::error::Git tag version '$version' does not match <VersionPrefix>$props_version</VersionPrefix> in source/Directory.Build.props"
+              exit 1
+            fi
             version_args=""
             is_release='true'
             echo "Stable release: $version"

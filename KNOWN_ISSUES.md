@@ -1,6 +1,6 @@
-# Known Issues — NTLDR2/AvalonDox (`v5.1.0`)
+# Known Issues — NTLDR2/AvalonDox (`v5.1.1`)
 
-This document catalogs known engine-level behavioral limitations in **NTLDR2/AvalonDox `v5.1.0`**, their exact root causes in the source tree, unaffected configurations, and verified host-application workarounds.
+This document catalogs known engine-level behavioral limitations in **NTLDR2/AvalonDox `v5.1.1`**, their exact root causes in the source tree, unaffected configurations, and verified host-application workarounds.
 
 ---
 

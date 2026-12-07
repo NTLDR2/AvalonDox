@@ -6,23 +6,24 @@ description: "AvalonDox — A powerful WPF docking layout library for building V
 permalink: /
 ---
 
-# AvalonDox v5.1.0
+# AvalonDox v5.1.1
 {: .fs-9 }
 
 A powerful WPF Document and Tool Window layout container for building Visual Studio, VS Code, and JetBrains Rider-like docking interfaces — hardened strictly for `.NET Framework 4.8` (`net48`) and `.NET Standard 2.0` (`netstandard2.0`) with zero `System.Text.Json` dependencies.
 {: .fs-6 .fw-300 }
 
 [Get Started](getting-started/index.md){: .btn .btn-primary .fs-5 .mb-4 .mb-md-0 .mr-2 }
+[NuGet (AvalonDox)](https://www.nuget.org/packages?q=AvalonDox){: .btn .fs-5 .mb-4 .mb-md-0 .mr-2 }
 [GitHub (NTLDR2/AvalonDox)](https://github.com/NTLDR2/AvalonDox){: .btn .fs-5 .mb-4 .mb-md-0 .mr-2 }
 [Upstream (Dirkster99/AvalonDock)](https://github.com/Dirkster99/AvalonDock){: .btn .fs-5 .mb-4 .mb-md-0 }
 
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.1** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*` (`5.1.1`), never upstream `Dirkster.AvalonDock*` from nuget.org.** Install `AvalonDox*` (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`) from `nuget.org`, consume via vendored `ProjectReference` to `source/Components/*/*.csproj`, or restore packed `.nupkg` artifacts from a local feed. `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
 > - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
@@ -38,7 +39,7 @@ A powerful WPF Document and Tool Window layout container for building Visual Stu
 AvalonDox is a mature WPF docking layout system for arranging tabbed documents and dockable tool windows. Version 5 modernizes the framework with a modular package architecture, first-class MVVM and `Microsoft.Extensions.DependencyInjection` support, a VS Code / Rider-style `ToggleDockingManager` sidebar control, DTO-based XML layout serialization with zero third-party serializer dependencies, standalone detached top-level tool windows, and Visual Studio 2013–2026 `.vstheme` / JSON themes.
 
 {: .important }
-> <span class="label label-yellow">Changed in fork</span> This site documents **[NTLDR2/AvalonDox](https://github.com/NTLDR2/AvalonDox) (`v5.1.0`)**, a hardened `net48`-only WPF fork of [Dirkster99/AvalonDock](https://github.com/Dirkster99/AvalonDock) shipping **8 zero-`System.Text.Json`, zero-OOB component libraries** with first-class **Caliburn.Micro `6.0.15-beta`+** guidance. See [Fork Differences](fork-differences.md) for the complete comparison and [Source Code Map](concepts/source-code-map.md) for the engine atlas.
+> <span class="label label-yellow">Changed in fork</span> This site documents **[NTLDR2/AvalonDox](https://github.com/NTLDR2/AvalonDox) (`v5.1.1`)**, a hardened `net48`-only WPF fork of [Dirkster99/AvalonDock](https://github.com/Dirkster99/AvalonDock) shipping **8 zero-`System.Text.Json`, zero-OOB component libraries** on `nuget.org` (and for vendored `ProjectReference` integration) with first-class **Caliburn.Micro `6.0.15-beta`+** guidance. See [Fork Differences](fork-differences.md) for the complete comparison and [Source Code Map](concepts/source-code-map.md) for the engine atlas.
 
 ![AvalonDox v5 ToggleDockingManager](images/AvalonDoxCodeApp_Dark_Welcome.png)
 
@@ -99,9 +100,9 @@ This XAML needs references to the `AvalonDox` and `AvalonDox.Themes.Type3New` pr
 
 ---
 
-## Component Libraries & Package IDs (`AvalonDox v5.1.0`)
+## Component Libraries & Package IDs (`AvalonDox v5.1.1`)
 
-`AvalonDox` builds **8 modular libraries** with top-level `AvalonDox*` package IDs, assembly names, and root namespaces, signed with a dedicated RSA-2048 strong-name keypair (`PublicKeyToken=8450d0a5e6bfe430`, NGEN-ready on 32-bit and 64-bit `.NET Framework 4.8`), embedded XML IntelliSense documentation, zero `System.Text.Json` references, and zero Microsoft OOB BCL dependencies. **`AvalonDox` is not published on nuget.org** (upstream `Dirkster.AvalonDock*` on `nuget.org` is a separate library). Reference the projects under `source/Components/` or consume packed `AvalonDox*` `.nupkg` artifacts from a local feed or GitHub Releases, as described in [Installation](getting-started/installation.md).
+`AvalonDox` builds **8 modular libraries** with top-level `AvalonDox*` package IDs, assembly names, and root namespaces, signed with a dedicated RSA-2048 strong-name keypair (`PublicKeyToken=8450d0a5e6bfe430`, NGEN-ready on 32-bit and 64-bit `.NET Framework 4.8`), embedded XML IntelliSense documentation, `.snupkg` SourceLink symbols, zero `System.Text.Json` references, and zero Microsoft OOB BCL dependencies. **Install `AvalonDox*` (`5.1.1`) directly from `nuget.org`** (never `Dirkster.AvalonDock*`, which resolves the separate upstream library), reference the projects under `source/Components/` from vendored source, or consume packed `.nupkg` artifacts from a local feed, as described in [Installation](getting-started/installation.md).
 
 ### Core, MVVM & Dependency Injection
 

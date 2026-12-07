@@ -49,7 +49,7 @@ The fork is **the same docking engine, rebuilt as a slimmer, `net48`-only produc
 - **Target frameworks narrowed.** Upstream builds for `net8.0`–`net11.0-windows` plus `net48`. The fork builds for `net48` plus `netstandard2.0` only, with **zero `System.Text.Json`** and **zero Microsoft out-of-band (OOB) BCL** dependencies. M.E.DI is locked at `[2.1.1]` from a vendored feed.
 - **Samples, docs and tooling were largely rewritten.** Samples are **38.6 %** similar. Four legacy samples were deleted, `ExperimentalTestApp` was added, and `AvalonDoxCodeApp`/`CaliburnDockTestApp` were rewritten on Caliburn.Micro 6. The docs site keeps upstream's page structure, but its content is only **2.4 %** line-similar. The fork also adds an AI-agent layer (`AGENTS.md`, 4 skills, `REPO_MAP.md`, `ROADMAP.md`, `KNOWN_ISSUES.md`).
 - **The fork has more tests.** Test code is **78.9 %** similar to upstream. The fork has 639 test attributes against upstream's 551, adds 17 new test files, and adds an elevated runner that executes 713 tests.
-- **Identity:** the XAML namespace is exclusively `https://github.com/NTLDR2/AvalonDox` (no default WPF `presentation` `xmlns` mapping), and Phase 5 of [`ROADMAP.md`](ROADMAP.md) completed the rebrand from `Dirkster.AvalonDock*` (`3e4669d2f30244f4`) to top-level **`AvalonDox*`** (`5.1.0`, RSA-2048 `PublicKeyToken=8450d0a5e6bfe430`).
+- **Identity:** the XAML namespace is exclusively `https://github.com/NTLDR2/AvalonDox` (no default WPF `presentation` `xmlns` mapping), and Phase 5 of [`ROADMAP.md`](ROADMAP.md) completed the rebrand from `Dirkster.AvalonDock*` (`3e4669d2f30244f4`) to top-level **`AvalonDox*`** (`5.1.1` on `nuget.org`, RSA-2048 `PublicKeyToken=8450d0a5e6bfe430`).
 
 ---
 
@@ -107,7 +107,7 @@ xychart-beta
 
 | Aspect | Dirkster99 upstream | NTLDR2 fork | Same? |
 | :--- | :--- | :--- | :---: |
-| Package version | `5.1.0` | `5.1.0` | ✅ |
+| Package version | `5.1.0` | `5.1.1` | ❌ |
 | NuGet package-ID & assembly prefix | `Dirkster.AvalonDock*` (`AvalonDock*.dll`, RSA-1024 `3e4669d2f30244f4`) | **`AvalonDox*`** (`AvalonDox*.dll`, RSA-2048 `8450d0a5e6bfe430`) *(was `Dirkster.AvalonDock*` at the `e5e3796` audit snapshot)* | ❌ |
 | License | Ms-PL | Ms-PL (`LICENSE` byte-identical) | ✅ |
 | Analyzers | StyleCop, Sonar, NetAnalyzers (`10.*` floating), Metrics | Same set; NetAnalyzers pinned to `10.0.404` | ✅ / ≈ |

@@ -23,7 +23,7 @@
 		<EnableAvalonDoxAnalyzers Condition="'$(EnableAvalonDoxAnalyzers)' == ''">true</EnableAvalonDoxAnalyzers>
 
 		<!-- Version Information -->
-		<VersionPrefix>5.1.0</VersionPrefix>
+		<VersionPrefix>5.1.1</VersionPrefix>
 		<AssemblyVersion>$(VersionPrefix).0</AssemblyVersion>
 		<FileVersion>$(VersionPrefix).0</FileVersion>
 		<Company>Open Source</Company>
@@ -36,19 +36,24 @@
 		<Authors>NTLDR2;Dirk Bahle (Dirkster99);Stefan Kneidl;Adolfo Marinucci;Xceed</Authors>
 		<PackageTags>WPF avalondox docking layout MVVM net48</PackageTags>
 
-		<!-- Deterministic PE MVIDs (NGEN-ready) & Portable .snupkg Symbol Packages -->
+		<!-- Deterministic PE MVIDs (NGEN-ready), Built-In .NET 8 SourceLink & Portable .snupkg Symbol Packages -->
 		<Deterministic>true</Deterministic>
+		<PublishRepositoryUrl>true</PublishRepositoryUrl>
+		<EmbedUntrackedSources>true</EmbedUntrackedSources>
+		<ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true' or '$(ContinuousIntegrationBuild)' == 'true'">true</ContinuousIntegrationBuild>
 		<IncludeSymbols>true</IncludeSymbols>
 		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
 
 		<!--
-			Single source of truth for LICENSE, README.md, and ATTRIBUTION.md shipped in every NuGet package:
-			checks source/* first (standalone source/ vendoring), then root ../* when present.
+			Single source of truth for SPDX MS-PL license expression plus embedded LICENSE, NuGet README.md,
+			and ATTRIBUTION.md shipped in every NuGet package: checks source/* first (standalone source/ vendoring),
+			then root ../* when present.
 		-->
+		<PackageLicenseExpression>MS-PL</PackageLicenseExpression>
 		<PackageLicenseSourceFile Condition="'$(PackageLicenseSourceFile)' == '' and Exists('$(MSBuildThisFileDirectory)LICENSE')">$(MSBuildThisFileDirectory)LICENSE</PackageLicenseSourceFile>
 		<PackageLicenseSourceFile Condition="'$(PackageLicenseSourceFile)' == '' and Exists('$(MSBuildThisFileDirectory)..\LICENSE')">$(MSBuildThisFileDirectory)..\LICENSE</PackageLicenseSourceFile>
-		<PackageLicenseFile Condition="'$(PackageLicenseSourceFile)' != '' and Exists('$(PackageLicenseSourceFile)')">LICENSE</PackageLicenseFile>
 
+		<PackageReadmeSourceFile Condition="'$(PackageReadmeSourceFile)' == '' and Exists('$(MSBuildThisFileDirectory)NUGET_README.md')">$(MSBuildThisFileDirectory)NUGET_README.md</PackageReadmeSourceFile>
 		<PackageReadmeSourceFile Condition="'$(PackageReadmeSourceFile)' == '' and Exists('$(MSBuildThisFileDirectory)README.md')">$(MSBuildThisFileDirectory)README.md</PackageReadmeSourceFile>
 		<PackageReadmeSourceFile Condition="'$(PackageReadmeSourceFile)' == '' and Exists('$(MSBuildThisFileDirectory)..\README.md')">$(MSBuildThisFileDirectory)..\README.md</PackageReadmeSourceFile>
 		<PackageReadmeFile Condition="'$(PackageReadmeSourceFile)' != '' and Exists('$(PackageReadmeSourceFile)')">README.md</PackageReadmeFile>
@@ -64,8 +69,8 @@
 		<None Include="$(PackageLicenseSourceFile)" Pack="true" PackagePath="" Visible="false" />
 	</ItemGroup>
 	<ItemGroup Condition="'$(PackageReadmeSourceFile)' != '' and Exists('$(PackageReadmeSourceFile)')">
-		<!-- Pack the shared root README.md into every package without copying it per project -->
-		<None Include="$(PackageReadmeSourceFile)" Pack="true" PackagePath="" Visible="false" />
+		<!-- Pack the NuGet-clean source/NUGET_README.md (or root README.md fallback) as README.md in every package -->
+		<None Include="$(PackageReadmeSourceFile)" Pack="true" PackagePath="README.md" Visible="false" />
 	</ItemGroup>
 	<ItemGroup Condition="'$(PackageAttributionSourceFile)' != '' and Exists('$(PackageAttributionSourceFile)')">
 		<!-- Pack the shared root ATTRIBUTION.md (Ms-PL §3(C) lineage & credits) into every package -->

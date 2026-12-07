@@ -11,10 +11,10 @@ description: "Configure AvalonDox v5 services with Caliburn.Micro SimpleContaine
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.1** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*` (`5.1.1`), never upstream `Dirkster.AvalonDock*` from nuget.org.** Install `AvalonDox*` (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`) from `nuget.org`, consume via vendored `ProjectReference` to `source/Components/*/*.csproj`, or restore packed `.nupkg` artifacts from a local feed. `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
 > - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
@@ -92,14 +92,15 @@ For the complete `BootstrapperBase`, `ShellView` singleton rule, and `DisplayRoo
 
 ### Reference
 
-Reference `AvalonDox.DependencyInjection` from source (see [Installation](../getting-started/installation.md); never install from nuget.org):
+Install `AvalonDox.DependencyInjection` (`5.1.1`) from `nuget.org` or reference it from vendored source (see [Installation](../getting-started/installation.md); never install upstream `Dirkster.AvalonDock.DependencyInjection`):
 
 ```xml
-<ProjectReference Include="$(AvalonDoxComponents)AvalonDox.DependencyInjection\AvalonDox.DependencyInjection.csproj" />
+<!-- NuGet.org PackageReference (or use ProjectReference when vendored) -->
+<PackageReference Include="AvalonDox.DependencyInjection" Version="5.1.1" />
 ```
 
 {: .note }
-> `AvalonDox.DependencyInjection` references `AvalonDox.Core` and `AvalonDox.Mvvm` and pins **both** `Microsoft.Extensions.DependencyInjection` and `Microsoft.Extensions.DependencyInjection.Abstractions` to **`[2.1.1]`**. Map those two IDs to the vendored `source/vendor/nuget` feed in your `NuGet.Config` (see [Installation, Step 3](../getting-started/installation.md#step-3-restore-and-build)) so your host restores them from disk. Do not add your own `Microsoft.Extensions.DependencyInjection*` reference: `2.1.1` is the newest non-deprecated release with zero Microsoft OOB BCL dependencies and zero `.exe.config` binding redirects on `net48`, and any newer version breaks the exact range (`NU1608`).
+> `AvalonDox.DependencyInjection` references `AvalonDox.Core` and `AvalonDox.Mvvm` and pins **both** `Microsoft.Extensions.DependencyInjection` and `Microsoft.Extensions.DependencyInjection.Abstractions` to **`[2.1.1]`**. When installing from `nuget.org`, NuGet restores `[2.1.1]` automatically; when consuming from vendored source (`ProjectReference`), map those two IDs to the vendored `source/vendor/nuget` feed in your `NuGet.Config` (see [Installation, Step 3](../getting-started/installation.md#step-3-restore-and-build)) so your host restores them from disk. Do not add a newer `Microsoft.Extensions.DependencyInjection*` reference: `2.1.1` is the newest non-deprecated release with zero Microsoft OOB BCL dependencies and zero `.exe.config` binding redirects on `net48`, and any newer version breaks the exact range (`NU1608`).
 
 ---
 

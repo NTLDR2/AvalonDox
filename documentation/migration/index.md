@@ -15,10 +15,10 @@ v4 → v5.1.0 (Fork & Upstream Scope Labeled)
 <!-- fork-guardrails:start -->
 
 {: .warning }
-> **Fork guardrails: NTLDR2/AvalonDox v5.1.0** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
+> **Fork guardrails: NTLDR2/AvalonDox v5.1.1** (fork of `Dirkster99/AvalonDock`). Read these before copying code from this page.
 >
 > - **App target:** WPF on `net48` only (`<TargetFramework>net48</TargetFramework>`, `<UseWPF>true</UseWPF>`), built with the .NET SDK 8.0+ and `<LangVersion>12</LangVersion>`. There are no `net8.0-windows`+ builds.
-> - **Use `AvalonDox*`, never upstream `Dirkster.AvalonDock*` from nuget.org.** Consume via `ProjectReference` to `source/Components/*/*.csproj` or packed `AvalonDox*` `.nupkg` artifacts (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`). `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
+> - **Use `AvalonDox*` (`5.1.1`), never upstream `Dirkster.AvalonDock*` from nuget.org.** Install `AvalonDox*` (`AvalonDox`, `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, `AvalonDox.Serializer.Xml`, `AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`) from `nuget.org`, consume via vendored `ProjectReference` to `source/Components/*/*.csproj`, or restore packed `.nupkg` artifacts from a local feed. `dotnet add package Dirkster.AvalonDock*` resolves the **upstream** `Dirkster99/AvalonDock` packages with incompatible namespaces, XAML URIs, and `System.Text.Json` / OOB dependencies. See `documentation/getting-started/installation.md`.
 > - **No `System.Text.Json` and no Microsoft out-of-band (OOB) BCL packages.** Do not add `System.Text.Json`, `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.*`, or newer `Microsoft.Extensions.*` packages.
 > - **`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are pinned to exactly `[2.1.1]`.** Never float or upgrade them.
 > - **Exclusive XAML namespace:** `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`. Neither `Dirkster99/AvalonDock`, `NTLDR2/AvalonDock`, nor unprefixed default WPF presentation namespace tags resolve in `AvalonDox`.
@@ -47,7 +47,7 @@ Every migration item below carries an explicit origin badge so you can distingui
 
 - [ ] Ensure your WPF project targets `.NET Framework 4.8` (`net48`) with `<LangVersion>12</LangVersion>` and `<WarningsAsErrors>$(WarningsAsErrors);CS0612;CS0618;CS0672</WarningsAsErrors>`
 - [ ] Update XAML `xmlns` declarations from `https://github.com/Dirkster99/AvalonDock` (or `NTLDR2/AvalonDock`) → **`xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`**, and ensure every `AvalonDox` XAML element carries an explicit `avalonDox:` prefix (default WPF `presentation` `xmlns` mappings are intentionally omitted for side-by-side `AppDomain` isolation)
-- [ ] Replace every `Dirkster.AvalonDock*` `PackageReference` with a `ProjectReference` to `source/Components/*` (or reference packed `AvalonDox*.5.1.0.nupkg` artifacts from a local feed mapped via `<packageSourceMapping>`; see [Installation](../getting-started/installation.md#path-2-local-nuget-feed-alternative)). Never install `Dirkster.AvalonDock*` from `nuget.org`
+- [ ] Replace every `Dirkster.AvalonDock*` `PackageReference` with `AvalonDox*` (`5.1.1`) from `nuget.org`, a vendored `ProjectReference` to `source/Components/*`, or an offline local feed mapped via `<packageSourceMapping>` (see [Installation](../getting-started/installation.md)). Never install `Dirkster.AvalonDock*` from `nuget.org`
 - [ ] Add the `AvalonDox.Serializer.Xml` reference if you persist layouts (existing `<LayoutRoot>` `.xml` layout files from `AvalonDock` v4.x and v5.x remain 100% compatible)
 - [ ] Update C# namespaces (`AvalonDock*` → `AvalonDox*`, and `AvalonDock.Layout.Serialization` → `AvalonDox.Serializer.Xml` + `AvalonDox.Core`), secondary DI methods (`AddAvalonDock*` → `AddAvalonDox*`), pack URIs (`/AvalonDox*;component/...`), theme resource keys (`AvalonDox_*`), concrete theme namespaces (`AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`), and the hard rename **`VS2010Theme` → `VisualStudio2010BlueTheme`** (`Theme.Name == "VisualStudio2010-Blue"`, `AvalonDox_ThemeVisualStudio2010Blue_*` resource keys)
 - [ ] Migrate any custom `IXmlSerializable` layout hooks to `LayoutSerializerBase` / DTOs
@@ -78,7 +78,7 @@ Legacy out-of-support frameworks were dropped in `Upstream v5.0.0`, while `.NET 
 
 <!-- docs-lint:allow reason="historical pre-cutover package identity" -->
 
-In v4, XML serialization was bundled inside `Dirkster.AvalonDock`. Starting in `Upstream v5.0.0`, the XML serializer, MVVM helpers, and DI extensions ship in dedicated libraries, and in **`NTLDR2/AvalonDox` (`v5.1.0`)** all 8 libraries use top-level `AvalonDox*` package/assembly names signed with a dedicated RSA-2048 key (`PublicKeyToken=8450d0a5e6bfe430`). Because `AvalonDox` is **not published on nuget.org**, replace your v4 `PackageReference` items with `ProjectReference` items to the vendored `source/Components/*` projects (see [Installation](../getting-started/installation.md)):
+In v4, XML serialization was bundled inside `Dirkster.AvalonDock`. Starting in `Upstream v5.0.0`, the XML serializer, MVVM helpers, and DI extensions ship in dedicated libraries, and in **`NTLDR2/AvalonDox` (`v5.1.1`)** all 8 libraries use top-level `AvalonDox*` package/assembly names on `nuget.org` signed with a dedicated RSA-2048 key (`PublicKeyToken=8450d0a5e6bfe430`). Replace your v4 `Dirkster.AvalonDock*` `PackageReference` items either with `AvalonDox*` (`5.1.1`) `PackageReference` items from `nuget.org` or with vendored `ProjectReference` items to `source/Components/*` (see [Installation](../getting-started/installation.md)):
 
 <!-- docs-lint:end -->
 
@@ -93,7 +93,7 @@ In v4, XML serialization was bundled inside `Dirkster.AvalonDock`. Starting in `
 
 <!-- docs-lint:end -->
 
-### After (`NTLDR2 Fork v5.1.0`, vendored `ProjectReference`)
+### After (`NTLDR2 Fork v5.1.1`, NuGet.org `PackageReference` or vendored `ProjectReference`)
 
 ```xml
 <PropertyGroup>
@@ -116,7 +116,7 @@ In v4, XML serialization was bundled inside `Dirkster.AvalonDock`. Starting in `
 </ItemGroup>
 ```
 
-If you need binary packages instead, pack `source/AvalonDox.Components.slnf` (or download `AvalonDox*.5.1.0.nupkg` from GitHub Releases) into a local folder and map `AvalonDox*` plus `Microsoft.Extensions.DependencyInjection*` exclusively to it with `<packageSourceMapping>`, as shown in [Installation, Path 2](../getting-started/installation.md#path-2-local-nuget-feed-alternative). Because `AvalonDox*` package IDs are distinct from upstream `Dirkster.AvalonDock*`, they never collide in `%UserProfile%\.nuget\packages`.
+Or install the `AvalonDox*` (`5.1.1`) binary packages directly from `nuget.org` (`<PackageReference Include="AvalonDox" Version="5.1.1" />`, `<PackageReference Include="AvalonDox.Themes.Type2Hybrid" Version="5.1.1" />`, `<PackageReference Include="AvalonDox.Serializer.Xml" Version="5.1.1" />`; see [Installation](../getting-started/installation.md#install-from-nugetorg)), or restore packed `AvalonDox*.5.1.1.nupkg` artifacts from an offline local folder mapped via `<packageSourceMapping>` ([Installation, Path 2](../getting-started/installation.md#path-2-local-nuget-feed-alternative)). Because `AvalonDox*` package IDs are distinct from upstream `Dirkster.AvalonDock*`, they never collide in `%UserProfile%\.nuget\packages`.
 
 ### Package Architecture Mapping
 
