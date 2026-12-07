@@ -17,7 +17,7 @@ flowchart LR
 
 | Phase | Focus Area | Status |
 |:------|:-----------|:-------|
-| **Phase 1** | Elimination of `System.Text.Json` (`Serializer.Json` removed; `Themes.VS` & `Themes.VS2013` refactored to pure zero-dependency C#), 41-page `documentation/` site, `AGENTS.md`, and `avalondock-internals` AI skill | **Completed** |
+| **Phase 1** | Elimination of `System.Text.Json` (`Serializer.Json` removed; `Themes.VS` & `Themes.VS2013` refactored to pure zero-dependency C#), **43-page** `documentation/` site (`Test-Docs.ps1 -Strict`), `AGENTS.md`, and `avalondock-internals` AI skill | **Completed** |
 | **Phase 2** | `.NET Framework 4.8` transitive-dependency audit, zero-OOB PE manifest/csproj guardrails, and deterministic XML DTO layout persistence verification | **Completed** (`CommunityToolkit` removed; `AvalonDock.DependencyInjection` locked at `2.1.1` + `ComponentDependencyAuditTests`; deterministic DTO/XML round-trip fixes + `XmlLayoutDtoMapperRoundTripTests`) |
 | **Phase 3** | Design & implementation of the **Caliburn.Micro** Base Class & Integration Library (BCIL) suite (`AvalonDock.Mvvm.CaliburnMicro*`) | **CANCELLED** (Too complex at this time and therefore too risky to implement — **no BCIL in upcoming release**) |
 | **Phase 4** | Modernize dated sample applications—starting with `source/ExperimentalTestApp`, `ThemeSuperTestApp` *(now extracted to [NTLDR2/AvalonDox.Diagnostics](https://github.com/NTLDR2/AvalonDox.Diagnostics))*, and extending across `source/*Test*` / `AvalonDockCodeApp` | **Completed** (`ExperimentalTestApp`, `CaliburnDockTestApp`, `FrameWorklessMVVMTestApp`, `AvalonDockCodeApp`, & `ThemeSuperTestApp` → `AvalonDox.Diagnostics` — done; legacy samples pruned) |
@@ -148,8 +148,8 @@ Executing a WPF control-library rename cleanly requires updating seven coupled s
    - Keep `[XmlRoot("LayoutRoot")]` and existing DTO XML element/attribute names in `AvalonDox.Core.Serialization.Dto` unchanged so saved `.xml` user layouts from `AvalonDock` v4.x and v5.x deserialize seamlessly in `AvalonDox`.
 6. **CI/CD & GitHub Release Workflows (`.github/workflows/ci.yml`, `release.yml` & `docs.yml`):**
    - Update `ci.yml` and `release.yml` solution/filter paths (`AvalonDock.sln` / `AvalonDock.Components.slnf` → `AvalonDox.sln` / `AvalonDox.Components.slnf`, keeping `nuget.org` publishing disabled unless explicitly opted into post-cutover) and update GitHub Pages site metadata in `documentation/_config.yml`.
-7. **Documentation & AI Agent Skills:**
-   - Update all 41 pages in `documentation/`, `README.md`, `AGENTS.md`, `REPO_MAP.md`, and `.agents/skills/avalondock-internals/SKILL.md` in lockstep so AI coding agents emit `AvalonDox` namespaces and package names accurately.
+7. **Documentation, Strict Lint Gate & AI Agent Skills:**
+   - Update all **43** pages in `documentation/` (propagating `documentation/_snippets/fork-guardrails.md` via `.github/scripts/Test-Docs.ps1 -FixGuardrails` and verifying `Test-Docs.ps1 -Strict` including `SOURCE-PATH`), `README.md`, `AGENTS.md`, `REPO_MAP.md`, `KNOWN_ISSUES.md`, and `.agents/skills/avalondock-internals/SKILL.md` in lockstep so AI coding agents emit `AvalonDox` namespaces and package names accurately.
 
 ---
 

@@ -7,9 +7,9 @@ This document catalogs known engine-level behavioral limitations in **NTLDR2/Ava
 ## KI-001: Classic `DockingManager` + `DetachedAnchorableWindow` ("Window" Mode) Visibility & Lifecycle Quirks
 
 - **Affected Component:** `AvalonDock` (`DockingManager`, `LayoutAnchorable`, `LayoutAnchorableItem`)
-- **Trigger Condition:** Opting into `DockingManager.AllowDetachedWindows = true` *(defaults to `false`)* on the **classic `DockingManager`** while synchronizing tool visibility via `LayoutAnchorableItem.Visibility`, `LayoutAnchorable.IsVisible`, or `LayoutAnchorable.Show()` / `HideAnchorable()`.
+- **Trigger Condition:** Leaving `DockingManager.AllowDetachedWindows = true` *(its default metadata value in `DockingManager.cs`; set `false` on `DockingManager` or `IRootDock.AllowDetachedWindows` to disable standalone `"Window"` mode)* on the **classic `DockingManager`** while synchronizing tool visibility via `LayoutAnchorableItem.Visibility`, `LayoutAnchorable.IsVisible`, or `LayoutAnchorable.Show()` / `HideAnchorable()`.
 - **Unaffected Configurations:**
-  - **Default `DockingManager` (`AllowDetachedWindows = false`):** Unaffected. Standard tear-off floating tool windows (`LayoutFloatingWindowControl`, gated by `AllowFloatingWindows = true`) keep `Parent` inside `LayoutAnchorableFloatingWindow`, so `IsVisible` remains `true`.
+  - **Classic `DockingManager` with `AllowDetachedWindows = false`:** Unaffected. Standard tear-off floating tool windows (`LayoutFloatingWindowControl`, gated by `AllowFloatingWindows = true`) keep `Parent` inside `LayoutAnchorableFloatingWindow`, so `IsVisible` remains `true`.
   - **`ToggleDockingManager` (`AllowDetachedWindows = true` or `false`):** Unaffected. `ToggleDockingManager` overrides `DetachFromLayout` (`source/Components/AvalonDock/ToggleDockingManager.cs`) to collapse detached anchorables onto their sidebar stripe (`LayoutAnchorGroup`) rather than `LayoutRoot.Hidden`, and explicitly folds `IsDetached(anchorable)` into `IToolbox.IsOpen` and `ToggleAnchorable` (activating the standalone `DetachedAnchorableWindow` when clicked).
 
 ---

@@ -3,7 +3,7 @@
 **Repository Root:** `C:\SOFTDEV\AvalonDock-V5-NEW`  
 **Solution Files:** `source/AvalonDock.sln` *(full 14-project solution)* & `source/AvalonDock.Components.slnf` *(8 component libraries only)*  
 **Current Version Prefix:** `5.1.0` (`source/Directory.Build.props`)  
-**Authoritative Documentation:** `documentation/` *(41-page Jekyll `just-the-docs` site for the `NTLDR2/AvalonDock` `v5.1.0` fork)*
+**Authoritative Documentation:** `documentation/` *(43-page Jekyll `just-the-docs` site for the `NTLDR2/AvalonDock` `v5.1.0` fork, gated by `.github/scripts/Test-Docs.ps1 -Strict`)*
 
 > [!NOTE]
 > **Documentation & Scope Attribution:** `documentation/` is the single source of truth deployed by `.github/workflows/docs.yml` (`source: ./documentation`). Migration and architecture pages explicitly distinguish upstream `Dirkster99/AvalonDock` (`v5.0.0`–`v5.1.0`) changes from `NTLDR2/AvalonDock` (`v5.1.0` fork) changes.
@@ -26,22 +26,29 @@ AvalonDock-V5-NEW/
 │           └── SKILL.md               # Antigravity multimodal inspection & XML AgentBridge skill for ThemeSuperTestApp
 ├── .github/
 │   ├── dependabot.yml                 # Automated dependency updates
+│   ├── scripts/
+│   │   └── Test-Docs.ps1              # Strict 43-page documentation linter (-Strict & -FixGuardrails)
 │   └── workflows/
 │       ├── ci.yml                     # Push (master/release/**) & PR build (--warnaserror) + Unit + FlaUI tests + dotnet pack validation
 │       ├── release.yml                # Tag-only (v*) & dry-run release workflow: build, test, pack 8 .nupkg artifacts & GitHub Release (zero nuget.org push)
-│       └── docs.yml                   # GitHub Pages Jekyll deployment workflow (builds ./documentation on documentation/**)
-├── documentation/                     # AUTHORITATIVE v5.1.0 fork documentation site (40 pages + screenshots)
-│   ├── _config.yml                    # Jekyll / just-the-docs@v0.10.0 configuration
+│       └── docs.yml                   # GitHub Pages workflow: runs Test-Docs.ps1 -Strict (on documentation/** & source/Components/** PRs) + Jekyll deploy
+├── documentation/                     # AUTHORITATIVE v5.1.0 fork documentation site (43 pages + screenshots)
+│   ├── _config.yml                    # Jekyll / just-the-docs@v0.10.0 + Mermaid 10.9.1 + jekyll-relative-links configuration
+│   ├── _includes/
+│   │   └── mermaid_config.js          # Dark-mode Mermaid configuration
+│   ├── _snippets/
+│   │   └── fork-guardrails.md         # Canonical inlined Fork Guardrails block propagated via Test-Docs.ps1 -FixGuardrails
 │   ├── Gemfile                        # github-pages Ruby gem bundle
 │   ├── index.md                       # Home (nav_order: 1)
 │   ├── getting-started/               # Installation, Quick Start, Building from Source (nav_order: 2)
-│   ├── concepts/                      # Architecture, Layout Model, Docs/Anchorables, Floating Windows (nav_order: 3)
-│   ├── guides/                        # MVVM, ToggleDockingManager, DI, Serialization, Theming, Custom Themes, Caliburn.Micro (nav_order: 4)
-│   ├── tutorials/                     # MVVM IDE, DI App, Styling & Theming, Layout Persistence (nav_order: 5)
+│   ├── concepts/                      # Architecture, Layout Model, Docs/Anchorables, Floating Windows, Source Code Map (nav_order: 3)
+│   ├── guides/                        # Caliburn.Micro, MVVM, ToggleDockingManager, Serialization, Theming, Custom Themes, DI (nav_order: 4)
+│   ├── tutorials/                     # MVVM IDE, Layout Persistence, Styling & Theming, DI App (nav_order: 5)
 │   ├── themes/                        # Gallery + VS, VS2013, VisualStudio2010-Blue, Expression, Metro, Aero (nav_order: 6)
-│   ├── api-reference/                 # DockingManager, ToggleDockingManager, Layout, Controls, Events, Core/MVVM (nav_order: 7)
-│   ├── migration/                     # v4 -> v5 Migration Checklist & Breaking Changes (nav_order: 8)
-│   ├── contributing.md                # Contributor workflow & quality gates (nav_order: 9)
+│   ├── api-reference/                 # DockingManager, ToggleDockingManager, Layout, Controls, Events, Core/MVVM, Known Engine Quirks (nav_order: 7)
+│   ├── migration/                     # v4 / Caliburn 4.x -> v5 Migration Checklist & Breaking Changes (nav_order: 8)
+│   ├── fork-differences.md            # Consumer-scoped 8-library fork differences vs upstream Dirkster99/AvalonDock (nav_order: 9)
+│   ├── contributing.md                # Contributor workflow, snippet compile rules & Test-Docs.ps1 gates (nav_order: 10)
 │   └── images/                        # AvalonDockCodeApp Dark/Light PNG screenshots
 ├── source/
 │   ├── AvalonDock.sln                 # Master Visual Studio solution (14 projects; AvalonDock.Mvvm.CommunityToolkit, WinFormsTestApp deleted; ThemeSuperTestApp moved to NTLDR2/AvalonDox.Diagnostics)
@@ -64,9 +71,10 @@ AvalonDock-V5-NEW/
 ├── .editorconfig                      # Root UTF-8 + Windows CRLF editor rules for docs, workflows & root files
 ├── .gitattributes                     # Enforces Windows CRLF working-tree checkout and binary asset rules
 ├── NuGet.Config                       # Package source mapping routing M.E.DI* exclusively to source/vendor/nuget
-├── AGENTS.md                          # Build, test, code-style, and commit instructions for AI agents
+├── AGENTS.md                          # Build, test, code-style, and anti-hallucination instructions for AI agents
 ├── CONTRIBUTING.md                    # Root contributor guidelines
-├── KNOWN_ISSUES.md                    # Documented known engine limitations & host workarounds (e.g., DetachedAnchorableWindow)
+├── Dirkster99_vs_NTLDR2-fork_differences.md # Detailed source-level similarity & commit comparison vs Dirkster99/master
+├── KNOWN_ISSUES.md                    # Documented known engine limitations & host workarounds (e.g., KI-001 DetachedAnchorableWindow)
 ├── LICENSE                            # Open-source license packed into all 8 NuGet packages
 ├── README.md                          # Repository landing page & fork Quick Start
 ├── REPO_MAP.md                        # This repository map
@@ -118,8 +126,8 @@ All 8 component projects are pack-validated on every push/PR by `.github/workflo
 
 | Project Folder (`source/Components/…`) | NuGet Package ID | Target Framework(s) | Primary Namespace(s) | Primary Documentation (`documentation/…`) |
 |:---|:---|:---|:---|:---|
-| `AvalonDock` | `Dirkster.AvalonDock` | `net48` | `AvalonDock`, `AvalonDock.Layout`, `AvalonDock.Controls`, `AvalonDock.Themes`, `AvalonDock.Themes.Type1Legacy`, `AvalonDock.Commands`, `AvalonDock.Converters` | `api-reference/docking-manager.md`, `api-reference/toggle-docking-manager.md`, `api-reference/layout-classes.md`, `api-reference/controls.md`, `api-reference/events.md` |
-| `AvalonDock.Core` | `Dirkster.AvalonDock.Core` | `netstandard2.0` | `AvalonDock.Core`, `AvalonDock.Core.Events`, `AvalonDock.Core.Controls`, `AvalonDock.Core.Serialization`, `AvalonDock.Core.Serialization.Dto` | `concepts/architecture.md`, `api-reference/core-and-mvvm.md` |
+| `AvalonDock` | `Dirkster.AvalonDock` | `net48` | `AvalonDock`, `AvalonDock.Layout`, `AvalonDock.Controls`, `AvalonDock.Themes`, `AvalonDock.Themes.Type1Legacy` *(`GenericTheme`)*, `AvalonDock.Converters`, `AvalonDock.Serialization`, `Microsoft.Windows.Shell` *(`AvalonDock.Commands` & `Standard` are internal)* | `api-reference/docking-manager.md`, `api-reference/toggle-docking-manager.md`, `api-reference/layout-classes.md`, `api-reference/controls.md`, `api-reference/events.md`, `api-reference/known-engine-quirks.md` |
+| `AvalonDock.Core` | `Dirkster.AvalonDock.Core` | `netstandard2.0` | `AvalonDock.Core`, `AvalonDock.Core.Events`, `AvalonDock.Controls` *(overlay rules)*, `AvalonDock.Core.Serialization`, `AvalonDock.Core.Serialization.Dto` | `concepts/architecture.md`, `concepts/source-code-map.md`, `api-reference/core-and-mvvm.md` |
 | `AvalonDock.Mvvm` | `Dirkster.AvalonDock.Mvvm` | `netstandard2.0` | `AvalonDock.Mvvm` | `guides/mvvm.md`, `tutorials/mvvm-ide.md`, `api-reference/core-and-mvvm.md` |
 | `AvalonDock.DependencyInjection` | `Dirkster.AvalonDock.DependencyInjection` | `netstandard2.0` | `AvalonDock.DependencyInjection` | `guides/dependency-injection.md`, `tutorials/dependency-injection-app.md`, `api-reference/core-and-mvvm.md` |
 | `AvalonDock.Serializer.Xml` | `Dirkster.AvalonDock.Serializer.Xml` | `netstandard2.0` | `AvalonDock.Serializer.Xml` | `guides/serialization.md`, `tutorials/layout-persistence.md` |
@@ -180,21 +188,22 @@ All 3 theme category packages target `net48` exclusively with **zero external Nu
 
 ---
 
-## 6. Authoritative v5 Documentation Map (`documentation/` — 41 Pages)
+## 6. Authoritative v5 Documentation Map (`documentation/` — 43 Pages)
 
-All internal Jekyll links in `documentation/` use `{{ site.baseurl }}{% link <path>.md %}` and local screenshots use `{{ site.baseurl }}/images/<file>.png`.
+All internal links and image paths in `documentation/` use standard relative Markdown paths (`jekyll-relative-links`, enforced with zero `{% link %}` or `{{ site.baseurl }}` tags by `.github/scripts/Test-Docs.ps1 -Strict`).
 
 | Top-Level Nav (`nav_order`) | Index / Landing Page | Child Pages (`nav_order`) |
 |:---|:---|:---|
 | **1. Home** | `documentation/index.md` | — |
-| **2. Getting Started** | `documentation/getting-started/index.md` | `1` `getting-started/installation.md` — All 8 NuGet packages & TFMs<br>`2` `getting-started/quick-start.md` — 5-minute WPF docking layout<br>`3` `getting-started/building-from-source.md` — SDKs, `--warnaserror`, unit & FlaUI tests |
-| **3. Concepts** | `documentation/concepts/index.md` | `1` `concepts/architecture.md` — v5 `Core` vs WPF split, `LayoutSyncBridge`, engines<br>`2` `concepts/layout-model.md` — `LayoutRoot`, panels, groups, panes, proportions<br>`3` `concepts/documents-and-anchorables.md` — Lifecycle, closing vs hiding, `ContentId`<br>`4` `concepts/floating-windows.md` — Floating vs `DetachedAnchorableWindow`, `OverlayWindow` |
-| **4. Guides** | `documentation/guides/index.md` | `1` `guides/mvvm.md` — `RootDock` + `IDockLayoutService` vs `DocumentsSource`/`AnchorablesSource`<br>`2` `guides/toggle-docking-manager.md` — Sidebars, popups, docked splits, detached windows<br>`3` `guides/dependency-injection.md` — `AddDockLayoutService`, `IThemeManager`<br>`4` `guides/serialization.md` — `XmlLayoutSerializer`, `LayoutSerializationCallback`, custom DTO serializers<br>`5` `guides/theming.md` — Applying & switching all 3 theme category packages + `GenericTheme`<br>`6` `guides/custom-themes.md` — `DictionaryTheme`, `VsTheme` & `ResourceKeys`<br>`7` `guides/caliburn-micro.md` — Hosting classic `DockingManager` (`DockLayout` + `IDockLayoutService`) with Caliburn.Micro 6.0.15-beta |
-| **5. Tutorials** | `documentation/tutorials/index.md` | `1` `tutorials/mvvm-ide.md` — Full MVVM IDE with `AvalonDock.Mvvm` & `ToggleDockingManager`<br>`2` `tutorials/dependency-injection-app.md` — DI multi-pane application<br>`3` `tutorials/styling-and-theming.md` — Live theme switcher, persisted settings, custom corporate & `DictionaryTheme` themes<br>`4` `tutorials/layout-persistence.md` — End-to-end XML workspace save/restore |
+| **2. Getting Started** | `documentation/getting-started/index.md` | `1` `getting-started/installation.md` — Vendored `ProjectReference` & `--version-suffix ntldr2` local feed<br>`2` `getting-started/quick-start.md` — Pure XAML + Caliburn.Micro `6.0.15-beta` startup<br>`3` `getting-started/building-from-source.md` — SDKs, `--warnaserror`, unit & FlaUI tests |
+| **3. Concepts** | `documentation/concepts/index.md` | `1` `concepts/architecture.md` — v5 `Core` vs WPF split, `LayoutSyncBridge`, engines<br>`2` `concepts/layout-model.md` — `LayoutRoot`, panels, groups, panes, proportions<br>`3` `concepts/documents-and-anchorables.md` — Lifecycle, closing vs hiding, `ContentId`<br>`4` `concepts/floating-windows.md` — Floating vs `DetachedAnchorableWindow`, `OverlayWindow`<br>`5` `concepts/source-code-map.md` — 9-subsystem Engine Source Atlas & call-flows |
+| **4. Guides** | `documentation/guides/index.md` | `1` `guides/caliburn-micro.md` — Primary Caliburn.Micro `6.0.15-beta`+ seam reference<br>`2` `guides/mvvm.md` — `IDockLayoutService` + `DockLayout` vs `DocumentsSource`/`AnchorablesSource`<br>`3` `guides/toggle-docking-manager.md` — 6-zone sidebars, shortcuts, detached windows<br>`4` `guides/serialization.md` — `XmlLayoutSerializer`, `LayoutSerializationCallback`, custom DTO serializers<br>`5` `guides/theming.md` — Applying & switching all 3 theme category packages + `GenericTheme`<br>`6` `guides/custom-themes.md` — `DictionaryTheme`, `VsTheme` & `ResourceKeys`<br>`7` `guides/dependency-injection.md` — Secondary `IServiceCollection` (`AddDockLayoutService`, `[2.1.1]`) |
+| **5. Tutorials** | `documentation/tutorials/index.md` | `1` `tutorials/mvvm-ide.md` — Multi-document IDE with Caliburn.Micro `6.0.15-beta` & `ToggleDockingManager`<br>`2` `tutorials/layout-persistence.md` — End-to-end XML workspace save/restore continuing `MvvmIdeApp`<br>`3` `tutorials/styling-and-theming.md` — Live theme switcher, persisted settings, custom `DictionaryTheme` & XAML themes<br>`4` `tutorials/dependency-injection-app.md` — Secondary `IServiceCollection` multi-pane application |
 | **6. Themes** | `documentation/themes/index.md` | `1` `themes/vs.md` — `VS2015*`, `VS2022*`, `VS2026*` & `VsTheme` (`Type3New`, `.vstheme` / pure-C# VS2026 JSON)<br>`2` `themes/vs2013.md` — `Vs2013BlueTheme` / `Vs2013DarkTheme` / `Vs2013LightTheme` (`Type2Hybrid`)<br>`3` `themes/visualstudio2010-blue.md` — `VisualStudio2010BlueTheme` (`Type1Legacy`)<br>`4` `themes/expression.md` — `ExpressionDarkTheme` / `ExpressionLightTheme` (`Type1Legacy`)<br>`5` `themes/metro.md` — `MetroTheme` (`Type1Legacy`)<br>`6` `themes/aero.md` — `AeroTheme` & `AeroColors` (`Type1Legacy`) |
-| **7. API Reference** | `documentation/api-reference/index.md` | `1` `api-reference/docking-manager.md`<br>`2` `api-reference/toggle-docking-manager.md`<br>`3` `api-reference/layout-classes.md`<br>`4` `api-reference/controls.md`<br>`5` `api-reference/events.md`<br>`6` `api-reference/core-and-mvvm.md` |
-| **8. Migration** | `documentation/migration/index.md` | `1` `migration/breaking-changes.md` — Detailed v4 -> v5 breaking changes & code fixes |
-| **9. Contributing** | `documentation/contributing.md` | — |
+| **7. API Reference** | `documentation/api-reference/index.md` | `1` `api-reference/docking-manager.md`<br>`2` `api-reference/toggle-docking-manager.md`<br>`3` `api-reference/layout-classes.md`<br>`4` `api-reference/controls.md`<br>`5` `api-reference/events.md`<br>`6` `api-reference/core-and-mvvm.md`<br>`7` `api-reference/known-engine-quirks.md` (`KQ-01`..`KQ-17`) |
+| **8. Migration** | `documentation/migration/index.md` | `1` `migration/breaking-changes.md` — Detailed v4 / Caliburn 4.x -> v5 breaking changes & code fixes |
+| **9. Fork Differences** | `documentation/fork-differences.md` | — |
+| **10. Contributing** | `documentation/contributing.md` | — |
 
 ---
 
@@ -210,6 +219,9 @@ dotnet test source/AvalonDock.sln --configuration Release --no-build --filter "C
 
 # 3. Run FlaUI UI Automation Tests (.NET Framework 4.8)
 dotnet test source/AvalonDock.sln --configuration Release --no-build --filter "Category=FlaUI" --framework net48 -m:1
+
+# 4. Run Strict Documentation Linter (43 pages, 0 errors, 0 warnings)
+powershell -NoProfile -ExecutionPolicy Bypass -File .github/scripts/Test-Docs.ps1 -Strict
 ```
 
 - **Commit Message Format:** `[Fix|Feature] #<TicketID> - [<Topic>] <What was done>`

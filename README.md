@@ -23,7 +23,7 @@ This fork ([NTLDR2/AvalonDock](https://github.com/NTLDR2/AvalonDock)) refines [D
 - **Target `.NET Framework 4.8` & WPF Strictly:** Target `net48` exclusively across all WPF controls, themes, samples, and automated test suites—never treating `.NET Framework 4.8` as an afterthought—paired with `netstandard2.0` UI-agnostic contracts (`Core`, `Mvvm`, `DependencyInjection`, `Serializer.Xml`) and **zero** Microsoft out-of-band BCL packages (`System.Memory`, `Buffers`, `Unsafe`, `AsyncInterfaces`).
 - **Vendored Docking Dependency for SomaFrameQD:** Maintain a self-contained, warning-free (`--warnaserror`) component tree engineered to serve as the vendored docking engine inside [NTLDR2/SomaFrameQD](https://github.com/NTLDR2/SomaFrameQD).
 - **Caliburn.Micro First-Class MVVM Framework:** Unlike thin property/command libraries, **Caliburn.Micro (`6.0.15-beta`)** is a full, opinionated MVVM application framework (`Screen`/`Conductor<T>` lifecycles, async `CanCloseAsync`, conventions, `IEventAggregator`, `SimpleContainer`). All modern IDE/workbench samples in this fork—[ExperimentalTestApp](source/ExperimentalTestApp/README.md), [CaliburnDockTestApp](source/CaliburnDockTestApp/README.md), `source/AvalonDockCodeApp` (`ToggleDockingManager`), and the standalone [ThemeSuperTestApp (`AvalonDox.Diagnostics`)](https://github.com/NTLDR2/AvalonDox.Diagnostics) (classic `DockingManager`)—run on `Caliburn.Micro 6.0.15-beta` using lightweight application-owned glue over `AvalonDock.Core` and `AvalonDock.Mvvm` (documented in [Caliburn.Micro Integration](documentation/guides/caliburn-micro.md); no separate Caliburn.Micro BCIL library ships in the upcoming release—see [ROADMAP.md](ROADMAP.md)).
-- **Inside-Out Documentation for AI Agents & Engineers:** Ship a complete 41-page v5 documentation suite ([documentation/](documentation/index.md)), always-loaded agent guardrails ([AGENTS.md](AGENTS.md)), and four specialized Antigravity workspace skills ([avalondock-internals](.agents/skills/avalondock-internals/SKILL.md), [caliburn-micro-internals](.agents/skills/caliburn-micro-internals/SKILL.md), [somaframe-reference](.agents/skills/somaframe-reference/SKILL.md), and [theme-super-test-bridge](.agents/skills/theme-super-test-bridge/SKILL.md)) so AI coding agents produce accurate v5 + Caliburn.Micro code without legacy v4 or thin-library hallucinations.
+- **Inside-Out Documentation for AI Agents & Engineers:** Ship a complete **43-page** v5 documentation suite ([documentation/](documentation/index.md), including [Known Engine Quirks](documentation/api-reference/known-engine-quirks.md), [Source Code Map](documentation/concepts/source-code-map.md), and [Fork Differences](documentation/fork-differences.md), gated in CI by [.github/scripts/Test-Docs.ps1](.github/scripts/Test-Docs.ps1) `-Strict`), always-loaded agent guardrails ([AGENTS.md](AGENTS.md)), and four specialized Antigravity workspace skills ([avalondock-internals](.agents/skills/avalondock-internals/SKILL.md), [caliburn-micro-internals](.agents/skills/caliburn-micro-internals/SKILL.md), [somaframe-reference](.agents/skills/somaframe-reference/SKILL.md), and [theme-super-test-bridge](.agents/skills/theme-super-test-bridge/SKILL.md)) so AI coding agents produce accurate v5 + Caliburn.Micro code without legacy v4 or thin-library hallucinations.
 
 ---
 
@@ -42,7 +42,7 @@ Before installing or migrating code from upstream tutorials, note the deliberate
 | **Available Themes** | `Arc`, `VS` (2015/2022/2026), `VS2013`, `VS2010`, `Expression`, `Metro`, `Aero`, `Generic` | **3 theme category packages (`Type1Legacy` [Aero, Expression, Metro, VisualStudio2010-Blue], `Type2Hybrid` [VS2013], `Type3New` [VS 2015/2022/2026 + `VsTheme`]) + `GenericTheme`** (18 built-in themes, all zero-dependency on `net48`) |
 | **Primary Runtime Focus** | Modern `.NET` + `net48` published via `nuget.org` | **Strict `.NET Framework 4.8` (`net48`) + WPF** (plus `netstandard2.0` UI-agnostic packages), built from source / local NuGet pack / vendored directly (targeting [SomaFrameQD](https://github.com/NTLDR2/SomaFrameQD)) |
 | **Package & Brand Identity** | `Dirkster.AvalonDock*` on `nuget.org` | Retains `Dirkster.AvalonDock*` assembly/package names temporarily for vendored compatibility; **planned rebrand to `AvalonDox`** ([ROADMAP.md](ROADMAP.md)) prior to any standalone NuGet publishing |
-| **Documentation & AI Tooling** | Docs site & GitHub Wiki | **41-page [documentation/](documentation/index.md) site** + **[AGENTS.md](AGENTS.md)** + **4 `.agents/skills/*` skills** (`avalondock-internals`, `caliburn-micro-internals`, `somaframe-reference`, `theme-super-test-bridge`) + **[ROADMAP.md](ROADMAP.md)** |
+| **Documentation & AI Tooling** | Docs site & GitHub Wiki | **43-page [documentation/](documentation/index.md) site** (`Test-Docs.ps1 -Strict`) + **[AGENTS.md](AGENTS.md)** + **4 `.agents/skills/*` skills** (`avalondock-internals`, `caliburn-micro-internals`, `somaframe-reference`, `theme-super-test-bridge`) + **[ROADMAP.md](ROADMAP.md)** |
 
 ### Step 1: Consume This Fork (Vendored Source or Local NuGet Feed)
 
@@ -57,8 +57,8 @@ cd AvalonDock
 dotnet restore source/AvalonDock.sln
 dotnet build source/AvalonDock.sln --configuration Release --no-restore --warnaserror
 
-# Optional: pack clean local NuGet packages into ./artifacts/nupkgs
-dotnet pack source/AvalonDock.sln --configuration Release --no-build --output ./artifacts/nupkgs
+# Optional: pack version-suffixed local NuGet packages (8 component libraries; avoids upstream 5.1.0 cache collision)
+dotnet pack source/AvalonDock.Components.slnf --configuration Release --no-build --version-suffix ntldr2 --output ./artifacts/nupkgs
 ```
 
 In a `.NET Framework 4.8` (`net48`) WPF host project, reference only the modules your app needs:
@@ -159,7 +159,7 @@ All 8 libraries ship with embedded XML IntelliSense documentation (`CS1591` enfo
 | `Dirkster.AvalonDock` | `net48` | Core WPF docking controls (`DockingManager`, `ToggleDockingManager`, layout model, floating & detached windows, `GenericTheme`) |
 | `Dirkster.AvalonDock.Core` | `netstandard2.0` | UI-agnostic interfaces (`IDockable`, `IRootDock`, `IToolbox`, `IDockLayoutService`), enums, and 17 serialization DTOs — zero WPF or external dependencies |
 | `Dirkster.AvalonDock.Mvvm` | `netstandard2.0` | Ready-to-use MVVM base classes (`DockableBase`, `ToolboxBase`, `Document`, `Tool`, `DockLayoutService`, `SideToggleManager`) — **zero external dependencies** |
-| `Dirkster.AvalonDock.DependencyInjection` | `netstandard2.0` | `IServiceCollection` registration extensions (`AddDockLayoutService`, `DockLayoutBuilder`, `DockingOptions`, `ToggleDockOptions`) pinned to `Microsoft.Extensions.DependencyInjection.Abstractions 2.1.1` (zero OOB BCL packages on `net48`) |
+| `Dirkster.AvalonDock.DependencyInjection` | `netstandard2.0` | Secondary `IServiceCollection` registration extensions (`AddDockLayoutService`, `DockLayoutBuilder`, `DockingOptions`, `ToggleDockOptions`) pinned to exact `[2.1.1]` on `Microsoft.Extensions.DependencyInjection` and `.Abstractions` (zero OOB BCL packages on `net48`) |
 
 > [!TIP]
 > **Using Caliburn.Micro?** Both `source/AvalonDockCodeApp` (`ToggleDockingManager`) and [ExperimentalTestApp](source/ExperimentalTestApp/README.md) (classic `DockingManager`) demonstrate `Caliburn.Micro 6.0.15-beta` (`SimpleContainer` + `IDockLayoutService`), and [CaliburnDockTestApp](source/CaliburnDockTestApp/README.md) demonstrates `DocumentsSource`; see [Caliburn.Micro Integration](documentation/guides/caliburn-micro.md) (note: no separate Caliburn.Micro BCIL package ships—Phase 3 in [ROADMAP.md](ROADMAP.md) is cancelled).
@@ -192,13 +192,15 @@ AvalonDock v5 provides two root WPF docking controls:
 ### 2. `ToggleDockingManager` (6-Zone IDE Sidebars)
 `ToggleDockingManager` subclasses `DockingManager` and adds left and right vertical sidebar rails segmented into **6 `DockZone` button bars** (`LeftTop`, `LeftBottom`, `RightTop`, `RightBottom`, `BottomLeft`, `BottomRight`) modeled after VS Code and JetBrains Rider—complete with click-to-toggle panels, keyboard shortcut bindings (`IToolbox.Shortcut`), and a 6-zone drag-and-drop overlay.
 
-<img src="documentation/images/AvalonDockCodeApp_Dark_Welcome.png" alt="ToggleDockingManager with Arc Dark Theme" width="800">
+<img src="documentation/images/AvalonDockCodeApp_Dark_Welcome.png" alt="ToggleDockingManager Dark Workspace" width="800">
 
 ---
 
-## Dependency Injection
+## Dependency Injection *(Secondary `IServiceCollection` Path)*
 
-`AvalonDock.DependencyInjection` wires `IDockLayoutService`, `SideToggleManager`, window policies, and `IToolbox` singletons through `Microsoft.Extensions.DependencyInjection`, replacing manual `DocumentsSource` / `AnchorablesSource` collection plumbing with a clean composition root.
+*(For the primary **Caliburn.Micro `6.0.15-beta`+** `SimpleContainer` composition root, see [Caliburn.Micro Integration](documentation/guides/caliburn-micro.md).)*
+
+`AvalonDock.DependencyInjection` wires `IDockLayoutService`, `SideToggleManager`, window policies, and `IToolbox` singletons through `Microsoft.Extensions.DependencyInjection` (`[2.1.1]`):
 
 ### `IServiceCollection` & `DockLayoutBuilder` Reference
 
@@ -234,6 +236,8 @@ public partial class App : Application
 
         services.AddDockLayoutService(dock =>
         {
+            // Note: AddDockLayoutService auto-applies AllowFloatingWindows/AllowDetachedWindows onto IRootDock;
+            // apply visual ToggleDockOptions (ButtonSize, DefaultDockWidth/Height, LayoutPriority) onto ToggleDockingManager in MainWindow.
             dock.ConfigureToggleDock(opts =>
             {
                 opts.ButtonSize = 28;
@@ -480,7 +484,7 @@ See [Building from Source](documentation/getting-started/building-from-source.md
 
 ## Screenshots
 
-### `ToggleDockingManager` (Arc Dark & Light)
+### `ToggleDockingManager` (Dark & Light)
 <table width="100%">
    <tr>
       <td><strong>View</strong></td>
@@ -542,7 +546,7 @@ See [Building from Source](documentation/getting-started/building-from-source.md
 
 ## Documentation, Internals & Roadmap
 
-- **[v5 Documentation Suite (`documentation/`)](documentation/index.md)** — 41-page user guide, tutorials, theme gallery, migration checklist, and API reference
+- **[v5 Documentation Suite (`documentation/`)](documentation/index.md)** — **43-page** user guide, Caliburn.Micro integration reference, tutorials, theme gallery, [Known Engine Quirks](documentation/api-reference/known-engine-quirks.md), [Source Code Map](documentation/concepts/source-code-map.md), [Fork Differences](documentation/fork-differences.md), migration checklist, and API reference
 - **[Fork Roadmap & `AvalonDox` Rebrand (`ROADMAP.md`)](ROADMAP.md)** — `net48` dependency hardening, sample modernization, cancelled Phase 3 BCIL decision, planned **`AvalonDox`** rebranding, and release-time [SomaFrameQD](https://github.com/NTLDR2/SomaFrameQD) vendoring
 - **[Caliburn.Micro AI-Ready Internals (`NTLDR2/Caliburn.Micro`)](https://github.com/NTLDR2/Caliburn.Micro)** — Companion AI-friendly repository documenting Caliburn.Micro `6.0-beta` internals inside-out for Caliburn.Micro + AvalonDock v5 applications
 - **[AI Agent Orientation (`AGENTS.md`)](AGENTS.md)** — Guardrails, build/test commands, v4 → v5 anti-hallucination rules, and documentation lookup map
