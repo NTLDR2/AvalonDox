@@ -76,7 +76,11 @@ Legacy out-of-support frameworks were dropped in `Upstream v5.0.0`, while `.NET 
 
 ## Step 2: Update Project / Package References
 
+<!-- docs-lint:allow reason="historical pre-cutover package identity" -->
+
 In v4, XML serialization was bundled inside `Dirkster.AvalonDock`. Starting in `Upstream v5.0.0`, the XML serializer, MVVM helpers, and DI extensions ship in dedicated libraries, and in **`NTLDR2/AvalonDox` (`v5.1.0`)** all 8 libraries use top-level `AvalonDox*` package/assembly names signed with a dedicated RSA-2048 key (`PublicKeyToken=8450d0a5e6bfe430`). Because `AvalonDox` is **not published on nuget.org**, replace your v4 `PackageReference` items with `ProjectReference` items to the vendored `source/Components/*` projects (see [Installation](../getting-started/installation.md)):
+
+<!-- docs-lint:end -->
 
 ### Before (v4.x)
 
@@ -116,11 +120,13 @@ If you need binary packages instead, pack `source/AvalonDox.Components.slnf` (or
 
 ### Package Architecture Mapping
 
+<!-- docs-lint:allow reason="historical pre-cutover package identity" -->
+
 | v4.x Package | `NTLDR2 Fork v5.1.0` Library | Origin / Scope | Action Required |
 |:-------------|:-----------------------------|:---------------|:----------------|
 | `Dirkster.AvalonDock` (included XML serializer) | `AvalonDox` (WPF controls, `GenericTheme`, & layout model) | `Upstream v5.0.0` + **`NTLDR2 Fork v5.1.0`** | Replace with `AvalonDox`; add `AvalonDox.Serializer.Xml` separately if saving layouts |
 | — | `AvalonDox.Core` | `Upstream v5.0.0` | Transitive for WPF apps; reference directly in UI-agnostic `netstandard2.0` libraries |
-| *(bundled in `AvalonDox`)* | `AvalonDox.Serializer.Xml` | `Upstream v5.0.0` | **Reference explicitly** if using `XmlLayoutSerializer` |
+| *(bundled in `Dirkster.AvalonDock`)* | `AvalonDox.Serializer.Xml` | `Upstream v5.0.0` | **Reference explicitly** if using `XmlLayoutSerializer` |
 | — | `AvalonDox.Mvvm` | `Upstream v5.0.0` | Optional zero-dependency MVVM base classes & `DockLayoutService` |
 | *(upstream `v5.0.0` `Mvvm.CommunityToolkit`)* | `AvalonDox.Mvvm` *(with Caliburn.Micro)* | **`NTLDR2 Fork v5.1.0`** *(introduced in upstream `v5.0.0`)* | Permanently omitted due to thin-library vs. full-framework philosophical divergence and `System.Memory`/`Unsafe` OOB dependencies on `net48`; use **Caliburn.Micro `6.0.15-beta`+** (full MVVM framework) over zero-dep `AvalonDox.Mvvm` |
 | — | `AvalonDox.DependencyInjection` | `Upstream v5.0.0` + **`NTLDR2 Fork v5.1.0`** | Optional `IServiceCollection` & `DockLayoutBuilder` integration (`Microsoft.Extensions.DependencyInjection` and `.Abstractions` are **exactly pinned to `[2.1.1]`** for zero OOB DLLs on `net48`; hosts using newer M.E.DI will hit `NU1608`/`NU1107` and should register `DockLayoutService` directly in Caliburn.Micro's `SimpleContainer` or their own container via `AvalonDox.Mvvm` instead) |
@@ -128,6 +134,8 @@ If you need binary packages instead, pack `source/AvalonDox.Components.slnf` (or
 | — | `AvalonDox.Themes.Type3New` | `Upstream v5.0.0` + **`NTLDR2 Fork v5.1.0`** | Optional `VS2015*`, `VS2022*`, and `VS2026*` themes + `.vstheme` / pure-C# VS2026 JSON loader (`AvalonDox.Themes.Type3New` namespace; zero `System.Text.Json`) |
 | *(early v5 `Serializer.Json`)* | `AvalonDox.Serializer.Xml` | **`NTLDR2 Fork v5.1.0`** *(introduced in upstream `v5.0.0`)* | Not shipped in this fork (zero `System.Text.Json` policy); use `XmlLayoutSerializer` or subclass `LayoutSerializerBase` |
 | `Dirkster.AvalonDock.Themes.{VS2010,Expression,Metro,Aero}` | `AvalonDox.Themes.Type1Legacy` | **`NTLDR2 Fork v5.1.0`** | Consolidated into `Type1Legacy` (`using AvalonDox.Themes.Type1Legacy;`); **`VS2010Theme` is hard-renamed to `VisualStudio2010BlueTheme`** (`Theme.Name == "VisualStudio2010-Blue"`, pack folder `/Themes/VisualStudio2010-Blue/`, `AvalonDox_ThemeVisualStudio2010Blue_*` keys) |
+
+<!-- docs-lint:end -->
 
 ---
 

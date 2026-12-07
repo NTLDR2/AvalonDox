@@ -3,6 +3,7 @@
 		<AssemblyName>AvalonDox</AssemblyName>
 		<RootNamespace>AvalonDox</RootNamespace>
 		<PackageId>AvalonDox</PackageId>
+		<Description>WPF Document and Tool Window docking layout control library for AvalonDox on .NET Framework 4.8 (net48), with zero System.Text.Json or out-of-band BCL dependencies.</Description>
 		<TargetFrameworks>$(ComponentTargetFrameworks)</TargetFrameworks>
 		<UseWPF>true</UseWPF>
 		<SignAssembly>true</SignAssembly>

@@ -6,6 +6,7 @@
 		<AssemblyName>AvalonDox.Mvvm</AssemblyName>
 		<PackageId>AvalonDox.Mvvm</PackageId>
 		<Description>MVVM support for AvalonDox.</Description>
+		<PackageTags>avalondox docking layout MVVM netstandard2.0 net48</PackageTags>
 		<LangVersion>latest</LangVersion>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>disable</ImplicitUsings>

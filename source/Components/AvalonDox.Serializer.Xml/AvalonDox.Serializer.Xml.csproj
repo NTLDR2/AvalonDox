@@ -6,6 +6,7 @@
 		<AssemblyName>AvalonDox.Serializer.Xml</AssemblyName>
 		<PackageId>AvalonDox.Serializer.Xml</PackageId>
 		<Description>XML layout serializer for AvalonDox layout persistence.</Description>
+		<PackageTags>avalondox docking layout XML serialization netstandard2.0 net48</PackageTags>
 		<LangVersion>latest</LangVersion>
 		<Nullable>disable</Nullable>
 		<ImplicitUsings>disable</ImplicitUsings>

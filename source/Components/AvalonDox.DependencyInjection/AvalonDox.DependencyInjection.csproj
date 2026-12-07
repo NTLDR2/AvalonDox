@@ -6,6 +6,7 @@
 		<AssemblyName>AvalonDox.DependencyInjection</AssemblyName>
 		<PackageId>AvalonDox.DependencyInjection</PackageId>
 		<Description>Dependency injection extensions for AvalonDox.</Description>
+		<PackageTags>avalondox docking layout MVVM DI netstandard2.0 net48</PackageTags>
 		<LangVersion>latest</LangVersion>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>disable</ImplicitUsings>

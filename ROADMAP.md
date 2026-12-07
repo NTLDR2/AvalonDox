@@ -111,13 +111,19 @@ Modernized across Iterations `1`–`11.2` and renamed from `source/MVVMTestApp` 
 
 As this repository diverged architecturally from upstream [Dirkster99/AvalonDock](https://github.com/Dirkster99/AvalonDock) (permanent `System.Text.Json` and `CommunityToolkit.Mvvm` elimination, 8-package component topology with 3-tier theme categories, `https://github.com/NTLDR2/AvalonDox` XAML namespace URI, and strict `.NET Framework 4.8` prioritization), retaining the legacy `AvalonDock` / `Dirkster.AvalonDock*` identity created three concrete technical conflicts:
 
+<!-- docs-lint:allow reason="historical pre-cutover package identity" -->
+
 1. **NuGet Package ID & Global Cache Collision:** Reusing `<PackageId>Dirkster.AvalonDock*</PackageId>` at `5.1.0` collided with upstream `5.1.0` in `%UserProfile%\.nuget\packages` and prevented standalone package identity isolation.
 2. **`.NET Framework 4.8` CLR Assembly Fusion, GAC & NGEN Collision:** On `net48`, loading upstream `AvalonDock.dll` (`PublicKeyToken=3e4669d2f30244f4`) in the same `AppDomain` or Native Image Cache as a diverged fork compiled under the same assembly name and strong-name key collided at runtime.
 3. **Global Default WPF XAML Namespace Ambiguity:** Mapping fork namespaces onto `http://schemas.microsoft.com/winfx/2006/xaml/presentation` caused `MC3004` / `XamlParseException` type-ambiguity crashes whenever upstream `AvalonDock.dll` was present in the same process.
 
+<!-- docs-lint:end -->
+
 ### Shipped Brand & Package Identity: `AvalonDox` *(Completed)*
 
 All 8 component libraries are rebranded to **`AvalonDox`** (with full `Ms-PL` §3(C) attribution and contributor credit in [ATTRIBUTION.md](ATTRIBUTION.md), [README.md](README.md), and every packed `.nupkg`):
+
+<!-- docs-lint:allow reason="historical pre-cutover package identity" -->
 
 | Legacy Pre-Cutover Identity | Shipped `AvalonDox` Identity (`v5.1.0`) |
 |:----------------------------|:----------------------------------------|
@@ -127,6 +133,8 @@ All 8 component libraries are rebranded to **`AvalonDox`** (with full `Ms-PL` §
 | `Dirkster.AvalonDock.DependencyInjection` | **`AvalonDox.DependencyInjection`** (`AvalonDox.DependencyInjection.dll`) |
 | `Dirkster.AvalonDock.Serializer.Xml` | **`AvalonDox.Serializer.Xml`** (`AvalonDox.Serializer.Xml.dll`) |
 | `Dirkster.AvalonDock.Themes.{Type1Legacy,Type2Hybrid,Type3New}` | **`AvalonDox.Themes.{Type1Legacy,Type2Hybrid,Type3New}`** |
+
+<!-- docs-lint:end -->
 
 ### Completed Technical Cutover Summary (`IP-01`–`IP-04`)
 
@@ -151,9 +159,9 @@ All 8 component libraries are rebranded to **`AvalonDox`** (with full `Ms-PL` §
 
 With sample modernization (Phase 4) and the full **`AvalonDock` → `AvalonDox`** identity cutover (Phase 5) complete, two external sibling repositories consume the finalized 8-package `AvalonDox` suite:
 
-### Planned External Consumer Updates
-- **1. Sibling Diagnostics Repository (`C:\SOFTDEV\AvalonDox.Diagnostics` / `ThemeSuperTestApp`):**
-  - Update its component `<ProjectReference>`s to `C:\SOFTDEV\AvalonDox\source\Components\AvalonDox*`, C# imports to `using AvalonDox*`, resource keys to `AvalonDox_*`, and XAML declarations to `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`.
+### Planned & Completed External Consumer Updates
+- **1. Sibling Diagnostics Repository (`C:\SOFTDEV\AvalonDox.Diagnostics` / `ThemeSuperTestApp`) *(Completed)*:**
+  - Updated its component `<ProjectReference>`s to `$(AvalonDoxRepoRoot)source\Components\AvalonDox*` (`C:\SOFTDEV\AvalonDox\`), C# imports to `using AvalonDox*`, resource keys to `AvalonDox_*`, `DwmTitleBarMode.MatchActiveAvalonDoxTheme`, and XAML declarations/audits to exclusive `xmlns:avalonDox="https://github.com/NTLDR2/AvalonDox"`.
 - **2. Host Workbench Vendoring (`NTLDR2/SomaFrameQD` — Release Time):**
   - Vendor `source/Components/AvalonDox*` (`source/AvalonDox.Components.slnf`, `source/Directory.Build.*`, `source/.editorconfig`, and `source/vendor/nuget/`).
 - **Vendoring Topology & Parent-Directory MSBuild Isolation *(Completed Ahead of Release)*:**

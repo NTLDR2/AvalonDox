@@ -21,13 +21,14 @@ tmp/
 /packages/
 /source/.vs/
 /source/packages/
-/source/UnitTest/Xceed.Wpf.AvalonDock.Test/TestResults/0591701e-c0ff-4179-aa2b-4bf67c4b2a32
 *.user
 *.coverage
 /.vscode
 TestResults/
 nupkg/
 /artifacts/
+/AvalonDox_Docs_Audit_and_Improvement/
+/RebrandingIPs/
 .nuget/
 .idea/
 
