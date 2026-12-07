@@ -106,26 +106,26 @@ This XAML needs references to the `AvalonDox` and `AvalonDox.Themes.Type3New` pr
 
 ### Core, MVVM & Dependency Injection
 
-| Library (package ID) | Target | Description |
-|:---------------------|:-------|:------------|
-| `AvalonDox` (`AvalonDox`) | `net48` | Main WPF docking controls (`DockingManager`, `ToggleDockingManager`, layout model, generic theme) |
-| `AvalonDox.Core` (`AvalonDox.Core`) | `netstandard2.0` | UI-agnostic interfaces (`IDockable`, `IRootDock`, `IToolbox`, `IDockLayoutService`), enums, and DTO contracts |
-| `AvalonDox.Mvvm` (`AvalonDox.Mvvm`) | `netstandard2.0` | MVVM base classes (`DockableBase`, `ToolboxBase`, `DockLayoutService`, `SideToggleManager`) with zero external dependencies |
-| `AvalonDox.DependencyInjection` (`AvalonDox.DependencyInjection`) | `netstandard2.0` | `IServiceCollection` builder extensions (`AddDockLayoutService`, `DockLayoutBuilder`, `DockingOptions`, `ToggleDockOptions`). Pins `Microsoft.Extensions.DependencyInjection` and `.Abstractions` to exactly `[2.1.1]` (zero OOB dependencies) |
+| Library (package ID) | NuGet | Target | Description |
+|:---------------------|:------|:-------|:------------|
+| [`AvalonDox`](https://www.nuget.org/packages/AvalonDox) | [![NuGet](https://badgen.net/nuget/v/AvalonDox)](https://www.nuget.org/packages/AvalonDox) | `net48` | Main WPF docking controls (`DockingManager`, `ToggleDockingManager`, layout model, generic theme) |
+| [`AvalonDox.Core`](https://www.nuget.org/packages/AvalonDox.Core) | [![NuGet](https://badgen.net/nuget/v/AvalonDox.Core)](https://www.nuget.org/packages/AvalonDox.Core) | `netstandard2.0` | UI-agnostic interfaces (`IDockable`, `IRootDock`, `IToolbox`, `IDockLayoutService`), enums, and DTO contracts |
+| [`AvalonDox.Mvvm`](https://www.nuget.org/packages/AvalonDox.Mvvm) | [![NuGet](https://badgen.net/nuget/v/AvalonDox.Mvvm)](https://www.nuget.org/packages/AvalonDox.Mvvm) | `netstandard2.0` | MVVM base classes (`DockableBase`, `ToolboxBase`, `DockLayoutService`, `SideToggleManager`) with zero external dependencies |
+| [`AvalonDox.DependencyInjection`](https://www.nuget.org/packages/AvalonDox.DependencyInjection) | [![NuGet](https://badgen.net/nuget/v/AvalonDox.DependencyInjection)](https://www.nuget.org/packages/AvalonDox.DependencyInjection) | `netstandard2.0` | `IServiceCollection` builder extensions (`AddDockLayoutService`, `DockLayoutBuilder`, `DockingOptions`, `ToggleDockOptions`). Pins `Microsoft.Extensions.DependencyInjection` and `.Abstractions` to exactly `[2.1.1]` (zero OOB dependencies) |
 
 ### Layout Serializer
 
-| Library (package ID) | Target | Description |
-|:---------------------|:-------|:------------|
-| `AvalonDox.Serializer.Xml` (`AvalonDox.Serializer.Xml`) | `netstandard2.0` | XML layout persistence (`XmlLayoutSerializer`) with backward-compatible v4 layout loading and zero external dependencies |
+| Library (package ID) | NuGet | Target | Description |
+|:---------------------|:------|:-------|:------------|
+| [`AvalonDox.Serializer.Xml`](https://www.nuget.org/packages/AvalonDox.Serializer.Xml) | [![NuGet](https://badgen.net/nuget/v/AvalonDox.Serializer.Xml)](https://www.nuget.org/packages/AvalonDox.Serializer.Xml) | `netstandard2.0` | XML layout persistence (`XmlLayoutSerializer`) with backward-compatible v4 layout loading and zero external dependencies |
 
 ### Theme Category Packages
 
-| Library (package ID) | Variants | Description |
-|:---------------------|:---------|:------------|
-| `AvalonDox.Themes.Type3New` (`AvalonDox.Themes.Type3New`) | VS2015, VS2022, VS2026 (Dark, Light, Blue) | `VsTheme : DictionaryTheme` Visual Studio 2015/2022/2026 themes plus `.vstheme`, `.vstheme.gz`, and zero-dependency VS2026 JSON loading (`AvalonDox.Themes.Type3New`) |
-| `AvalonDox.Themes.Type2Hybrid` (`AvalonDox.Themes.Type2Hybrid`) | Dark, Light, Blue | `DictionaryTheme` flat Visual Studio 2013 themes (`Vs2013DarkTheme`, `Vs2013LightTheme`, `Vs2013BlueTheme` in `AvalonDox.Themes.Type2Hybrid`). Requires `AvalonDox.Themes.Type3New` |
-| `AvalonDox.Themes.Type1Legacy` (`AvalonDox.Themes.Type1Legacy`) | VisualStudio2010-Blue, Expression Dark/Light, Metro, Aero | Classic URI-based `Theme` subclasses (`VisualStudio2010BlueTheme`, `ExpressionDarkTheme`, `ExpressionLightTheme`, `MetroTheme`, `AeroTheme` in `AvalonDox.Themes.Type1Legacy`) |
+| Library (package ID) | NuGet | Variants | Description |
+|:---------------------|:------|:---------|:------------|
+| [`AvalonDox.Themes.Type3New`](https://www.nuget.org/packages/AvalonDox.Themes.Type3New) | [![NuGet](https://badgen.net/nuget/v/AvalonDox.Themes.Type3New)](https://www.nuget.org/packages/AvalonDox.Themes.Type3New) | VS2015, VS2022, VS2026 (Dark, Light, Blue) | `VsTheme : DictionaryTheme` Visual Studio 2015/2022/2026 themes plus `.vstheme`, `.vstheme.gz`, and zero-dependency VS2026 JSON loading (`AvalonDox.Themes.Type3New`) |
+| [`AvalonDox.Themes.Type2Hybrid`](https://www.nuget.org/packages/AvalonDox.Themes.Type2Hybrid) | [![NuGet](https://badgen.net/nuget/v/AvalonDox.Themes.Type2Hybrid)](https://www.nuget.org/packages/AvalonDox.Themes.Type2Hybrid) | Dark, Light, Blue | `DictionaryTheme` flat Visual Studio 2013 themes (`Vs2013DarkTheme`, `Vs2013LightTheme`, `Vs2013BlueTheme` in `AvalonDox.Themes.Type2Hybrid`). Requires `AvalonDox.Themes.Type3New` |
+| [`AvalonDox.Themes.Type1Legacy`](https://www.nuget.org/packages/AvalonDox.Themes.Type1Legacy) | [![NuGet](https://badgen.net/nuget/v/AvalonDox.Themes.Type1Legacy)](https://www.nuget.org/packages/AvalonDox.Themes.Type1Legacy) | VisualStudio2010-Blue, Expression Dark/Light, Metro, Aero | Classic URI-based `Theme` subclasses (`VisualStudio2010BlueTheme`, `ExpressionDarkTheme`, `ExpressionLightTheme`, `MetroTheme`, `AeroTheme` in `AvalonDox.Themes.Type1Legacy`) |
 
 ---
 
@@ -133,9 +133,9 @@ This XAML needs references to the `AvalonDox` and `AvalonDox.Themes.Type3New` pr
 
 | Target Framework | Status | Introduced In / Scope |
 |:-----------------|:-------|:----------------------|
-| `.NET Framework 4.8` (`net48`) | ✅ Supported | **Exclusive desktop WPF target in `NTLDR2 Fork v5.1.0`** (supported since `Upstream v5.0.0`, Win7 SP1 64-bit – Win11) |
+| `.NET Framework 4.8` (`net48`) | ✅ Supported | **Exclusive desktop WPF target in `NTLDR2 Fork v5.1.1`** (supported since `Upstream v5.0.0`, Win7 SP1 64-bit – Win11) |
 | `.NET Standard 2.0` (`netstandard2.0`) | ✅ Supported | UI-agnostic packages (`Core`, `Mvvm`, `DependencyInjection`, `Serializer.Xml`) since `Upstream v5.0.0` |
-| `.NET 8`–`.NET 11` (`net8.0-windows`..`net11.0-windows`) | Upstream only | `NTLDR2 Fork v5.1.0` targets `net48` strictly on WPF assemblies (`Upstream v5.0.2`–`v5.1.0` additionally ships `net8.0-windows`–`net11.0-windows` builds) |
+| `.NET 8`–`.NET 11` (`net8.0-windows`..`net11.0-windows`) | Upstream only | `NTLDR2 Fork v5.1.1` targets `net48` strictly on WPF assemblies (`Upstream v5.0.2`–`v5.1.0` additionally ships `net8.0-windows`–`net11.0-windows` builds) |
 
 {: .note }
 > `AvalonDox` and `AvalonDox.Themes.*` are WPF libraries targeting `.NET Framework 4.8` (`net48`) on Windows. Your UI-agnostic ViewModel and service projects can reference `AvalonDox.Core`, `AvalonDox.Mvvm`, `AvalonDox.DependencyInjection`, and `AvalonDox.Serializer.Xml` via `netstandard2.0` without a WPF dependency.

@@ -1,6 +1,6 @@
 # AvalonDox
 
-![Net48](https://badgen.net/badge/Target/.NET%20Framework%204.8/0078D4) ![WPF](https://badgen.net/badge/UI/WPF/512BD4) ![ZeroSTJ](https://badgen.net/badge/System.Text.Json/Zero%20Dependencies/2EA043) ![NetStd20](https://badgen.net/badge/Core/.NET%20Standard%202.0/blue) [![License: Ms-PL](https://badgen.net/badge/License/Ms-PL/green)](LICENSE)
+[![NuGet](https://badgen.net/nuget/v/AvalonDox)](https://www.nuget.org/packages/AvalonDox) [![Downloads](https://badgen.net/nuget/dt/AvalonDox)](https://www.nuget.org/packages?q=AvalonDox) ![Net48](https://badgen.net/badge/Target/.NET%20Framework%204.8/0078D4) ![WPF](https://badgen.net/badge/UI/WPF/512BD4) ![ZeroSTJ](https://badgen.net/badge/System.Text.Json/Zero%20Dependencies/2EA043) ![NetStd20](https://badgen.net/badge/Core/.NET%20Standard%202.0/blue) [![License: Ms-PL](https://badgen.net/badge/License/Ms-PL/green)](LICENSE)
 
 AvalonDox is a WPF Document and Tool Window docking layout container used to arrange tabbed documents, split panes, floating windows, and auto-hidden or sidebar-toggled tool windows—powering IDE-style workspaces similar to Visual Studio, JetBrains Rider, Eclipse, and VS Code.
 
@@ -171,29 +171,29 @@ All 8 libraries ship with embedded XML IntelliSense documentation (`CS1591` enfo
 
 ### Core, MVVM & Dependency Injection
 
-| Project / Package ID | Target Frameworks | Description |
-|:---------------------|:------------------|:------------|
-| `AvalonDox` | `net48` | Core WPF docking controls (`DockingManager`, `ToggleDockingManager`, layout model, floating & detached windows, `GenericTheme`) |
-| `AvalonDox.Core` | `netstandard2.0` | UI-agnostic interfaces (`IDockable`, `IRootDock`, `IToolbox`, `IDockLayoutService`), enums, and 17 serialization DTOs — zero WPF or external dependencies |
-| `AvalonDox.Mvvm` | `netstandard2.0` | Ready-to-use MVVM base classes (`DockableBase`, `ToolboxBase`, `Document`, `Tool`, `DockLayoutService`, `SideToggleManager`) — **zero external dependencies** |
-| `AvalonDox.DependencyInjection` | `netstandard2.0` | Secondary `IServiceCollection` registration extensions (`AddDockLayoutService`, `DockLayoutBuilder`, `DockingOptions`, `ToggleDockOptions`) pinned to exact `[2.1.1]` on `Microsoft.Extensions.DependencyInjection` and `.Abstractions` (zero OOB BCL packages on `net48`) |
+| Project / Package ID | NuGet | Target Frameworks | Description |
+|:---------------------|:------|:------------------|:------------|
+| [`AvalonDox`](https://www.nuget.org/packages/AvalonDox) | [![NuGet](https://badgen.net/nuget/v/AvalonDox)](https://www.nuget.org/packages/AvalonDox) | `net48` | Core WPF docking controls (`DockingManager`, `ToggleDockingManager`, layout model, floating & detached windows, `GenericTheme`) |
+| [`AvalonDox.Core`](https://www.nuget.org/packages/AvalonDox.Core) | [![NuGet](https://badgen.net/nuget/v/AvalonDox.Core)](https://www.nuget.org/packages/AvalonDox.Core) | `netstandard2.0` | UI-agnostic interfaces (`IDockable`, `IRootDock`, `IToolbox`, `IDockLayoutService`), enums, and 17 serialization DTOs — zero WPF or external dependencies |
+| [`AvalonDox.Mvvm`](https://www.nuget.org/packages/AvalonDox.Mvvm) | [![NuGet](https://badgen.net/nuget/v/AvalonDox.Mvvm)](https://www.nuget.org/packages/AvalonDox.Mvvm) | `netstandard2.0` | Ready-to-use MVVM base classes (`DockableBase`, `ToolboxBase`, `Document`, `Tool`, `DockLayoutService`, `SideToggleManager`) — **zero external dependencies** |
+| [`AvalonDox.DependencyInjection`](https://www.nuget.org/packages/AvalonDox.DependencyInjection) | [![NuGet](https://badgen.net/nuget/v/AvalonDox.DependencyInjection)](https://www.nuget.org/packages/AvalonDox.DependencyInjection) | `netstandard2.0` | Secondary `IServiceCollection` registration extensions (`AddDockLayoutService`, `DockLayoutBuilder`, `DockingOptions`, `ToggleDockOptions`) pinned to exact `[2.1.1]` on `Microsoft.Extensions.DependencyInjection` and `.Abstractions` (zero OOB BCL packages on `net48`) |
 
 > [!TIP]
 > **Using Caliburn.Micro?** Both `source/AvalonDoxCodeApp` (`ToggleDockingManager`) and [ExperimentalTestApp](source/ExperimentalTestApp/README.md) (classic `DockingManager`) demonstrate `Caliburn.Micro 6.0.15-beta` (`SimpleContainer` + `IDockLayoutService`), and [CaliburnDockTestApp](source/CaliburnDockTestApp/README.md) demonstrates `DocumentsSource`; see [Caliburn.Micro Integration](documentation/guides/caliburn-micro.md) (note: no separate Caliburn.Micro BCIL package ships—Phase 3 in [ROADMAP.md](ROADMAP.md) is cancelled).
 
 ### Layout Serializer
 
-| Project / Package ID | Target Frameworks | Description |
-|:---------------------|:------------------|:------------|
-| `AvalonDox.Serializer.Xml` | `netstandard2.0` | XML layout serializer (`XmlLayoutSerializer`) backed by inbox `System.Xml.Serialization` with v4 XML layout compatibility — **zero external dependencies** |
+| Project / Package ID | NuGet | Target Frameworks | Description |
+|:---------------------|:------|:------------------|:------------|
+| [`AvalonDox.Serializer.Xml`](https://www.nuget.org/packages/AvalonDox.Serializer.Xml) | [![NuGet](https://badgen.net/nuget/v/AvalonDox.Serializer.Xml)](https://www.nuget.org/packages/AvalonDox.Serializer.Xml) | `netstandard2.0` | XML layout serializer (`XmlLayoutSerializer`) backed by inbox `System.Xml.Serialization` with v4 XML layout compatibility — **zero external dependencies** |
 
 ### Theme Category Packages (`net48`, Zero External Dependencies)
 
-| Project / Package ID | CLR Namespace & Direct Base | Variants & Style |
-|:---------------------|:----------------------------|:-----------------|
-| `AvalonDox.Themes.Type1Legacy` | `AvalonDox.Themes.Type1Legacy` (`Theme` URI) | `AeroTheme`, `ExpressionDarkTheme`, `ExpressionLightTheme`, `MetroTheme`, `VisualStudio2010BlueTheme` *(paired with core `GenericTheme`)* |
-| `AvalonDox.Themes.Type2Hybrid` | `AvalonDox.Themes.Type2Hybrid` (`DictionaryTheme`) | `Vs2013DarkTheme`, `Vs2013LightTheme`, `Vs2013BlueTheme` — flat Visual Studio 2013 themes from embedded `.vstheme.gz` |
-| `AvalonDox.Themes.Type3New` | `AvalonDox.Themes.Type3New` (`VsTheme : DictionaryTheme`) | `VS2026{Dark,Light,Blue}Theme`, `VS2022{Dark,Light,Blue}Theme`, `VS2015{Dark,Light,Blue}Theme`, plus `VsTheme` (`.vstheme` / `.vstheme.gz` / pure-C# VS2026 JSON) |
+| Project / Package ID | NuGet | CLR Namespace & Direct Base | Variants & Style |
+|:---------------------|:------|:----------------------------|:-----------------|
+| [`AvalonDox.Themes.Type1Legacy`](https://www.nuget.org/packages/AvalonDox.Themes.Type1Legacy) | [![NuGet](https://badgen.net/nuget/v/AvalonDox.Themes.Type1Legacy)](https://www.nuget.org/packages/AvalonDox.Themes.Type1Legacy) | `AvalonDox.Themes.Type1Legacy` (`Theme` URI) | `AeroTheme`, `ExpressionDarkTheme`, `ExpressionLightTheme`, `MetroTheme`, `VisualStudio2010BlueTheme` *(paired with core `GenericTheme`)* |
+| [`AvalonDox.Themes.Type2Hybrid`](https://www.nuget.org/packages/AvalonDox.Themes.Type2Hybrid) | [![NuGet](https://badgen.net/nuget/v/AvalonDox.Themes.Type2Hybrid)](https://www.nuget.org/packages/AvalonDox.Themes.Type2Hybrid) | `AvalonDox.Themes.Type2Hybrid` (`DictionaryTheme`) | `Vs2013DarkTheme`, `Vs2013LightTheme`, `Vs2013BlueTheme` — flat Visual Studio 2013 themes from embedded `.vstheme.gz` |
+| [`AvalonDox.Themes.Type3New`](https://www.nuget.org/packages/AvalonDox.Themes.Type3New) | [![NuGet](https://badgen.net/nuget/v/AvalonDox.Themes.Type3New)](https://www.nuget.org/packages/AvalonDox.Themes.Type3New) | `AvalonDox.Themes.Type3New` (`VsTheme : DictionaryTheme`) | `VS2026{Dark,Light,Blue}Theme`, `VS2022{Dark,Light,Blue}Theme`, `VS2015{Dark,Light,Blue}Theme`, plus `VsTheme` (`.vstheme` / `.vstheme.gz` / pure-C# VS2026 JSON) |
 
 ---
 

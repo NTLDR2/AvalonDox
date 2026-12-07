@@ -19,14 +19,14 @@
 
 | Package ID | Target | Dependencies | Contents |
 |:-----------|:-------|:-------------|:---------|
-| `AvalonDox` | `net48` | `AvalonDox.Core` | `DockingManager`, `ToggleDockingManager`, layout tree, controls, `GenericTheme` |
-| `AvalonDox.Core` | `netstandard2.0` | *(none)* | UI-agnostic interfaces (`IDockable`, `IToolbox`, `IRootDock`, `IDockLayoutService`), 17 DTOs |
-| `AvalonDox.Mvvm` | `netstandard2.0` | `AvalonDox.Core` | Zero-dependency MVVM primitives (`DockableBase`, `ToolboxBase`, `DockLayoutService`) |
-| `AvalonDox.DependencyInjection` | `netstandard2.0` | `AvalonDox.Core`, `AvalonDox.Mvvm`, `Microsoft.Extensions.DependencyInjection*` **`[2.1.1]`** | `AddDockLayoutService`, `DockLayoutBuilder`, `DockingOptions`, `ToggleDockOptions` |
-| `AvalonDox.Serializer.Xml` | `netstandard2.0` | `AvalonDox.Core` | `XmlLayoutSerializer` (inbox `System.Xml.Serialization`, v4 XML compatible) |
-| `AvalonDox.Themes.Type1Legacy` | `net48` | `AvalonDox` | `AeroTheme`, `ExpressionDarkTheme`, `ExpressionLightTheme`, `MetroTheme`, `VisualStudio2010BlueTheme` |
-| `AvalonDox.Themes.Type2Hybrid` | `net48` | `AvalonDox`, `AvalonDox.Themes.Type3New` | `Vs2013DarkTheme`, `Vs2013LightTheme`, `Vs2013BlueTheme` |
-| `AvalonDox.Themes.Type3New` | `net48` | `AvalonDox` | `VsTheme`, `VS2015*Theme`, `VS2022*Theme`, `VS2026*Theme` (`Dark`, `Light`, `Blue`) |
+| [`AvalonDox`](https://www.nuget.org/packages/AvalonDox) | `net48` | `AvalonDox.Core` | `DockingManager`, `ToggleDockingManager`, layout tree, controls, `GenericTheme` |
+| [`AvalonDox.Core`](https://www.nuget.org/packages/AvalonDox.Core) | `netstandard2.0` | *(none)* | UI-agnostic interfaces (`IDockable`, `IToolbox`, `IRootDock`, `IDockLayoutService`), 17 DTOs |
+| [`AvalonDox.Mvvm`](https://www.nuget.org/packages/AvalonDox.Mvvm) | `netstandard2.0` | `AvalonDox.Core` | Zero-dependency MVVM primitives (`DockableBase`, `ToolboxBase`, `DockLayoutService`) |
+| [`AvalonDox.DependencyInjection`](https://www.nuget.org/packages/AvalonDox.DependencyInjection) | `netstandard2.0` | `AvalonDox.Core`, `AvalonDox.Mvvm`, `Microsoft.Extensions.DependencyInjection*` **`[2.1.1]`** | `AddDockLayoutService`, `DockLayoutBuilder`, `DockingOptions`, `ToggleDockOptions` |
+| [`AvalonDox.Serializer.Xml`](https://www.nuget.org/packages/AvalonDox.Serializer.Xml) | `netstandard2.0` | `AvalonDox.Core` | `XmlLayoutSerializer` (inbox `System.Xml.Serialization`, v4 XML compatible) |
+| [`AvalonDox.Themes.Type1Legacy`](https://www.nuget.org/packages/AvalonDox.Themes.Type1Legacy) | `net48` | `AvalonDox` | `AeroTheme`, `ExpressionDarkTheme`, `ExpressionLightTheme`, `MetroTheme`, `VisualStudio2010BlueTheme` |
+| [`AvalonDox.Themes.Type2Hybrid`](https://www.nuget.org/packages/AvalonDox.Themes.Type2Hybrid) | `net48` | `AvalonDox`, `AvalonDox.Themes.Type3New` | `Vs2013DarkTheme`, `Vs2013LightTheme`, `Vs2013BlueTheme` |
+| [`AvalonDox.Themes.Type3New`](https://www.nuget.org/packages/AvalonDox.Themes.Type3New) | `net48` | `AvalonDox` | `VsTheme`, `VS2015*Theme`, `VS2022*Theme`, `VS2026*Theme` (`Dark`, `Light`, `Blue`) |
 
 **Important Guardrails:**
 - Install **`AvalonDox*`**, never upstream `Dirkster.AvalonDock*` (which uses incompatible namespaces and pulls `System.Text.Json` / OOB dependencies on `net48`).
